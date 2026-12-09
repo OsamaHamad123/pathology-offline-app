@@ -1452,7 +1452,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'ألوانها ليست الوردي والبنفسجي اللذين تعطيهما صبغة H&E.';
 
   @override
-  String get gateReasonMostlyDark => 'معظم الصورة شبه أسود.';
+  String get gateTooDarkTitle =>
+      'هذه الصورة أغمق من صور التدريب، فلا يستطيع النموذج الحكم عليها';
+
+  @override
+  String get pillTooDark => 'داكنة جدًا';
+
+  @override
+  String get gateReasonMostlyDark => 'كثير من نقاطها شبه أسود.';
 
   @override
   String get gateReasonTooDark => 'الصورة داكنة جدًا.';
@@ -1499,7 +1506,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get gateChooseAnother => 'اختر صورة أخرى';
 
   @override
-  String get mapNotTissue => 'ليس نسيجًا';
+  String get mapNotTissue => 'بلا صنف';
+
+  @override
+  String get mapTooDarkCell =>
+      'هذا المربع أغمق من صور التدريب، فلا يستطيع النموذج الحكم عليه، لذلك لا صنف له.';
 
   @override
   String get mapNotTissueCell =>

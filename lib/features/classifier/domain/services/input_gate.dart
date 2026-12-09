@@ -25,7 +25,9 @@ enum GateReason {
   /// Stage 1: the colours are not the pink/purple of an H&E stain.
   notHeColours,
 
-  /// Stage 1: most of the picture is nearly black.
+  /// Stage 1: too many nearly black pixels. Dense H&E from a darker stain
+  /// can fail this too; the answer is held back because the model is
+  /// unreliable on such tiles (results/external_pack_eval.md).
   mostlyDark,
 
   /// Stage 2: far darker than any training tile.
@@ -55,6 +57,13 @@ class GateDecision extends Equatable {
 
   /// Only a warning can be overridden, never a reject.
   bool get canOverride => level == GateLevel.warn;
+
+  /// Refused only because it is mostly dark. The colours are H&E, so it may
+  /// well be tissue: say that the model can't judge it, not "not tissue".
+  bool get isOnlyDark =>
+      isRejected &&
+      reasons.length == 1 &&
+      reasons.single == GateReason.mostlyDark;
 
   /// Stage of the first reason (1 colour, 2 exposure/texture, 3 model);
   /// 0 when accepted.

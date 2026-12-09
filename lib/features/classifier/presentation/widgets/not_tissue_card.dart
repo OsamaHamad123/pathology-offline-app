@@ -18,6 +18,20 @@ String gateReasonText(BuildContext context, GateReason r) {
   };
 }
 
+/// Headline for an image the gate did not accept.
+String gateTitle(BuildContext context, GateDecision d) {
+  final l = context.l10n;
+  if (d.isOnlyDark) return l.gateTooDarkTitle;
+  return d.isRejected ? l.gateRejectTitle : l.gateWarnTitle;
+}
+
+/// Status pill text for an image the gate did not accept.
+String gatePill(BuildContext context, GateDecision d) {
+  final l = context.l10n;
+  if (d.isOnlyDark) return l.pillTooDark;
+  return d.isRejected ? l.pillRejected : l.pillCheckPhoto;
+}
+
 /// Shown instead of a result when the input gate does not accept the image:
 /// what is wrong, how to take a usable picture, and never a class.
 ///
@@ -50,8 +64,8 @@ class NotTissueCard extends StatelessWidget {
       children: [
         RejectionCard(
           cardKey: Key(reject ? 'gate-reject' : 'gate-warn'),
-          title: reject ? l.gateRejectTitle : l.gateWarnTitle,
-          pillLabel: reject ? l.pillRejected : l.pillCheckPhoto,
+          title: gateTitle(context, decision),
+          pillLabel: gatePill(context, decision),
           tone: reject ? PillTone.rejected : PillTone.warning,
           body: l.gateNoResult,
           reasons: [
@@ -83,7 +97,9 @@ class NotTissueCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final (icon, tip) in [
-                (Icons.colorize_rounded, l.gateTipStain),
+                // Dark H&E has the right stain already.
+                if (!decision.isOnlyDark)
+                  (Icons.colorize_rounded, l.gateTipStain),
                 (Icons.crop_free_rounded, l.gateTipFill),
                 (Icons.center_focus_strong_rounded, l.gateTipFocus),
               ])

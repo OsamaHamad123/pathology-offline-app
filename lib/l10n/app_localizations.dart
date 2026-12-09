@@ -2540,10 +2540,22 @@ abstract class AppLocalizations {
   /// **'Its colours are not the pink and purple of an H&E stain.'**
   String get gateReasonColours;
 
+  /// No description provided for @gateTooDarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This image is darker than the training images, so the model can\'t judge it'**
+  String get gateTooDarkTitle;
+
+  /// No description provided for @pillTooDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark'**
+  String get pillTooDark;
+
   /// No description provided for @gateReasonMostlyDark.
   ///
   /// In en, this message translates to:
-  /// **'Most of the picture is nearly black.'**
+  /// **'Many of its pixels are nearly black.'**
   String get gateReasonMostlyDark;
 
   /// No description provided for @gateReasonTooDark.
@@ -2627,8 +2639,14 @@ abstract class AppLocalizations {
   /// No description provided for @mapNotTissue.
   ///
   /// In en, this message translates to:
-  /// **'Not tissue'**
+  /// **'No class'**
   String get mapNotTissue;
+
+  /// No description provided for @mapTooDarkCell.
+  ///
+  /// In en, this message translates to:
+  /// **'This tile is darker than the training images, so the model can\'t judge it and it has no class.'**
+  String get mapTooDarkCell;
 
   /// No description provided for @mapNotTissueCell.
   ///

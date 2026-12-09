@@ -27,6 +27,15 @@ RgbTile keyboardTile() {
   return RgbTile(size: 64, rgb: rgb);
 }
 
+/// Alternating pixels of two colours.
+RgbTile checkerTile(List<int> a, List<int> b) {
+  final rgb = Uint8List(64 * 64 * 3);
+  for (var i = 0; i < 64 * 64; i++) {
+    rgb.setAll(3 * i, (i ~/ 64 + i).isEven ? a : b);
+  }
+  return RgbTile(size: 64, rgb: rgb);
+}
+
 void main() {
   const gate = InputGate();
 
@@ -64,6 +73,34 @@ void main() {
   test('a nearly black image is rejected', () {
     final d = gate.colour(solidTile(8, 4, 8).rgb);
     expect(d.isRejected, isTrue);
+  });
+
+  // Dense, darkly stained H&E is still refused (the model is unreliable on
+  // it, see results/external_pack_eval.md); only its message is different.
+  test('dark H&E colours: rejected by the dark rule alone, no override', () {
+    final tile = checkerTile([60, 10, 60], [220, 150, 200]);
+    for (final logits in [null, InputGateParams.logitMeans[8]]) {
+      final d = gate.check(tile, logits: logits);
+      expect(d, const GateDecision(GateLevel.reject, [GateReason.mostlyDark]));
+      expect(d.stage, 1);
+      expect(d.canOverride, isFalse);
+      expect(d.isOnlyDark, isTrue);
+    }
+    expect(gate.region([tile, tile]).isOnlyDark, isTrue);
+    expect(InputGateParams.maxDarkFraction, 0.1);
+  });
+
+  test('dark in other colours: rejected for both reasons, not only dark', () {
+    final d = gate.check(checkerTile([10, 30, 10], [60, 160, 70]));
+    expect(
+      d,
+      const GateDecision(GateLevel.reject, [
+        GateReason.notHeColours,
+        GateReason.mostlyDark,
+      ]),
+    );
+    expect(d.isOnlyDark, isFalse);
+    expect(GateDecision.accepted.isOnlyDark, isFalse);
   });
 
   test('an H&E-coloured tile with no texture is held back as blurred', () {

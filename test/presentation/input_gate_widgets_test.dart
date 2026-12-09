@@ -22,6 +22,11 @@ Widget _app(Widget home, {Locale locale = const Locale('en')}) => MaterialApp(
 );
 
 const _reject = GateDecision(GateLevel.reject, [GateReason.notHeColours]);
+const _dark = GateDecision(GateLevel.reject, [GateReason.mostlyDark]);
+const _darkAndColours = GateDecision(GateLevel.reject, [
+  GateReason.notHeColours,
+  GateReason.mostlyDark,
+]);
 const _warn = GateDecision(GateLevel.warn, [
   GateReason.blurred,
   GateReason.unfamiliar,
@@ -51,6 +56,51 @@ void main() {
     // No class name or probability anywhere.
     expect(find.textContaining('%'), findsNothing);
   });
+
+  for (final (locale, dark, darkPill, notTissue, notTissuePill) in [
+    (
+      'en',
+      "This image is darker than the training images, so the model can't "
+          'judge it',
+      'Too dark',
+      "This doesn't look like an H&E tissue image",
+      'Not tissue',
+    ),
+    (
+      'ar',
+      'هذه الصورة أغمق من صور التدريب، فلا يستطيع النموذج الحكم عليها',
+      'داكنة جدًا',
+      'لا تبدو هذه صورة نسيج بصبغة H&E',
+      'ليس نسيجًا',
+    ),
+  ]) {
+    testWidgets('only dark has its own message ($locale)', (t) async {
+      Future<void> show(GateDecision d) => t.pumpWidget(
+        _app(
+          Scaffold(
+            body: SingleChildScrollView(
+              child: NotTissueCard(decision: d, onClassifyAnyway: () {}),
+            ),
+          ),
+          locale: Locale(locale),
+        ),
+      );
+      await show(_dark);
+      await t.pumpAndSettle();
+      expect(find.text(dark), findsOneWidget);
+      expect(find.text(darkPill), findsOneWidget);
+      expect(find.text(notTissue), findsNothing);
+      expect(find.text(notTissuePill), findsNothing);
+      expect(find.byKey(const Key('gate-classify-anyway')), findsNothing);
+
+      await show(_darkAndColours);
+      await t.pumpAndSettle();
+      expect(find.text(notTissue), findsOneWidget);
+      expect(find.text(notTissuePill), findsOneWidget);
+      expect(find.text(dark), findsNothing);
+      expect(find.byKey(const Key('gate-classify-anyway')), findsNothing);
+    });
+  }
 
   testWidgets('a warning offers "Classify anyway (research)"', (t) async {
     bool? popped;

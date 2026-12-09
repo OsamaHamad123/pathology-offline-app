@@ -546,7 +546,9 @@ extension on _TissueMapViewState {
                           ),
                           const SizedBox(height: AppSpace.x2),
                           StatusPill(
-                            label: l.pillRejected,
+                            label: map.gates[i].isOnlyDark
+                                ? l.pillTooDark
+                                : l.pillRejected,
                             tone: PillTone.rejected,
                           ),
                           if (gt != null)
@@ -562,7 +564,12 @@ extension on _TissueMapViewState {
                   ],
                 ),
                 const SizedBox(height: AppSpace.x4),
-                Text(l.mapNotTissueCell, style: tt.bodyMedium),
+                Text(
+                  map.gates[i].isOnlyDark
+                      ? l.mapTooDarkCell
+                      : l.mapNotTissueCell,
+                  style: tt.bodyMedium,
+                ),
                 for (final r in map.gates[i].reasons)
                   Padding(
                     padding: const EdgeInsets.only(top: AppSpace.x2),

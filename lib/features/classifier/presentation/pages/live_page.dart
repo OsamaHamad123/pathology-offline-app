@@ -12,6 +12,7 @@ import '../cubit/classify_cubit.dart';
 import '../cubit/live_cubit.dart';
 import '../widgets/formatters.dart';
 import '../widgets/live_camera.dart';
+import '../widgets/not_tissue_card.dart' show gatePill, gateTitle;
 
 /// Classifies the centre of the camera image continuously. A capture
 /// freezes the frame and hands its tile to the normal single-tile flow
@@ -390,10 +391,8 @@ class _BottomPanel extends StatelessWidget {
     final gate = state.gate;
     final label = !has
         ? l.liveAim
-        : gate.isRejected
-        ? l.gateRejectTitle
         : !gate.isAccepted
-        ? l.gateWarnTitle
+        ? gateTitle(context, gate)
         : state.uncertain
         ? l.verdictUncertain
         : className(context, name!);
@@ -436,9 +435,7 @@ class _BottomPanel extends StatelessWidget {
                       child: has && !gate.isAccepted
                           ? StatusPill(
                               key: const Key('live-gate'),
-                              label: gate.isRejected
-                                  ? l.pillRejected
-                                  : l.pillCheckPhoto,
+                              label: gatePill(context, gate),
                               tone: gate.isRejected
                                   ? PillTone.rejected
                                   : PillTone.warning,

@@ -1456,7 +1456,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Its colours are not the pink and purple of an H&E stain.';
 
   @override
-  String get gateReasonMostlyDark => 'Most of the picture is nearly black.';
+  String get gateTooDarkTitle =>
+      'This image is darker than the training images, so the model can\'t judge it';
+
+  @override
+  String get pillTooDark => 'Too dark';
+
+  @override
+  String get gateReasonMostlyDark => 'Many of its pixels are nearly black.';
 
   @override
   String get gateReasonTooDark => 'The image is too dark.';
@@ -1506,7 +1513,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get gateChooseAnother => 'Choose another image';
 
   @override
-  String get mapNotTissue => 'Not tissue';
+  String get mapNotTissue => 'No class';
+
+  @override
+  String get mapTooDarkCell =>
+      'This tile is darker than the training images, so the model can\'t judge it and it has no class.';
 
   @override
   String get mapNotTissueCell =>

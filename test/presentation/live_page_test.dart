@@ -159,6 +159,26 @@ void main() {
     expect(find.byType(ConfidenceReadout), findsNothing);
   });
 
+  testWidgets('a dark H&E view says too dark, not "not tissue"', (t) async {
+    await sl.unregister<InputGate>();
+    sl.registerSingleton<InputGate>(const InputGate());
+    extract.tile = solidTile(60, 10, 60);
+    await t.pumpWidget(app());
+    await t.pump();
+    await frames(t, 2);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('live-gate')),
+        matching: find.text('Too dark'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('darker than the training'), findsOneWidget);
+    expect(find.text('Not tissue'), findsNothing);
+    expect(find.text('Normal mucosa'), findsNothing);
+    expect(find.byType(ConfidenceReadout), findsNothing);
+  });
+
   testWidgets('below the threshold it says uncertain, not a class', (t) async {
     answers = [prediction(peaked(6, 0.5))];
     await t.pumpWidget(app());
