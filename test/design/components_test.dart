@@ -361,10 +361,15 @@ void main() {
     await t.pumpAndSettle();
     expect(find.text('Sheet body'), findsOneWidget);
     expect(find.byKey(const Key('viewer-chip-bar')), findsOneWidget);
-    final before = t.getTopLeft(find.byKey(const Key('handle'))).dy;
+    final h = t.view.physicalSize.height / t.view.devicePixelRatio;
+    double top() => t.getTopLeft(find.byKey(const Key('handle'))).dy;
+    // One tap goes all the way to half height, not one frame of the way.
     await t.tap(find.byKey(const Key('handle')));
     await t.pumpAndSettle();
-    expect(t.getTopLeft(find.byKey(const Key('handle'))).dy, lessThan(before));
+    expect(top(), closeTo(h * (1 - SheetSizes.half), 2));
+    await t.tap(find.byKey(const Key('handle')));
+    await t.pumpAndSettle();
+    expect(top(), closeTo(h * (1 - SheetSizes.full), 2));
   });
 
   testWidgets('AppNavBar: selected tab and tab semantics', (t) async {

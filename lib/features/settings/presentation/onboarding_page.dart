@@ -147,14 +147,20 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                   curve: AppMotion.emphasized,
                                 ),
                   ),
-                  if (last && !_accepted) ...[
-                    const SizedBox(height: AppSpace.x2),
-                    Text(
+                  const SizedBox(height: AppSpace.x2),
+                  // Always takes its space, so the button never moves
+                  // between slides or when the box is ticked.
+                  Visibility(
+                    visible: last && !_accepted,
+                    maintainSize: true,
+                    maintainAnimation: true,
+                    maintainState: true,
+                    child: Text(
                       l.onboardingTick,
                       textAlign: TextAlign.center,
                       style: tt.bodySmall?.copyWith(color: t.textMuted),
                     ),
-                  ],
+                  ),
                 ],
               ),
             ),
@@ -185,10 +191,12 @@ class _Slide extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.x6),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: c.maxHeight),
+          // Top-aligned at the same height on every slide, so the visual
+          // and title do not jump as the user swipes.
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(height: c.maxHeight * 0.14),
               ExcludeSemantics(child: visual),
               const SizedBox(height: AppSpace.x8),
               Semantics(

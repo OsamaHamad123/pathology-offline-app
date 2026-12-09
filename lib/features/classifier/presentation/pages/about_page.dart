@@ -230,7 +230,7 @@ class _ModelSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(
-                        width: 120,
+                        width: 128,
                         child: Text(
                           k,
                           style: Theme.of(context).textTheme.labelLarge
@@ -239,6 +239,7 @@ class _ModelSection extends StatelessWidget {
                               ),
                         ),
                       ),
+                      const SizedBox(width: AppSpace.x3),
                       Expanded(
                         child: Text(
                           v,
@@ -289,6 +290,11 @@ class _VariantSection extends StatelessWidget {
         SegmentedButton<ModelVariant>(
           direction: segmentAxis(context),
           style: segmentStyle(context),
+          // Fills the card: equal segments edge to edge (side by side only;
+          // stacked segments cannot be stretched).
+          expandedInsets: segmentAxis(context) == Axis.horizontal
+              ? EdgeInsets.zero
+              : null,
           segments: [
             for (final v in ModelVariant.values)
               if (info.variantBytes.containsKey(v))
@@ -321,6 +327,11 @@ class _LanguageSection extends StatelessWidget {
         SegmentedButton<String>(
           direction: segmentAxis(context),
           style: segmentStyle(context),
+          // Fills the card: equal segments edge to edge (side by side only;
+          // stacked segments cannot be stretched).
+          expandedInsets: segmentAxis(context) == Axis.horizontal
+              ? EdgeInsets.zero
+              : null,
           segments: [
             ButtonSegment(value: 'system', label: Text(l.languageSystem)),
             const ButtonSegment(value: 'en', label: Text('English')),
@@ -337,6 +348,11 @@ class _LanguageSection extends StatelessWidget {
         SegmentedButton<AppThemeMode>(
           direction: segmentAxis(context),
           style: segmentStyle(context),
+          // Fills the card: equal segments edge to edge (side by side only;
+          // stacked segments cannot be stretched).
+          expandedInsets: segmentAxis(context) == Axis.horizontal
+              ? EdgeInsets.zero
+              : null,
           key: const Key('theme-toggle'),
           segments: [
             ButtonSegment(

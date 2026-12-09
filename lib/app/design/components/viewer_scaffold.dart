@@ -77,11 +77,16 @@ class ViewerScaffold extends StatefulWidget {
 class ViewerScaffoldState extends State<ViewerScaffold> {
   late final DraggableScrollableController _sheet =
       widget.controller ?? DraggableScrollableController();
-  double? _extent;
+
+  /// The sheet's size as it moves. A notifier, not state: rebuilding the
+  /// sheet while it animates replaces its extent and cancels the animation,
+  /// so only the parts that follow the sheet listen to it.
+  final _extent = ValueNotifier<double?>(null);
 
   @override
   void dispose() {
     if (widget.controller == null) _sheet.dispose();
+    _extent.dispose();
     super.dispose();
   }
 
@@ -104,7 +109,7 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
   }
 
   void _cycle(double peek) {
-    final e = _extent ?? peek;
+    final e = _extent.value ?? peek;
     snapTo(
       e < SheetSizes.half - 0.02
           ? SheetSizes.half
@@ -132,12 +137,13 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
     final pad = MediaQuery.paddingOf(context);
     final h = box.maxHeight;
     final peek = _peek(context, h);
-    final extent = _extent ?? (widget.startExpanded ? SheetSizes.half : peek);
+    double extentOf(double? e) =>
+        e ?? (widget.startExpanded ? SheetSizes.half : peek);
+    double fadeOf(double? e) => ((0.75 - extentOf(e)) / 0.15).clamp(0.0, 1.0);
     final chipTop = pad.top + AppSize.appBar;
     final imageTop =
         chipTop + (widget.chips.isEmpty ? 0 : AppSize.minTouch + AppSpace.x2);
     final sheetTop = h * peek;
-    final chipFade = ((0.75 - extent) / 0.15).clamp(0.0, 1.0);
     final l = MaterialLocalizations.of(context);
 
     final image = Opacity(
@@ -182,40 +188,61 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
             left: 0,
             right: 0,
             height: AppSize.minTouch,
-            child: IgnorePointer(
-              ignoring: chipFade < 0.5,
-              child: Opacity(
-                opacity: chipFade,
+            child: ValueListenableBuilder(
+              valueListenable: _extent,
+              builder: (context, e, bar) => IgnorePointer(
+                ignoring: fadeOf(e) < 0.5,
+                child: Opacity(opacity: fadeOf(e), child: bar),
+              ),
+              child: Builder(
                 // Not lazy: every chip is built (and reachable by tests and
                 // screen readers) even when the bar scrolls.
-                child: SingleChildScrollView(
-                  key: const Key('viewer-chip-bar'),
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpace.viewerGutter,
-                  ),
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < widget.chips.length; i++) ...[
-                        if (i > 0) const SizedBox(width: AppSpace.x2),
-                        widget.chips[i],
-                      ],
+                // Soft edges: a chip cut by the screen edge reads as "more
+                // this way", not as a broken layout.
+                builder: (context) => ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (r) => const LinearGradient(
+                    colors: [
+                      Color(0x00000000),
+                      Color(0xFF000000),
+                      Color(0xFF000000),
+                      Color(0x00000000),
                     ],
+                    stops: [0, 0.04, 0.88, 1],
+                  ).createShader(r),
+                  child: SingleChildScrollView(
+                    key: const Key('viewer-chip-bar'),
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.viewerGutter,
+                    ),
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < widget.chips.length; i++) ...[
+                          if (i > 0) const SizedBox(width: AppSpace.x2),
+                          widget.chips[i],
+                        ],
+                      ],
+                    ),
                   ),
                 ),
               ),
             ),
           ),
         if (widget.aboveSheet != null)
-          Positioned(
-            left: AppSpace.viewerGutter,
-            right: AppSpace.viewerGutter,
-            bottom: h * extent + AppSpace.x3,
-            // Fades with the chips as the sheet rises over the image.
-            child: IgnorePointer(
-              ignoring: chipFade < 0.5,
-              child: Opacity(opacity: chipFade, child: widget.aboveSheet!),
+          ValueListenableBuilder(
+            valueListenable: _extent,
+            builder: (context, e, above) => Positioned(
+              left: AppSpace.viewerGutter,
+              right: AppSpace.viewerGutter,
+              bottom: h * extentOf(e) + AppSpace.x3,
+              // Fades with the chips as the sheet rises over the image.
+              child: IgnorePointer(
+                ignoring: fadeOf(e) < 0.5,
+                child: Opacity(opacity: fadeOf(e), child: above),
+              ),
             ),
+            child: widget.aboveSheet,
           ),
         if (widget.fixedSheet)
           Positioned(
@@ -237,7 +264,7 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
         else
           NotificationListener<DraggableScrollableNotification>(
             onNotification: (n) {
-              if (n.extent != _extent) setState(() => _extent = n.extent);
+              _extent.value = n.extent;
               return false;
             },
             child: DraggableScrollableSheet(
@@ -246,7 +273,11 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
               minChildSize: peek,
               maxChildSize: SheetSizes.full,
               snap: true,
-              snapSizes: [if (peek < SheetSizes.half - 0.01) SheetSizes.half],
+              // Constant lists: a new list each build counts as a changed
+              // setting, which resets the sheet and cuts a running snap.
+              snapSizes: peek < SheetSizes.half - 0.01
+                  ? const [SheetSizes.half]
+                  : const <double>[],
               snapAnimationDuration: AppMotion.d(context, AppMotion.slow),
               builder: (context, scroll) => _SheetFrame(
                 loading: widget.loading,
@@ -255,10 +286,13 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
                   controller: scroll,
                   slivers: [
                     SliverToBoxAdapter(
-                      child: _Grabber(
-                        key: widget.handleKey,
-                        expanded: extent >= SheetSizes.full - 0.02,
-                        onTap: () => _cycle(peek),
+                      child: ValueListenableBuilder(
+                        valueListenable: _extent,
+                        builder: (context, e, _) => _Grabber(
+                          key: widget.handleKey,
+                          expanded: extentOf(e) >= SheetSizes.full - 0.02,
+                          onTap: () => _cycle(peek),
+                        ),
                       ),
                     ),
                     SliverPadding(

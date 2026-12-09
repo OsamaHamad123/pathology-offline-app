@@ -49,7 +49,7 @@ class HistoryStatsPage extends StatelessWidget {
           children: [
             MetricGrid(
               children: [
-                MetricTile(label: l.statsTotal, value: '$total'),
+                MetricTile(label: l.statsTotal, value: formatCount(total)),
                 MetricTile(
                   label: l.statsAnswered,
                   value: formatPercent(

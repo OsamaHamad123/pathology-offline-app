@@ -15,8 +15,8 @@ class AppNavItem {
 }
 
 /// Bottom navigation of the D screens: surface with a top hairline, labels
-/// always visible, the selected tab marked by a filled ink icon and a short
-/// ink bar at its top edge (no tinted pill).
+/// always visible, the selected tab marked by a filled ink icon on a soft
+/// neutral pill (no accent tint).
 class AppNavBar extends StatelessWidget {
   const AppNavBar({
     super.key,
@@ -94,50 +94,54 @@ class _Item extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = tokens;
-    final fg = selected ? t.ink : t.textMuted;
-    return Stack(
-      children: [
-        Align(
-          alignment: Alignment.topCenter,
-          child: AnimatedContainer(
-            duration: AppMotion.d(context, AppMotion.base),
-            width: selected ? 24 : 0,
-            height: 3,
-            decoration: BoxDecoration(
-              color: t.ink,
-              borderRadius: const BorderRadius.vertical(
-                bottom: Radius.circular(AppRadius.pill),
+    final d = AppMotion.d(context, AppMotion.base);
+    // Fills its cell so the icon and label sit in the cell's centre.
+    return SizedBox(
+      width: double.infinity,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.x1,
+          AppSpace.x2,
+          AppSpace.x1,
+          AppSpace.x2,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // The selected tab: a soft pill behind a filled icon.
+            AnimatedContainer(
+              duration: d,
+              curve: AppMotion.emphasized,
+              width: 56,
+              height: 30,
+              decoration: BoxDecoration(
+                color: selected
+                    ? t.ink.withValues(alpha: 0.10)
+                    : t.ink.withValues(alpha: 0),
+                borderRadius: BorderRadius.circular(AppRadius.pill),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                selected ? item.selectedIcon : item.icon,
+                size: 22,
+                color: selected ? t.ink : t.textMuted,
               ),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.x1,
-            AppSpace.x2 + 2,
-            AppSpace.x1,
-            AppSpace.x2,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(selected ? item.selectedIcon : item.icon, color: fg),
-              const SizedBox(height: 2),
-              Text(
-                item.label,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: style.copyWith(
-                  color: selected ? t.textPrimary : t.textMuted,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-                ),
+            const SizedBox(height: AppSpace.x1),
+            Text(
+              item.label,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: style.copyWith(
+                color: selected ? t.textPrimary : t.textMuted,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

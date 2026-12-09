@@ -142,7 +142,8 @@ class MetricGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final big = MediaQuery.textScalerOf(context).scale(10) > 15;
-    final per = big ? 1 : columns;
+    // Fewer tiles than columns: the tiles share the whole width.
+    final per = big ? 1 : columns.clamp(1, children.length);
     return LayoutBuilder(
       builder: (context, c) {
         // Narrow parents get fewer columns (at least ~96 px per tile).

@@ -137,7 +137,7 @@ class _AtlasCard extends StatelessWidget {
                 MetricTile(
                   size: MetricSize.compact,
                   label: l.atlasTestTiles,
-                  value: '${e.testTiles}',
+                  value: formatCount(e.testTiles),
                 ),
               ],
             ),

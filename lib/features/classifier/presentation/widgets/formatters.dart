@@ -36,6 +36,9 @@ String formatPercent(BuildContext context, double v) {
   return Directionality.maybeOf(context) == TextDirection.rtl ? ltr(s) : s;
 }
 
+/// "1,338": grouped, with Western digits in both languages.
+String formatCount(int n) => NumberFormat.decimalPattern('en').format(n);
+
 String formatMs(BuildContext context, Duration d) =>
     context.l10n.ms(NumberFormat('0.0', 'en').format(d.inMicroseconds / 1000));
 
