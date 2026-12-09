@@ -434,5 +434,123 @@
         "type": "int"
       }
     }
-  }
+  },
+  "reportSharePdf": "Share PDF report",
+  "reportShareImage": "Share as image",
+  "reportPdfTileTitle": "Tile classification report",
+  "reportPdfMapTitle": "Tissue map report",
+  "reportPdfDate": "Date: {date}",
+  "@reportPdfDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "reportPdfTile": "Tile",
+  "reportPdfEvidence": "Evidence map",
+  "reportPdfTopThree": "Top three classes",
+  "reportPdfAllClasses": "Probability of every class",
+  "reportPdfQualityNone": "No image-quality problems were detected.",
+  "reportPdfDetailsTitle": "How to read this report",
+  "reportPdfPage": "Page {page} of {total}",
+  "@reportPdfPage": {
+    "placeholders": {
+      "page": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "reportPdfClass": "Class",
+  "reportPdfTiles": "Tiles",
+  "reportPdfShare": "Share",
+  "reportPdfMapNote": "Each tile was classified on its own. Hatched grey tiles are uncertain: the model abstained there.",
+  "reportPdfLimitsTitle": "Limits",
+  "reportShareMap": "Share map",
+  "reportMapImage": "Share map image",
+  "reportBusy": "Preparing…",
+  "aboutBenchmark": "Benchmark this phone",
+  "aboutBenchmarkSubtitle": "Time the model on the bundled sample tiles",
+  "benchmarkTitle": "Benchmark this phone",
+  "benchmarkIntro": "Runs the {count} bundled sample tiles through the real on-device pipeline (preprocessing, inference and softmax) for each model variant, after a warm-up. Nothing leaves the phone.",
+  "@benchmarkIntro": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "benchmarkRuns": "Runs per variant",
+  "benchmarkStart": "Start benchmark",
+  "benchmarkCancel": "Cancel",
+  "benchmarkAgain": "Run again",
+  "benchmarkWarmup": "Warming up {variant}…",
+  "@benchmarkWarmup": {
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "benchmarkProgress": "{variant}: run {done} of {total}",
+  "@benchmarkProgress": {
+    "placeholders": {
+      "variant": {
+        "type": "String"
+      },
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "benchmarkMeasured": "Measured just now on this phone",
+  "benchmarkMedian": "Median",
+  "benchmarkP90": "90th percentile",
+  "benchmarkMin": "Fastest",
+  "benchmarkRunsDone": "{count} runs",
+  "@benchmarkRunsDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "benchmarkSpeedup": "int8 vs fp32 (median): {value}× as fast",
+  "@benchmarkSpeedup": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "benchmarkDevice": "{os} · {cores} CPU cores",
+  "@benchmarkDevice": {
+    "placeholders": {
+      "os": {
+        "type": "String"
+      },
+      "cores": {
+        "type": "int"
+      }
+    }
+  },
+  "benchmarkChartTitle": "Distribution of run times",
+  "benchmarkChartSemantics": "Histogram of run times for {variants}",
+  "@benchmarkChartSemantics": {
+    "placeholders": {
+      "variants": {
+        "type": "String"
+      }
+    }
+  },
+  "benchmarkCancelled": "Benchmark cancelled.",
+  "benchmarkFailed": "The benchmark could not run on this phone.",
+  "benchmarkNote": "Times vary with temperature, battery saver and other apps. Each value is one tile, not a whole map.",
+  "reportPdfLegend": "Classes on the map"
 }

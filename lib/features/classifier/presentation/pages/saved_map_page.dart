@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 
 import '../../domain/entities/saved_map.dart';
 import '../cubit/saved_maps_cubit.dart';
+import '../report/report_share.dart';
 import '../widgets/class_colors.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
@@ -38,6 +39,12 @@ class _SavedMapPageState extends State<SavedMapPage> {
       appBar: AppBar(
         title: Text(l.mapTitle),
         actions: [
+          IconButton(
+            key: const Key('saved-map-share'),
+            tooltip: l.reportShareMap,
+            icon: const Icon(Icons.ios_share_rounded),
+            onPressed: () => showMapShareSheet(context, m, classes),
+          ),
           IconButton(
             key: const Key('saved-map-delete'),
             tooltip: l.delete,

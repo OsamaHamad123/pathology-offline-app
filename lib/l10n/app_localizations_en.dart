@@ -667,4 +667,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedMapSemantics(int rows, int cols) {
     return 'Saved $rows×$cols tissue map';
   }
+
+  @override
+  String get reportSharePdf => 'Share PDF report';
+
+  @override
+  String get reportShareImage => 'Share as image';
+
+  @override
+  String get reportPdfTileTitle => 'Tile classification report';
+
+  @override
+  String get reportPdfMapTitle => 'Tissue map report';
+
+  @override
+  String reportPdfDate(String date) {
+    return 'Date: $date';
+  }
+
+  @override
+  String get reportPdfTile => 'Tile';
+
+  @override
+  String get reportPdfEvidence => 'Evidence map';
+
+  @override
+  String get reportPdfTopThree => 'Top three classes';
+
+  @override
+  String get reportPdfAllClasses => 'Probability of every class';
+
+  @override
+  String get reportPdfQualityNone => 'No image-quality problems were detected.';
+
+  @override
+  String get reportPdfDetailsTitle => 'How to read this report';
+
+  @override
+  String reportPdfPage(int page, int total) {
+    return 'Page $page of $total';
+  }
+
+  @override
+  String get reportPdfClass => 'Class';
+
+  @override
+  String get reportPdfTiles => 'Tiles';
+
+  @override
+  String get reportPdfShare => 'Share';
+
+  @override
+  String get reportPdfMapNote =>
+      'Each tile was classified on its own. Hatched grey tiles are uncertain: the model abstained there.';
+
+  @override
+  String get reportPdfLimitsTitle => 'Limits';
+
+  @override
+  String get reportShareMap => 'Share map';
+
+  @override
+  String get reportMapImage => 'Share map image';
+
+  @override
+  String get reportBusy => 'Preparing…';
+
+  @override
+  String get aboutBenchmark => 'Benchmark this phone';
+
+  @override
+  String get aboutBenchmarkSubtitle =>
+      'Time the model on the bundled sample tiles';
+
+  @override
+  String get benchmarkTitle => 'Benchmark this phone';
+
+  @override
+  String benchmarkIntro(int count) {
+    return 'Runs the $count bundled sample tiles through the real on-device pipeline (preprocessing, inference and softmax) for each model variant, after a warm-up. Nothing leaves the phone.';
+  }
+
+  @override
+  String get benchmarkRuns => 'Runs per variant';
+
+  @override
+  String get benchmarkStart => 'Start benchmark';
+
+  @override
+  String get benchmarkCancel => 'Cancel';
+
+  @override
+  String get benchmarkAgain => 'Run again';
+
+  @override
+  String benchmarkWarmup(String variant) {
+    return 'Warming up $variant…';
+  }
+
+  @override
+  String benchmarkProgress(String variant, int done, int total) {
+    return '$variant: run $done of $total';
+  }
+
+  @override
+  String get benchmarkMeasured => 'Measured just now on this phone';
+
+  @override
+  String get benchmarkMedian => 'Median';
+
+  @override
+  String get benchmarkP90 => '90th percentile';
+
+  @override
+  String get benchmarkMin => 'Fastest';
+
+  @override
+  String benchmarkRunsDone(int count) {
+    return '$count runs';
+  }
+
+  @override
+  String benchmarkSpeedup(String value) {
+    return 'int8 vs fp32 (median): $value× as fast';
+  }
+
+  @override
+  String benchmarkDevice(String os, int cores) {
+    return '$os · $cores CPU cores';
+  }
+
+  @override
+  String get benchmarkChartTitle => 'Distribution of run times';
+
+  @override
+  String benchmarkChartSemantics(String variants) {
+    return 'Histogram of run times for $variants';
+  }
+
+  @override
+  String get benchmarkCancelled => 'Benchmark cancelled.';
+
+  @override
+  String get benchmarkFailed => 'The benchmark could not run on this phone.';
+
+  @override
+  String get benchmarkNote =>
+      'Times vary with temperature, battery saver and other apps. Each value is one tile, not a whole map.';
+
+  @override
+  String get reportPdfLegend => 'Classes on the map';
 }

@@ -9,6 +9,7 @@ import '../../domain/entities/model_variant.dart';
 import '../cubit/model_cubit.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
+import 'benchmark_page.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -28,6 +29,19 @@ class AboutPage extends StatelessWidget {
               _Section(title: l.aboutWhatTitle, child: Text(l.aboutWhatBody)),
               if (info != null) _ModelSection(info: info),
               if (info != null) _VariantSection(info: info),
+              if (info != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: ListTile(
+                    key: const Key('about-benchmark'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.speed_rounded),
+                    title: Text(l.aboutBenchmark),
+                    subtitle: Text(l.aboutBenchmarkSubtitle),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => BenchmarkPage.open(context, info),
+                  ),
+                ),
               _Section(title: l.aboutDataTitle, child: Text(l.aboutDataBody)),
               _Section(
                 title: l.aboutLimitsTitle,

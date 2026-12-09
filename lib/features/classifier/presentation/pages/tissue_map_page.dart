@@ -11,6 +11,7 @@ import '../../domain/repositories/image_repository.dart';
 import '../../domain/entities/saved_map.dart';
 import '../cubit/saved_maps_cubit.dart';
 import '../cubit/tissue_map_cubit.dart';
+import '../report/report_share.dart';
 import '../widgets/class_colors.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
@@ -83,6 +84,23 @@ class _TissueMapViewState extends State<_TissueMapView> {
       appBar: AppBar(
         title: Text(l.mapTitle),
         actions: [
+          BlocBuilder<TissueMapCubit, TissueMapState>(
+            builder: (context, s) => IconButton(
+              key: const Key('map-share'),
+              tooltip: l.reportShareMap,
+              icon: const Icon(Icons.ios_share_rounded),
+              onPressed: s is TissueMapDone
+                  ? () => showMapShareSheet(
+                      context,
+                      SavedMap.of(
+                        s.map,
+                        id: DateTime.now().microsecondsSinceEpoch.toString(),
+                      ),
+                      classes,
+                    )
+                  : null,
+            ),
+          ),
           BlocBuilder<TissueMapCubit, TissueMapState>(
             builder: (context, s) => IconButton(
               key: const Key('map-save'),
