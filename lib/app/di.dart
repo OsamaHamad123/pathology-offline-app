@@ -10,10 +10,12 @@ import '../features/classifier/data/repositories/atlas_repository_impl.dart';
 import '../features/classifier/data/repositories/classifier_repository_impl.dart';
 import '../features/classifier/data/repositories/history_repository_impl.dart';
 import '../features/classifier/data/repositories/image_repository_impl.dart';
+import '../features/classifier/data/repositories/saved_map_repository_impl.dart';
 import '../features/classifier/domain/repositories/atlas_repository.dart';
 import '../features/classifier/domain/repositories/classifier_repository.dart';
 import '../features/classifier/domain/repositories/history_repository.dart';
 import '../features/classifier/domain/repositories/image_repository.dart';
+import '../features/classifier/domain/repositories/saved_map_repository.dart';
 import '../features/classifier/domain/usecases/classify_tile.dart';
 import '../features/classifier/domain/usecases/history_usecases.dart';
 import '../features/classifier/domain/usecases/image_usecases.dart';
@@ -32,6 +34,7 @@ void configureDependencies({
   PhotoPicker? picker,
   HistoryRepository? history,
   SettingsRepository? settings,
+  SavedMapRepository? savedMaps,
 }) {
   final assets = bundle ?? rootBundle;
 
@@ -53,6 +56,16 @@ void configureDependencies({
         ),
   );
 
+  sl.registerLazySingleton<SavedMapRepository>(
+    () =>
+        savedMaps ??
+        SavedMapRepositoryImpl(
+          HistoryLocalSource(
+            getApplicationSupportDirectory,
+            fileName: 'maps.json',
+          ),
+        ),
+  );
   sl.registerLazySingleton<AtlasRepository>(() => AtlasRepositoryImpl(assets));
   sl.registerLazySingleton<SettingsRepository>(
     () => settings ?? SettingsRepositoryImpl(getApplicationSupportDirectory),

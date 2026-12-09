@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../features/classifier/presentation/cubit/atlas_cubit.dart';
+import '../features/classifier/presentation/cubit/saved_maps_cubit.dart';
 import '../features/classifier/presentation/cubit/classify_cubit.dart';
 import '../features/classifier/presentation/cubit/history_cubit.dart';
 import '../features/classifier/presentation/cubit/model_cubit.dart';
@@ -44,6 +45,7 @@ class PathologyApp extends StatelessWidget {
         ),
         BlocProvider(create: (_) => SettingsCubit(sl(), initialSettings)),
         BlocProvider(create: (_) => AtlasCubit(sl())..load()),
+        BlocProvider(create: (_) => SavedMapsCubit(sl())..load()),
       ],
       child: BlocBuilder<SettingsCubit, AppSettings>(
         builder: (context, settings) => MaterialApp(

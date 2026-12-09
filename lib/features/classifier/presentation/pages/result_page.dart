@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../domain/entities/history_entry.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/explain_card.dart';
+import '../widgets/quality_banner.dart';
 import '../widgets/report_sheet.dart';
 import 'atlas_page.dart';
 import '../widgets/formatters.dart';
@@ -49,6 +50,10 @@ class _ResultPageState extends State<ResultPage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
+            QualityBanner(
+              tile: entry.tile,
+              modelSaysBackground: widget.classes[p.topIndex] == 'background',
+            ),
             VerdictCard(
               prediction: p,
               classes: widget.classes,

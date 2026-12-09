@@ -1159,6 +1159,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'These are counts of what you classified, not a measure of accuracy: your photos have no true labels.'**
   String get statsNote;
+
+  /// No description provided for @qualitySevereTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This does not look like an H&E tissue tile'**
+  String get qualitySevereTitle;
+
+  /// No description provided for @qualityTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image quality may affect this result'**
+  String get qualityTitle;
+
+  /// No description provided for @qualityNotHe.
+  ///
+  /// In en, this message translates to:
+  /// **'The colours are outside the pink and purple of an H&E stain. The model was trained only on H&E, so ignore this result.'**
+  String get qualityNotHe;
+
+  /// No description provided for @qualityGrayscale.
+  ///
+  /// In en, this message translates to:
+  /// **'The image has no colour. The model needs a colour H&E image.'**
+  String get qualityGrayscale;
+
+  /// No description provided for @qualityBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'The tile is very blurry (out of focus or upscaled).'**
+  String get qualityBlurry;
+
+  /// No description provided for @qualityDark.
+  ///
+  /// In en, this message translates to:
+  /// **'The tile is very dark.'**
+  String get qualityDark;
+
+  /// No description provided for @qualityWashedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The tile is very pale (overexposed).'**
+  String get qualityWashedOut;
+
+  /// No description provided for @mapSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save map to history'**
+  String get mapSave;
+
+  /// No description provided for @mapSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Map saved to history'**
+  String get mapSaved;
+
+  /// No description provided for @savedMapsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved maps'**
+  String get savedMapsTitle;
+
+  /// No description provided for @savedMapSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {rows}×{cols} tissue map'**
+  String savedMapSemantics(int rows, int cols);
 }
 
 class _AppLocalizationsDelegate

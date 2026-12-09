@@ -38,7 +38,7 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 
   | | fp32 | int8 (static QDQ) |
   |---|---|---|
-  | Model file | 1,156,872 B (1.1 MB) | 313,427 B (0.3 MB) |
+  | Model file | 1,161,744 B (1.1 MB) | 315,975 B (0.3 MB) |
   | Test accuracy, 7,180 tiles (desktop) | 95.6% | 95.6% |
   | Max \|logit − PyTorch\|, 7,180 test tiles (desktop) | 9.5e-6 | 5.7 (worst tile) |
   | Top-1 agreement with fp32, 7,180 test tiles | — | 99.86% (10 tiles differ) |
@@ -57,7 +57,23 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 
   The About screen shows the test-set line and says the error is higher on new sources and never zero.
 - **A real bug found on the phone: stale model copies.** `flutter_onnxruntime`'s `createSessionFromAsset` copies the model to the cache folder and reuses any file with the same name. After the switch to the trained model, the phone kept running an old int8 file of the same name: 1 of 12 tiles agreed with PyTorch. The desktop never showed it. The app now copies each model to a file named after its sha256 from `model_meta.json`, so an updated model is always the one that runs (unit-tested; the 12/12 above is after the fix).
-- **Clean architecture, tested.** 76 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+- **Where the evidence came from.** The exported model has a second output: the class activation map of every class (8×8; its mean is exactly the class logit, checked at export). For this network (global average pooling, then one linear layer) that is the same map Grad-CAM gives. The result screen draws it over the tile, for the top two classes when the model abstains. It shows where the model looked, not where a lesion is, and the app says so.
+- **Warnings before trust.** Before the result, the app checks the tile itself: not H&E colours, greyscale, blurry, too dark, washed out. Thresholds were chosen on validation tiles ([`tools/calibrate_quality.py`](tools/calibrate_quality.py)); measured on the 7,180 test tiles ([`results/quality_calibration.json`](results/quality_calibration.json)):
+
+  | Warning | Clean test tiles flagged | Shifted test tiles flagged |
+  |---|---|---|
+  | Not H&E colours | 0.00% | channel-swapped 99.2–100%, inverted 100% |
+  | Greyscale | 0.00% | greyscale 98.9% |
+  | Blurry (not reported when the model says background) | 0.65% | Gaussian blur σ=1: 87.5%, σ=2: 74.0%, σ=3: 24.8% |
+  | Too dark / washed out | 0.21% / 0.43% | darkened: 99.6% / brightened: 26.2% |
+
+  They warn; they never hide a result. They are weak where it matters most: strong blur makes the model call tiles background, which silences the blur warning, and the washed-out check catches only the milder brightened tiles.
+- **Why it is unsure, and what the classes look like.** When the model abstains, it says between which two classes it was torn, with both probabilities, and links to a side-by-side of real examples. An atlas tab shows the nine classes with four validation tiles each and, per class, the test-set recall and the class it is most often mistaken for (stroma: 71.5% recall, taken for smooth muscle 18.5% of the time; built by [`tools/make_atlas.py`](tools/make_atlas.py)).
+- **Map tools.** Pinch to zoom, a slider that compares the model with the true labels on the demo mosaic, the share of the area per class, tap a class to highlight its tiles, optional class codes (ADI, TUM, …) so the map does not depend on colour, and every cell labelled for screen readers. Maps can be saved to the history.
+- **Share and history.** A one-page report (tile, evidence map, verdict, top 3, threshold, model version, disclaimer) is shared as a PNG through the system share sheet; it is made on the phone and leaves it only if the user sends it. The history can be searched by class, filtered to answered or uncertain results, and summarised (counts only: user photos have no true labels).
+- **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears.
+- **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone.
+- **Clean architecture, tested.** 95 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
 
 ---
 
@@ -105,7 +121,7 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test                             # 76 host tests
+flutter test                             # 95 host tests
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
 ```
 
@@ -130,7 +146,8 @@ One command re-exports both variants, `model_meta.json`, the sample tiles, the p
 - **A phone photo is not a PathMNIST tile.** The network saw 64×64 tiles from whole-slide scans at one magnification. A photo of a glass slide through a microscope eyepiece, or of a screen, differs in colour, blur and scale. Expect the model to be wrong, or confidently wrong, on such inputs.
 - **Confidence is not correctness.** Max-softmax is the simplest abstention score, and under strong shift it stays high while accuracy drops: in the study, severe stain change raised the error among answered tiles to 14%.
 - **Phone numbers come from one device.** They cover one mid-range phone (MediaTek MT6789) and 12 tiles for the on-device parity check. The 7,180-tile agreement figures were measured on the desktop with the same ONNX files.
-- **The tissue map is not a slide reading.** Each tile is classified alone, with no context from its neighbours, and the grid scale is whatever the photo gives: the network expects tiles at one magnification (about 112 µm across). Map timings are five runs on one phone; tiles are run one at a time because the exported model has a fixed batch of 1.
+- **The tissue map is not a slide reading.** Each tile is classified alone, with no context from its neighbours, and the grid scale is whatever the photo gives: the network expects tiles at one magnification (about 112 µm across). Map timings are five runs on one phone; tiles are run one at a time (batching gave no speed-up on the desktop CPU).
+- **APK size.** ONNX Runtime and Flutter ship native code per CPU type. One APK for all of them is 139.6 MB; split per CPU type, the arm64 APK (almost every phone) is 49.6 MB, armeabi-v7a 39.7 MB, x86_64 56.8 MB. Tag a version (`v*`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the split APKs and attaches them to a GitHub Release. They are signed with the Flutter debug key: there is no release key yet.
 - **Android only.** The code has no Android-specific logic outside the plugin, but iOS has not been built or tested.
 
 ## Project layout
@@ -155,7 +172,9 @@ results/          export_report.json, device_report.json
 
 ## Data and credits
 
-PathMNIST from MedMNIST v2 (Yang et al., *Scientific Data* 2023), CC BY 4.0, derived from NCT-CRC-HE-100K and CRC-VAL-HE-7K (Kather et al., *PLOS Medicine* 2019). Twelve test tiles are bundled as samples.
+PathMNIST from MedMNIST v2 (Yang et al., *Scientific Data* 2023), CC BY 4.0, derived from NCT-CRC-HE-100K and CRC-VAL-HE-7K (Kather et al., *PLOS Medicine* 2019). Twelve test tiles are bundled as samples. The atlas tiles come from the validation split.
+
+Font: IBM Plex Sans Arabic © IBM Corp., SIL Open Font License 1.1 ([`assets/fonts/OFL.txt`](assets/fonts/OFL.txt)); it also appears under About → Licences.
 
 ## Licence
 

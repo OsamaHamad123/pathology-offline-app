@@ -7,6 +7,7 @@ import '../cubit/model_cubit.dart';
 import '../widgets/formatters.dart';
 import '../widgets/tile_image.dart';
 import 'history_stats_page.dart';
+import 'saved_map_page.dart';
 import 'result_page.dart';
 
 enum _Filter { all, confident, uncertain }
@@ -96,7 +97,7 @@ class _HistoryPageState extends State<HistoryPage> {
               ))
                 e,
           ];
-          final header = Padding(
+          final search = Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -132,6 +133,13 @@ class _HistoryPageState extends State<HistoryPage> {
                 ),
               ],
             ),
+          );
+          final header = Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SavedMapsStrip(classes: classes),
+              search,
+            ],
           );
           return ListView.separated(
             padding: const EdgeInsets.symmetric(vertical: 8),

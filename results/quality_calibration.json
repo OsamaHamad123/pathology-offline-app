@@ -20,7 +20,7 @@
   "grayscale_rule": "coloured_fraction < gray_c AND brightness < gray_bmax (null = no clean rule)",
   "blurry": "sharpness < blur_s",
   "blurry_coloured_only": "sharpness < blur_s2 AND coloured_fraction >= blur_min_coloured",
-  "blurry_tissue_only": "sharpness < blur_s3 AND brightness >= blur_min_brightness",
+  "blurry_tissue_only": "sharpness < blur_s3 AND model argmax != background",
   "too_dark": "brightness < b_lo",
   "washed_out": "brightness > b_hi"
  },
@@ -32,8 +32,7 @@
   "blur_s": 29.6057,
   "blur_min_coloured": 0.2,
   "blur_s2": 40.6615,
-  "blur_min_brightness": 232.3718,
-  "blur_s3": 3.633,
+  "blur_s3": 549.948,
   "b_lo": 79.7817,
   "b_hi": 227.7357
  },
@@ -43,7 +42,7 @@
   "grayscale_rule": "grid; union with not_he keeps every class <=1% on val clean",
   "blur_s": "2nd percentile of val clean sharpness",
   "blur_s2": "2nd percentile of val clean sharpness among tiles with coloured_fraction >= 0.2",
-  "blur_s3": "blur_min_brightness = 99.5th pct of val background-class brightness; blur_s3 = 2nd pct of val sharpness among tiles with brightness >= it",
+  "blur_s3": "2nd pct of val clean sharpness among tiles the model does not predict as background",
   "b_lo/b_hi": "0.5th / 99.5th percentile of val clean brightness"
  },
  "val_rates_pct": {
@@ -64,8 +63,8 @@
    "clean_max_class": 17.31
   },
   "blurry_tissue_only": {
-   "clean": 0.01,
-   "clean_max_class": 0.07
+   "clean": 1.79,
+   "clean_max_class": 6.35
   },
   "too_dark": {
    "clean": 0.51,
@@ -236,59 +235,59 @@
    }
   },
   "blurry_tissue_only": {
-   "clean": 0.0,
-   "grayscale": 0.0,
-   "hue_GBR": 0.0,
-   "hue_BRG": 0.0,
-   "inverted": 0.0,
-   "blur_s1": 0.01,
-   "blur_s2": 0.06,
-   "blur_s3": 0.1,
-   "dark_x0.35": 0.0,
-   "washed_out_0.35": 0.01,
+   "clean": 0.65,
+   "grayscale": 0.63,
+   "hue_GBR": 2.35,
+   "hue_BRG": 1.89,
+   "inverted": 0.14,
+   "blur_s1": 87.48,
+   "blur_s2": 74.01,
+   "blur_s3": 24.75,
+   "dark_x0.35": 4.33,
+   "washed_out_0.35": 68.77,
    "clean_per_class": {
-    "adipose": 0.0,
+    "adipose": 1.94,
     "background": 0.0,
-    "debris": 0.0,
+    "debris": 0.29,
     "lymphocytes": 0.0,
-    "mucus": 0.0,
-    "smooth muscle": 0.0,
-    "normal mucosa": 0.0,
-    "stroma": 0.0,
-    "tumour epithelium": 0.0
+    "mucus": 0.77,
+    "smooth muscle": 0.17,
+    "normal mucosa": 0.13,
+    "stroma": 1.19,
+    "tumour epithelium": 0.41
    },
    "blur_s1_per_class": {
-    "adipose": 0.07,
+    "adipose": 99.78,
     "background": 0.0,
-    "debris": 0.0,
-    "lymphocytes": 0.0,
-    "mucus": 0.0,
-    "smooth muscle": 0.0,
-    "normal mucosa": 0.0,
-    "stroma": 0.0,
-    "tumour epithelium": 0.0
+    "debris": 100.0,
+    "lymphocytes": 98.42,
+    "mucus": 96.33,
+    "smooth muscle": 100.0,
+    "normal mucosa": 100.0,
+    "stroma": 99.76,
+    "tumour epithelium": 100.0
    },
    "blur_s2_per_class": {
-    "adipose": 0.3,
+    "adipose": 99.1,
     "background": 0.0,
-    "debris": 0.0,
-    "lymphocytes": 0.0,
-    "mucus": 0.0,
-    "smooth muscle": 0.0,
-    "normal mucosa": 0.0,
-    "stroma": 0.0,
-    "tumour epithelium": 0.0
+    "debris": 91.74,
+    "lymphocytes": 99.21,
+    "mucus": 55.17,
+    "smooth muscle": 79.56,
+    "normal mucosa": 100.0,
+    "stroma": 84.09,
+    "tumour epithelium": 73.88
    },
    "blur_s3_per_class": {
-    "adipose": 0.52,
+    "adipose": 53.14,
     "background": 0.0,
-    "debris": 0.0,
-    "lymphocytes": 0.0,
-    "mucus": 0.0,
-    "smooth muscle": 0.0,
-    "normal mucosa": 0.0,
-    "stroma": 0.0,
-    "tumour epithelium": 0.0
+    "debris": 48.97,
+    "lymphocytes": 11.36,
+    "mucus": 5.99,
+    "smooth muscle": 4.39,
+    "normal mucosa": 70.72,
+    "stroma": 2.61,
+    "tumour epithelium": 16.63
    }
   },
   "too_dark": {
@@ -503,16 +502,16 @@
     "risk": 0.0157
    },
    "flagged_tissue_only_rule": {
-    "n": 1,
-    "acc": 0.0,
-    "coverage": 0.0,
-    "risk": null
+    "n": 6281,
+    "acc": 0.9393,
+    "coverage": 0.8365,
+    "risk": 0.0167
    },
    "not_flagged_tissue_only_rule": {
-    "n": 7179,
-    "acc": 0.9412,
-    "coverage": 0.855,
-    "risk": 0.0187
+    "n": 899,
+    "acc": 0.9533,
+    "coverage": 0.9833,
+    "risk": 0.0305
    }
   },
   "blur_s2": {
@@ -550,16 +549,16 @@
     "risk": 0.0141
    },
    "flagged_tissue_only_rule": {
-    "n": 4,
-    "acc": 0.25,
-    "coverage": 0.0,
-    "risk": null
+    "n": 5314,
+    "acc": 0.58,
+    "coverage": 0.5222,
+    "risk": 0.3683
    },
    "not_flagged_tissue_only_rule": {
-    "n": 7176,
-    "acc": 0.5474,
-    "coverage": 0.5687,
-    "risk": 0.3629
+    "n": 1866,
+    "acc": 0.4539,
+    "coverage": 0.6999,
+    "risk": 0.3515
    }
   },
   "blur_s3": {
@@ -594,16 +593,16 @@
     "risk": 0.5622
    },
    "flagged_tissue_only_rule": {
-    "n": 7,
-    "acc": 0.1429,
-    "coverage": 0.2857,
-    "risk": 1.0
+    "n": 1777,
+    "acc": 0.4868,
+    "coverage": 0.3647,
+    "risk": 0.5293
    },
    "not_flagged_tissue_only_rule": {
-    "n": 7173,
-    "acc": 0.2385,
-    "coverage": 0.6615,
-    "risk": 0.7572
+    "n": 5403,
+    "acc": 0.1568,
+    "coverage": 0.7587,
+    "risk": 0.7934
    }
   },
   "dark_x0.35": {

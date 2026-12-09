@@ -8,6 +8,8 @@ import '../../domain/entities/model_info.dart';
 import '../../domain/entities/prediction.dart';
 import '../../domain/entities/tissue_map.dart';
 import '../../domain/repositories/image_repository.dart';
+import '../../domain/entities/saved_map.dart';
+import '../cubit/saved_maps_cubit.dart';
 import '../cubit/tissue_map_cubit.dart';
 import '../widgets/class_colors.dart';
 import '../widgets/disclaimer_banner.dart';
@@ -67,6 +69,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
   double _split = 0.5;
   int? _highlight;
   bool _codes = false;
+  bool _saved = false;
 
   TissueMapPage get page => widget.page;
   List<String> get classes => page.model.classes;
@@ -77,7 +80,23 @@ class _TissueMapViewState extends State<_TissueMapView> {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
-      appBar: AppBar(title: Text(l.mapTitle)),
+      appBar: AppBar(
+        title: Text(l.mapTitle),
+        actions: [
+          BlocBuilder<TissueMapCubit, TissueMapState>(
+            builder: (context, s) => IconButton(
+              key: const Key('map-save'),
+              tooltip: l.mapSave,
+              icon: Icon(
+                _saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
+              ),
+              onPressed: s is TissueMapDone && !_saved
+                  ? () => _save(s.map)
+                  : null,
+            ),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: BlocBuilder<TissueMapCubit, TissueMapState>(
           builder: (context, state) {
@@ -268,6 +287,19 @@ class _TissueMapViewState extends State<_TissueMapView> {
       m.update(c, (n) => n + 1, ifAbsent: () => 1);
     }
     return m;
+  }
+
+  Future<void> _save(TissueMap map) async {
+    final l = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await context.read<SavedMapsCubit>().add(
+      SavedMap.of(map, id: DateTime.now().microsecondsSinceEpoch.toString()),
+    );
+    if (!mounted) return;
+    setState(() => _saved = ok);
+    messenger.showSnackBar(
+      SnackBar(content: Text(ok ? l.mapSaved : l.errorStorage)),
+    );
   }
 
   String _cellLabel(BuildContext context, TissueMap map, int i, bool truth) {

@@ -1,0 +1,566 @@
+{
+ "model": "cnn_robust_s0.pt (PyTorch, CPU)",
+ "rule": "p = softmax(logits/0.85); answer iff max p >= 0.8978574003766989",
+ "views": "identity, flipH, flipV, flipHV, and the same four after transpose (8 dihedral)",
+ "fusions": {
+  "tta_mean_prob": "mean_v softmax(logits_v/T)",
+  "tta_mean_logit": "softmax(mean_v logits_v / T)"
+ },
+ "matched_coverage": {
+  "val_no_tta_coverage": 0.9434,
+  "tta_mean_prob_threshold": 0.890794,
+  "tta_mean_logit_threshold": 0.907768,
+  "note": "thresholds chosen on val to match no-TTA val coverage"
+ },
+ "shifts": "training repo src/shifts.py conditions() (stain/blur/jpeg/noise levels 1-3)",
+ "test": {
+  "clean": {
+   "no_tta": {
+    "acc": 0.9561,
+    "coverage": 0.8992,
+    "risk": 0.0129
+   },
+   "tta_mean_prob": {
+    "acc": 0.9582,
+    "coverage": 0.8909,
+    "risk": 0.012
+   },
+   "tta_mean_logit": {
+    "acc": 0.9584,
+    "coverage": 0.9014,
+    "risk": 0.0131
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9582,
+    "coverage": 0.8946,
+    "risk": 0.0126
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9584,
+    "coverage": 0.8953,
+    "risk": 0.0126
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9545,
+     "n_answered": 6397,
+     "acc_answered": 0.988,
+     "acc_all": 0.9765
+    },
+    "lt8of8": {
+     "share_of_all": 0.0455,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5749
+    }
+   }
+  },
+  "stain1": {
+   "no_tta": {
+    "acc": 0.9514,
+    "coverage": 0.8596,
+    "risk": 0.01
+   },
+   "tta_mean_prob": {
+    "acc": 0.9533,
+    "coverage": 0.8469,
+    "risk": 0.0077
+   },
+   "tta_mean_logit": {
+    "acc": 0.9531,
+    "coverage": 0.8616,
+    "risk": 0.0097
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9533,
+    "coverage": 0.8528,
+    "risk": 0.008
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9531,
+    "coverage": 0.8531,
+    "risk": 0.0083
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9398,
+     "n_answered": 6080,
+     "acc_answered": 0.9923,
+     "acc_all": 0.9753
+    },
+    "lt8of8": {
+     "share_of_all": 0.0602,
+     "n_answered": 1,
+     "acc_answered": 1.0,
+     "acc_all": 0.6111
+    }
+   },
+   "stain_tiles_unchanged": 47
+  },
+  "stain2": {
+   "no_tta": {
+    "acc": 0.9036,
+    "coverage": 0.7376,
+    "risk": 0.0187
+   },
+   "tta_mean_prob": {
+    "acc": 0.9123,
+    "coverage": 0.7132,
+    "risk": 0.0135
+   },
+   "tta_mean_logit": {
+    "acc": 0.912,
+    "coverage": 0.7408,
+    "risk": 0.0158
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9123,
+    "coverage": 0.723,
+    "risk": 0.0143
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.912,
+    "coverage": 0.7284,
+    "risk": 0.0147
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.8819,
+     "n_answered": 5121,
+     "acc_answered": 0.9865,
+     "acc_all": 0.9556
+    },
+    "lt8of8": {
+     "share_of_all": 0.1181,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5884
+    }
+   },
+   "stain_tiles_unchanged": 47
+  },
+  "stain3": {
+   "no_tta": {
+    "acc": 0.676,
+    "coverage": 0.5403,
+    "risk": 0.1415
+   },
+   "tta_mean_prob": {
+    "acc": 0.6916,
+    "coverage": 0.5086,
+    "risk": 0.1142
+   },
+   "tta_mean_logit": {
+    "acc": 0.6911,
+    "coverage": 0.5437,
+    "risk": 0.1288
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.6916,
+    "coverage": 0.5195,
+    "risk": 0.1185
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.6911,
+    "coverage": 0.5297,
+    "risk": 0.1238
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.7475,
+     "n_answered": 3652,
+     "acc_answered": 0.8858,
+     "acc_all": 0.7773
+    },
+    "lt8of8": {
+     "share_of_all": 0.2525,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.4379
+    }
+   },
+   "stain_tiles_unchanged": 47
+  },
+  "blur1": {
+   "no_tta": {
+    "acc": 0.9499,
+    "coverage": 0.8855,
+    "risk": 0.0162
+   },
+   "tta_mean_prob": {
+    "acc": 0.9518,
+    "coverage": 0.8767,
+    "risk": 0.0146
+   },
+   "tta_mean_logit": {
+    "acc": 0.9519,
+    "coverage": 0.8864,
+    "risk": 0.0163
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9518,
+    "coverage": 0.8813,
+    "risk": 0.0158
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9519,
+    "coverage": 0.8795,
+    "risk": 0.0152
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9564,
+     "n_answered": 6295,
+     "acc_answered": 0.9854,
+     "acc_all": 0.9691
+    },
+    "lt8of8": {
+     "share_of_all": 0.0436,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5719
+    }
+   }
+  },
+  "blur2": {
+   "no_tta": {
+    "acc": 0.9408,
+    "coverage": 0.8546,
+    "risk": 0.0187
+   },
+   "tta_mean_prob": {
+    "acc": 0.9425,
+    "coverage": 0.8492,
+    "risk": 0.0174
+   },
+   "tta_mean_logit": {
+    "acc": 0.9426,
+    "coverage": 0.8582,
+    "risk": 0.018
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9425,
+    "coverage": 0.8535,
+    "risk": 0.0175
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9426,
+    "coverage": 0.8515,
+    "risk": 0.0172
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9467,
+     "n_answered": 6097,
+     "acc_answered": 0.9826,
+     "acc_all": 0.9647
+    },
+    "lt8of8": {
+     "share_of_all": 0.0533,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5483
+    }
+   }
+  },
+  "blur3": {
+   "no_tta": {
+    "acc": 0.7919,
+    "coverage": 0.7065,
+    "risk": 0.0988
+   },
+   "tta_mean_prob": {
+    "acc": 0.796,
+    "coverage": 0.6875,
+    "risk": 0.0932
+   },
+   "tta_mean_logit": {
+    "acc": 0.7958,
+    "coverage": 0.707,
+    "risk": 0.0985
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.796,
+    "coverage": 0.6962,
+    "risk": 0.0954
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.7958,
+    "coverage": 0.6948,
+    "risk": 0.0948
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.8753,
+     "n_answered": 4936,
+     "acc_answered": 0.9068,
+     "acc_all": 0.8377
+    },
+    "lt8of8": {
+     "share_of_all": 0.1247,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5028
+    }
+   }
+  },
+  "jpeg1": {
+   "no_tta": {
+    "acc": 0.9386,
+    "coverage": 0.8613,
+    "risk": 0.0196
+   },
+   "tta_mean_prob": {
+    "acc": 0.9384,
+    "coverage": 0.8561,
+    "risk": 0.0168
+   },
+   "tta_mean_logit": {
+    "acc": 0.9383,
+    "coverage": 0.8677,
+    "risk": 0.0185
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9384,
+    "coverage": 0.8603,
+    "risk": 0.0172
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9383,
+    "coverage": 0.8614,
+    "risk": 0.017
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9428,
+     "n_answered": 6147,
+     "acc_answered": 0.9832,
+     "acc_all": 0.9613
+    },
+    "lt8of8": {
+     "share_of_all": 0.0572,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.562
+    }
+   }
+  },
+  "jpeg2": {
+   "no_tta": {
+    "acc": 0.9177,
+    "coverage": 0.8065,
+    "risk": 0.0273
+   },
+   "tta_mean_prob": {
+    "acc": 0.9192,
+    "coverage": 0.7933,
+    "risk": 0.0232
+   },
+   "tta_mean_logit": {
+    "acc": 0.9188,
+    "coverage": 0.8132,
+    "risk": 0.0257
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9192,
+    "coverage": 0.8022,
+    "risk": 0.0247
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9188,
+    "coverage": 0.8021,
+    "risk": 0.0238
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9248,
+     "n_answered": 5696,
+     "acc_answered": 0.9768,
+     "acc_all": 0.9461
+    },
+    "lt8of8": {
+     "share_of_all": 0.0752,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5889
+    }
+   }
+  },
+  "jpeg3": {
+   "no_tta": {
+    "acc": 0.7886,
+    "coverage": 0.5781,
+    "risk": 0.0506
+   },
+   "tta_mean_prob": {
+    "acc": 0.7942,
+    "coverage": 0.5606,
+    "risk": 0.043
+   },
+   "tta_mean_logit": {
+    "acc": 0.7942,
+    "coverage": 0.5843,
+    "risk": 0.0489
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.7942,
+    "coverage": 0.5694,
+    "risk": 0.044
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.7942,
+    "coverage": 0.5721,
+    "risk": 0.0458
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.8091,
+     "n_answered": 4025,
+     "acc_answered": 0.957,
+     "acc_all": 0.8719
+    },
+    "lt8of8": {
+     "share_of_all": 0.1909,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.4646
+    }
+   }
+  },
+  "noise1": {
+   "no_tta": {
+    "acc": 0.9529,
+    "coverage": 0.8912,
+    "risk": 0.0136
+   },
+   "tta_mean_prob": {
+    "acc": 0.9547,
+    "coverage": 0.8808,
+    "risk": 0.0115
+   },
+   "tta_mean_logit": {
+    "acc": 0.9547,
+    "coverage": 0.8903,
+    "risk": 0.012
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9547,
+    "coverage": 0.8844,
+    "risk": 0.0118
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9547,
+    "coverage": 0.8852,
+    "risk": 0.012
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.9515,
+     "n_answered": 6324,
+     "acc_answered": 0.9885,
+     "acc_all": 0.9722
+    },
+    "lt8of8": {
+     "share_of_all": 0.0485,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.6121
+    }
+   }
+  },
+  "noise2": {
+   "no_tta": {
+    "acc": 0.9331,
+    "coverage": 0.8508,
+    "risk": 0.0172
+   },
+   "tta_mean_prob": {
+    "acc": 0.9369,
+    "coverage": 0.8387,
+    "risk": 0.0128
+   },
+   "tta_mean_logit": {
+    "acc": 0.9366,
+    "coverage": 0.8514,
+    "risk": 0.0157
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.9369,
+    "coverage": 0.8446,
+    "risk": 0.014
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.9366,
+    "coverage": 0.8444,
+    "risk": 0.0139
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.934,
+     "n_answered": 6022,
+     "acc_answered": 0.9872,
+     "acc_all": 0.963
+    },
+    "lt8of8": {
+     "share_of_all": 0.066,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5675
+    }
+   }
+  },
+  "noise3": {
+   "no_tta": {
+    "acc": 0.8706,
+    "coverage": 0.7471,
+    "risk": 0.044
+   },
+   "tta_mean_prob": {
+    "acc": 0.8758,
+    "coverage": 0.7362,
+    "risk": 0.0403
+   },
+   "tta_mean_logit": {
+    "acc": 0.8758,
+    "coverage": 0.7607,
+    "risk": 0.0454
+   },
+   "tta_mean_prob_matched_cov": {
+    "acc": 0.8758,
+    "coverage": 0.7457,
+    "risk": 0.0411
+   },
+   "tta_mean_logit_matched_cov": {
+    "acc": 0.8758,
+    "coverage": 0.7453,
+    "risk": 0.0422
+   },
+   "agreement_tta_mean_prob": {
+    "8of8": {
+     "share_of_all": 0.8968,
+     "n_answered": 5286,
+     "acc_answered": 0.9597,
+     "acc_all": 0.918
+    },
+    "lt8of8": {
+     "share_of_all": 0.1032,
+     "n_answered": 0,
+     "acc_answered": null,
+     "acc_all": 0.5088
+    }
+   }
+  }
+ },
+ "agreement_note": "fraction of the 8 views whose argmax equals the fused argmax; acc_answered uses the app threshold on the fused prob",
+ "compute": {
+  "forward_passes": 8,
+  "compute_factor": "8x per tile",
+  "cpu_1thread_timing": {
+   "batch1_median_ms": 7.952,
+   "batch8_median_ms": 75.012,
+   "ratio_batch8_over_batch1": 9.43
+  },
+  "eval_wall_seconds": 1850.5
+ },
+ "n_test": 7180
+}

@@ -44,7 +44,11 @@ class MapCanvas extends StatefulWidget {
     this.active,
     this.onTap,
     this.cellLabel,
+    this.zoomable = true,
   });
+
+  /// Pinch to zoom (off for thumbnails inside scrolling lists).
+  final bool zoomable;
 
   final Widget background;
   final int grid;
@@ -112,6 +116,8 @@ class _MapCanvasState extends State<MapCanvas>
             child: InteractiveViewer(
               key: const Key('map-zoom'),
               maxScale: 5,
+              scaleEnabled: w.zoomable,
+              panEnabled: w.zoomable,
               child: GestureDetector(
                 key: const Key('map-canvas'),
                 onTapUp: w.onTap == null

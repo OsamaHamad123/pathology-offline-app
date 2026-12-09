@@ -629,4 +629,42 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get statsNote =>
       'These are counts of what you classified, not a measure of accuracy: your photos have no true labels.';
+
+  @override
+  String get qualitySevereTitle => 'This does not look like an H&E tissue tile';
+
+  @override
+  String get qualityTitle => 'Image quality may affect this result';
+
+  @override
+  String get qualityNotHe =>
+      'The colours are outside the pink and purple of an H&E stain. The model was trained only on H&E, so ignore this result.';
+
+  @override
+  String get qualityGrayscale =>
+      'The image has no colour. The model needs a colour H&E image.';
+
+  @override
+  String get qualityBlurry =>
+      'The tile is very blurry (out of focus or upscaled).';
+
+  @override
+  String get qualityDark => 'The tile is very dark.';
+
+  @override
+  String get qualityWashedOut => 'The tile is very pale (overexposed).';
+
+  @override
+  String get mapSave => 'Save map to history';
+
+  @override
+  String get mapSaved => 'Map saved to history';
+
+  @override
+  String get savedMapsTitle => 'Saved maps';
+
+  @override
+  String savedMapSemantics(int rows, int cols) {
+    return 'Saved $rows×$cols tissue map';
+  }
 }

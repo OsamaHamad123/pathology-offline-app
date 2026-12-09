@@ -627,4 +627,41 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get statsNote =>
       'هذه أعداد لما صنّفته، وليست مقياسًا للدقة: صورك ليس لها تسميات صحيحة.';
+
+  @override
+  String get qualitySevereTitle => 'هذا لا يبدو كمربع نسيج بصبغة H&E';
+
+  @override
+  String get qualityTitle => 'قد تؤثر جودة الصورة على هذه النتيجة';
+
+  @override
+  String get qualityNotHe =>
+      'الألوان خارج نطاق الوردي والبنفسجي لصبغة H&E. دُرّب النموذج على H&E فقط، فتجاهل هذه النتيجة.';
+
+  @override
+  String get qualityGrayscale =>
+      'الصورة بلا ألوان. يحتاج النموذج صورة H&E ملونة.';
+
+  @override
+  String get qualityBlurry => 'المربع ضبابي جدًا (خارج التركيز أو مكبَّر).';
+
+  @override
+  String get qualityDark => 'المربع داكن جدًا.';
+
+  @override
+  String get qualityWashedOut => 'المربع باهت جدًا (إضاءة زائدة).';
+
+  @override
+  String get mapSave => 'احفظ الخريطة في السجل';
+
+  @override
+  String get mapSaved => 'حُفظت الخريطة في السجل';
+
+  @override
+  String get savedMapsTitle => 'الخرائط المحفوظة';
+
+  @override
+  String savedMapSemantics(int rows, int cols) {
+    return 'خريطة أنسجة محفوظة $rows×$cols';
+  }
 }
