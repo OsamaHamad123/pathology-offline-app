@@ -9,6 +9,9 @@ import 'package:pathology_offline/features/classifier/domain/entities/history_en
 import 'package:pathology_offline/features/classifier/domain/entities/model_variant.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/rgb_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/image_repository.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/prediction.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate_params.g.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/classify_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/history_usecases.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/image_usecases.dart';
@@ -100,6 +103,7 @@ void main() {
       loadSample: sample,
       classifyTile: classify,
       saveToHistory: save,
+      gate: const InputGate.disabled(),
       clock: () => DateTime(2026, 12, 9),
     );
 
@@ -186,6 +190,109 @@ void main() {
     );
   });
 
+  group('ClassifyCubit with the input gate', () {
+    late _Extract extract;
+    late _Classify classify;
+    late _Save save;
+    ClassifyCubit build() => ClassifyCubit(
+      pickImage: _Pick(),
+      extractTile: extract,
+      loadSample: _Sample(),
+      classifyTile: classify,
+      saveToHistory: save,
+      clock: () => DateTime(2026, 12, 9),
+    );
+    Future<void> region(ClassifyCubit c) => c.classifyRegion(
+      _image,
+      CropRegion.centreSquare(100, 50),
+      ImageOrigin.camera,
+      modelInfo(),
+    );
+
+    setUp(() {
+      extract = _Extract();
+      classify = _Classify();
+      save = _Save();
+      when(() => save(any())).thenAnswer((_) async => const Ok(null));
+    });
+
+    blocTest<ClassifyCubit, ClassifyState>(
+      'a grey photo (keyboard, desk) is refused before the model runs',
+      setUp: () =>
+          when(() => extract(any(), any(), 64))
+              .thenAnswer((_) async => Ok<RgbTile>(solidTile(90, 90, 92))),
+      build: build,
+      act: region,
+      expect: () => [
+        const ClassifyBusy(),
+        isA<ClassifyRefused>()
+            .having((s) => s.decision.level, 'level', GateLevel.reject)
+            .having((s) => s.decision.stage, 'stage', 1)
+            .having((s) => s.pending, 'pending', isNull),
+      ],
+      verify: (_) {
+        verifyNever(() => classify(any(), any()));
+        verifyNever(() => save(any()));
+      },
+    );
+
+    blocTest<ClassifyCubit, ClassifyState>(
+      'a reject cannot be classified anyway',
+      setUp: () =>
+          when(() => extract(any(), any(), 64))
+              .thenAnswer((_) async => Ok<RgbTile>(solidTile(90, 90, 92))),
+      build: build,
+      act: (c) async {
+        await region(c);
+        await c.classifyAnyway();
+      },
+      skip: 1,
+      expect: () => [isA<ClassifyRefused>()],
+      verify: (_) => verifyNever(() => save(any())),
+    );
+
+    blocTest<ClassifyCubit, ClassifyState>(
+      'a warning holds the result back until the user asks for it',
+      setUp: () {
+        // H&E colours but no texture: a blur warning.
+        when(() => extract(any(), any(), 64))
+            .thenAnswer((_) async => Ok<RgbTile>(solidTile(200, 120, 180)));
+        when(() => classify(any(), any())).thenAnswer(
+          (_) async => Ok(
+            Prediction(
+              probabilities: peaked(8, 0.95),
+              threshold: 0.7,
+              inferenceTime: Duration.zero,
+              totalTime: Duration.zero,
+              variant: ModelVariant.int8,
+              modelVersion: 't',
+              logits: InputGateParams.logitMeans[8],
+            ),
+          ),
+        );
+      },
+      build: build,
+      act: (c) async {
+        await region(c);
+        verifyNever(() => save(any()));
+        await c.classifyAnyway();
+      },
+      expect: () => [
+        const ClassifyBusy(),
+        isA<ClassifyRefused>()
+            .having((s) => s.decision.level, 'level', GateLevel.warn)
+            .having((s) => s.decision.reasons, 'reasons', [GateReason.blurred])
+            .having((s) => s.pending, 'pending', isNotNull),
+        isA<ClassifyDone>().having(
+          (s) => s.entry.prediction.topIndex,
+          'top',
+          8,
+        ),
+      ],
+      verify: (_) => verify(() => save(any())).called(1),
+    );
+  });
+
   group('HistoryCubit', () {
     late _Get get;
     late _Save save;
@@ -253,6 +360,7 @@ void main() {
               model: any(named: 'model'),
               groundTruth: any(named: 'groundTruth'),
               onCell: any(named: 'onCell'),
+              onGate: any(named: 'onGate'),
               isCancelled: any(named: 'isCancelled'),
             ),
           ).thenAnswer((i) async {
@@ -279,6 +387,34 @@ void main() {
           isA<TissueMapRunning>().having((s) => s.cells.length, 'cells', k),
         isA<TissueMapDone>().having((s) => s.map.grid, 'grid', 2),
       ],
+    );
+  });
+
+  group('TissueMapCubit refusal', () {
+    final mapTissue = _Map();
+    const all = CropRegion(left: 0, top: 0, width: 1, height: 1);
+    const refusal = GateDecision(GateLevel.reject, [GateReason.notHeColours]);
+    blocTest<TissueMapCubit, TissueMapState>(
+      'a region that is not tissue is refused, with the reason',
+      setUp: () =>
+          when(
+            () => mapTissue(
+              image: any(named: 'image'),
+              region: any(named: 'region'),
+              grid: any(named: 'grid'),
+              model: any(named: 'model'),
+              groundTruth: any(named: 'groundTruth'),
+              onCell: any(named: 'onCell'),
+              onGate: any(named: 'onGate'),
+              isCancelled: any(named: 'isCancelled'),
+            ),
+          ).thenAnswer(
+            (_) async => const Err(Failure(FailureKind.notTissue, refusal)),
+          ),
+      build: () => TissueMapCubit(mapTissue),
+      act: (c) =>
+          c.run(image: _image, region: all, grid: 2, model: modelInfo()),
+      expect: () => [isA<TissueMapRunning>(), const TissueMapRefused(refusal)],
     );
   });
 

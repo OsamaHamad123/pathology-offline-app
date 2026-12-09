@@ -8,6 +8,7 @@ import '../../domain/entities/model_info.dart';
 import '../../domain/entities/prediction.dart';
 import '../../domain/entities/tissue_map.dart';
 import '../../domain/repositories/image_repository.dart';
+import '../../domain/services/input_gate.dart';
 import '../../domain/entities/saved_map.dart';
 import '../cubit/saved_maps_cubit.dart';
 import '../cubit/tissue_map_cubit.dart';
@@ -16,6 +17,7 @@ import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
 import '../widgets/cam_overlay.dart';
 import '../widgets/map_canvas.dart';
+import '../widgets/not_tissue_card.dart';
 import '../widgets/probability_bars.dart';
 import 'result_page.dart' show MetricChip;
 
@@ -103,7 +105,12 @@ class _TissueMapViewState extends State<_TissueMapView> {
             final cells = switch (state) {
               TissueMapRunning(:final cells) => cells,
               TissueMapDone(:final map) => map.cells,
-              TissueMapFailed() => const <Prediction>[],
+              TissueMapFailed() || TissueMapRefused() => const <Prediction>[],
+            };
+            final gates = switch (state) {
+              TissueMapRunning(:final gates) => gates,
+              TissueMapDone(:final map) => map.gates,
+              _ => const <GateDecision>[],
             };
             final map = state is TissueMapDone ? state.map : null;
             final gt = page.groundTruth;
@@ -112,9 +119,11 @@ class _TissueMapViewState extends State<_TissueMapView> {
             final n = page.grid * page.grid;
             final modelCells = <MapCell?>[
               for (var i = 0; i < n; i++)
-                i < cells.length
-                    ? MapCell(cells[i].topIndex, uncertain: cells[i].abstained)
-                    : null,
+                i >= cells.length
+                    ? null
+                    : i < gates.length && !gates[i].isAccepted
+                    ? const MapCell.notTissue()
+                    : MapCell(cells[i].topIndex, uncertain: cells[i].abstained),
             ];
             final truthCells = gt == null
                 ? null
@@ -172,6 +181,11 @@ class _TissueMapViewState extends State<_TissueMapView> {
                 const SizedBox(height: 12),
                 if (state is TissueMapRunning)
                   _Progress(done: cells.length, total: state.total)
+                else if (state is TissueMapRefused)
+                  NotTissueCard(
+                    decision: state.decision,
+                    lead: l.mapRefusedNote,
+                  )
                 else if (state is TissueMapFailed)
                   Text(
                     l.errorInference,
@@ -235,6 +249,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
                     classes: classes,
                     counts: showTruth ? _truthCounts(gt) : map.confidentCounts,
                     uncertain: showTruth ? 0 : map.abstained,
+                    notTissue: showTruth ? 0 : map.notTissueCount,
                     total: n,
                   ),
                   const SizedBox(height: 10),
@@ -242,6 +257,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
                     classes: classes,
                     counts: showTruth ? _truthCounts(gt) : map.confidentCounts,
                     uncertain: showTruth ? 0 : map.abstained,
+                    notTissue: showTruth ? 0 : map.notTissueCount,
                     total: n,
                     highlight: _highlight,
                     onTap: (c) =>
@@ -329,6 +345,8 @@ class _TissueMapViewState extends State<_TissueMapView> {
     final gt = map.groundTruth;
     final what = truth && gt != null
         ? className(context, classes[gt[i]])
+        : map.notTissue(i)
+        ? l.mapNotTissue
         : p.abstained
         ? l.uncertainShort
         : className(context, classes[p.topIndex]);
@@ -336,6 +354,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
   }
 
   void _showCell(TissueMap map, int i) {
+    if (map.notTissue(i)) return _showNotTissueCell(map, i);
     final l = context.l10n;
     final p = map.cells[i];
     final gt = map.groundTruth;
@@ -425,6 +444,79 @@ class _TissueMapViewState extends State<_TissueMapView> {
   }
 }
 
+extension on _TissueMapViewState {
+  /// A refused cell: the tile and why, never a class or probabilities.
+  void _showNotTissueCell(TissueMap map, int i) {
+    final l = context.l10n;
+    final gt = map.groundTruth;
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (context) {
+        final tt = Theme.of(context).textTheme;
+        final cs = Theme.of(context).colorScheme;
+        return SafeArea(
+          child: SingleChildScrollView(
+            key: const Key('map-cell-not-tissue'),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    CamTile(
+                      tile: map.tiles[i],
+                      cam: null,
+                      classIndex: 0,
+                      showMap: false,
+                      size: 80,
+                      radius: 12,
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l.mapCellTitle(i ~/ map.grid + 1, i % map.grid + 1),
+                            style: tt.labelLarge?.copyWith(
+                              color: cs.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            l.mapNotTissue,
+                            style: tt.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          if (gt != null)
+                            Text(
+                              l.mapTrueLabel(
+                                className(context, classes[gt[i]]),
+                              ),
+                              style: tt.bodySmall,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(l.mapNotTissueCell, style: tt.bodyMedium),
+                const SizedBox(height: 6),
+                for (final r in map.gates[i].reasons)
+                  Text('• ${gateReasonText(context, r)}', style: tt.bodyMedium),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _Progress extends StatelessWidget {
   const _Progress({required this.done, required this.total});
   final int done, total;
@@ -455,6 +547,7 @@ class _Legend extends StatelessWidget {
     required this.counts,
     required this.uncertain,
     required this.total,
+    this.notTissue = 0,
     this.highlight,
     this.onTap,
   });
@@ -462,6 +555,7 @@ class _Legend extends StatelessWidget {
   final Map<int, int> counts;
   final int uncertain;
   final int total;
+  final int notTissue;
   final int? highlight;
   final void Function(int classIndex)? onTap;
 
@@ -538,6 +632,18 @@ class _Legend extends StatelessWidget {
             ),
             context.l10n.uncertainShort,
             uncertain,
+          ),
+        if (notTissue > 0)
+          item(
+            Container(
+              key: const Key('legend-not-tissue'),
+              width: 12,
+              height: 12,
+              color: notTissueColor,
+              child: const Icon(Icons.close, size: 10, color: Colors.white),
+            ),
+            context.l10n.mapNotTissue,
+            notTissue,
           ),
       ],
     );

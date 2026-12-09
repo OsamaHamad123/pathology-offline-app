@@ -434,5 +434,25 @@
         "type": "int"
       }
     }
-  }
+  },
+  "gateRejectTitle": "This doesn't look like an H&E tissue image",
+  "gateWarnTitle": "This may not be an H&E tissue image",
+  "gateReasonColours": "Its colours are not the pink and purple of an H&E stain.",
+  "gateReasonMostlyDark": "Most of the picture is nearly black.",
+  "gateReasonTooDark": "The image is too dark.",
+  "gateReasonTooBright": "The image is washed out (too bright).",
+  "gateReasonBlurred": "The image is blurred or has too little detail.",
+  "gateReasonUnfamiliar": "The model finds it unlike the tiles it was trained on.",
+  "gateMostlyNotTissue": "Most of the selected area does not look like tissue.",
+  "gateNoResult": "No class is shown, and nothing is saved to the history.",
+  "gateTipsTitle": "For a usable picture",
+  "gateTipStain": "Photograph a glass slide stained with H&E (pink and purple), not other objects or a screen.",
+  "gateTipFill": "Fill the frame with tissue; leave out the slide's edges and the background.",
+  "gateTipFocus": "Hold the phone steady, tap to focus and use even light.",
+  "gateClassifyAnyway": "Classify anyway (research)",
+  "gateClassifyAnywayNote": "The result may mean nothing: the model was trained only on H&E tiles.",
+  "gateChooseAnother": "Choose another image",
+  "mapNotTissue": "Not tissue",
+  "mapNotTissueCell": "This tile does not look like H&E tissue, so it has no class.",
+  "mapRefusedNote": "The map was not made. Frame an area that is mostly stained tissue."
 }

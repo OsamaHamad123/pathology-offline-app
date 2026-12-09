@@ -72,13 +72,48 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
   | Blurry (not reported when the model says background) | 0.65% | Gaussian blur σ=1: 87.5%, σ=2: 74.0%, σ=3: 24.8% |
   | Too dark / washed out | 0.21% / 0.43% | darkened: 99.6% / brightened: 26.2% |
 
-  They warn; they never hide a result. They are weak where it matters most: strong blur makes the model call tiles background, which silences the blur warning, and the washed-out check catches only the milder brightened tiles.
+  These warnings stay on results the input gate accepts (see [Input validation](#input-validation)); on their own they never hide a result. They are weak where it matters most: strong blur makes the model call tiles background, which silences the blur warning, and the washed-out check catches only the milder brightened tiles.
 - **Why it is unsure, and what the classes look like.** When the model abstains, it says between which two classes it was torn, with both probabilities, and links to a side-by-side of real examples. An atlas tab shows the nine classes with four validation tiles each and, per class, the test-set recall and the class it is most often mistaken for (stroma: 71.5% recall, taken for smooth muscle 18.5% of the time; built by [`tools/make_atlas.py`](tools/make_atlas.py)).
 - **Map tools.** Pinch to zoom, a slider that compares the model with the true labels on the demo mosaic, the share of the area per class, tap a class to highlight its tiles, optional class codes (ADI, TUM, …) so the map does not depend on colour, and every cell labelled for screen readers. Maps can be saved to the history.
 - **Share and history.** A one-page report (tile, evidence map, verdict, top 3, threshold, model version, disclaimer) is shared as a PNG through the system share sheet; it is made on the phone and leaves it only if the user sends it. The history can be searched by class, filtered to answered or uncertain results, and summarised (counts only: user photos have no true labels).
 - **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears.
 - **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone.
-- **Clean architecture, tested.** 96 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+- **Clean architecture, tested.** 154 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+
+---
+
+## Input validation
+
+A phone photo of a computer keyboard was once classified as *adipose 48%*. The model always answers with one of its nine classes, so the app now checks that the picture is an H&E tissue image **before** it shows any class ([`input_gate.dart`](lib/features/classifier/domain/services/input_gate.dart)). Three stages, cheapest first:
+
+1. **Colour** (whole selected region, before the model runs): H&E pixels, bare glass included, have green below both red and blue. The region is refused if too few pixels are pink/purple, too many have other hues (greens, yellows, blues), or too much of it is nearly black.
+2. **Exposure and texture**: far darker, brighter or blurrier than any training tile.
+3. **The model's own view**: the smallest Mahalanobis distance of the 9 logits to the class means of the validation tiles (class-conditional Gaussian, one shared covariance). No change to the shipped model. On the fit negatives it separated better (mean AUROC 0.849) than the energy score (0.833), the max logit (0.835) or the max softmax (0.812).
+
+A **reject** (stage 1, or a very high stage-3 score) shows no class, no probability, and saves nothing to the history: *"This doesn't look like an H&E tissue image"*, the reason, and tips. A **warning** (stage 2, or a high stage-3 score) holds the class back too, but offers *"Classify anyway (research)"*. In a tissue map, refused tiles are drawn as **not tissue** (slate, crossed out; counted apart from *uncertain*), and the whole map is refused if the region fails stage 1 or more than half of its tiles are not tissue.
+
+Every threshold was chosen on data by [`tools/calibrate_ood_gate.py`](tools/calibrate_ood_gate.py): PathMNIST validation tiles for fitting, test tiles for reporting; CIFAR-10 `data_batch_1` and synthetic images (seed 1) as fit negatives, CIFAR-10 `test_batch` and new synthetic images (seed 2) for reporting. Stage 1 may refuse at most 0.2% of clean and 3% of *photo-like* validation tiles (the same tiles with random white balance, exposure, gamma, mild blur and noise, a stand-in for a photographed slide). Measured with the default int8 model ([`results/ood_gate_eval.json`](results/ood_gate_eval.json)):
+
+| Input (report split) | Refused | Held back (warning) | Total not shown |
+|---|---|---|---|
+| PathMNIST test, 7,180 tiles | 0.32% | 0.56% | **0.88%** (fp32: 0.57%) |
+| Photo-like PathMNIST test | 3.04% | 13.93% | 16.96% |
+| 12 bundled samples / 36 demo-map tiles | 0 / 0 | 0 / 0 | 0 / 0 |
+| CIFAR-10 test (natural photos, 10,000) | 93.1% | 1.0% | 94.1% |
+| CIFAR-10 in greyscale | 100% | 0% | 100% |
+| CIFAR-10, random hue and saturation | 75.0% | 4.2% | 79.2% |
+| Keyboard photos (synthetic) | 87.1% | 5.5% | 92.6% |
+| Printed text / screens (synthetic) | 77.0% / 89.9% | 7.1% / 0.7% | 84.1% / 90.6% |
+| Skin close-ups (synthetic) | 100% | 0% | 100% |
+| Solid colours / gradients / noise | 68.2% / 68.7% / 85.2% | 19.4% / 6.6% / 4.5% | 87.6% / 75.3% / 89.7% |
+| Pink/purple blobs that are not tissue (synthetic) | **0%** | 43.9% | 43.9% |
+
+What it does **not** catch, honestly:
+
+- **Anything H&E-coloured.** Pink and purple shapes that are not tissue pass the colour stage by design (0% refused); only the model stage holds back some of them. Other stains were not tested: one that is also pink or purple would likely pass.
+- **Real phone photos of slides were not available.** The photo-like set is a simulation. On it, 3.0% of tiles are refused on colour and 13.9% are held back, mostly as blurred (9.4% on the blur check alone), so expect "Classify anyway" on soft photos.
+- **Not evenly spread over classes.** On the test set, normal mucosa tiles are held back most often (4.6%); the test split comes from a different source (CRC-VAL-HE-7K) than the validation split.
+- **The synthetic negatives are drawings**, not photos: about 7% of the synthetic keyboards still pass. Passing the gate does not mean the picture is tissue, and the result is still a research demo, not a diagnosis.
 
 ---
 
@@ -126,7 +161,7 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test                             # 96 host tests
+flutter test                             # 154 host tests
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
 ```
 
@@ -169,7 +204,8 @@ assets/samples/   12 PathMNIST test tiles (CC BY 4.0)
 assets/demo/      6x6 mosaic of 36 test tiles + their labels (tissue-map demo)
 assets/brand/     the app's mark (drawn by tools/make_icons.py)
 tools/            export_model.py (PyTorch -> ONNX, int8, metadata, reports),
-                  make_demo_mosaic.py, make_icons.py
+                  make_demo_mosaic.py, make_icons.py,
+                  calibrate_quality.py, calibrate_ood_gate.py (input gate)
 test/             unit + widget tests, preprocessing fixtures from PyTorch
 integration_test/ on-device parity and latency
 results/          export_report.json, device_report.json

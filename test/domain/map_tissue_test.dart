@@ -6,6 +6,7 @@ import 'package:pathology_offline/core/result.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/crop_region.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/rgb_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/image_repository.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/classify_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/map_tissue.dart';
 
@@ -33,7 +34,7 @@ void main() {
   setUp(() {
     images = _Images();
     classify = _Classify();
-    mapTissue = MapTissue(images, classify);
+    mapTissue = MapTissue(images, classify, gate: const InputGate.disabled());
     // Tile k is solid grey level k, so the fake classifier can tell them apart.
     when(() => images.extractGrid(any(), any(), any(), any())).thenAnswer((i) {
       final g = i.positionalArguments[2] as int;

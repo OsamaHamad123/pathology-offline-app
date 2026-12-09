@@ -14,6 +14,7 @@ import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
 import '../widgets/model_status_card.dart';
 import 'crop_page.dart';
+import 'not_tissue_page.dart';
 import 'result_page.dart';
 import 'tissue_map_page.dart';
 
@@ -163,6 +164,19 @@ class ClassifyPage extends StatelessWidget {
           ),
         );
         cubit.reset();
+      case ClassifyRefused(:final tile, :final decision):
+        // Not an H&E tissue image: no class, nothing saved. A warning can
+        // still be overridden for research.
+        final anyway = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(
+            builder: (_) => NotTissuePage(tile: tile, decision: decision),
+          ),
+        );
+        if (anyway ?? false) {
+          await cubit.classifyAnyway();
+        } else {
+          cubit.reset();
+        }
       case ClassifyFailed(:final failure):
         final l = context.l10n;
         ScaffoldMessenger.of(context).showSnackBar(

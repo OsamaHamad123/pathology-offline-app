@@ -21,7 +21,8 @@ final class Err<T> extends Result<T> {
 }
 
 /// Why something failed. [kind] is stable (the UI maps it to a localised
-/// message); [detail] is for logs only.
+/// message); [detail] is for logs, except for [FailureKind.notTissue], where
+/// it carries the input gate's decision (the reason shown to the user).
 class Failure {
   const Failure(this.kind, [this.detail]);
   final FailureKind kind;
@@ -31,4 +32,13 @@ class Failure {
   String toString() => 'Failure($kind, $detail)';
 }
 
-enum FailureKind { modelLoad, inference, imageDecode, storage, cancelled }
+enum FailureKind {
+  modelLoad,
+  inference,
+  imageDecode,
+  storage,
+  cancelled,
+
+  /// The input is not an H&E tissue image (refused by the input gate).
+  notTissue,
+}

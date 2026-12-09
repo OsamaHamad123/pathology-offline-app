@@ -1225,6 +1225,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {rows}×{cols} tissue map'**
   String savedMapSemantics(int rows, int cols);
+
+  /// No description provided for @gateRejectTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This doesn\'t look like an H&E tissue image'**
+  String get gateRejectTitle;
+
+  /// No description provided for @gateWarnTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This may not be an H&E tissue image'**
+  String get gateWarnTitle;
+
+  /// No description provided for @gateReasonColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Its colours are not the pink and purple of an H&E stain.'**
+  String get gateReasonColours;
+
+  /// No description provided for @gateReasonMostlyDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Most of the picture is nearly black.'**
+  String get gateReasonMostlyDark;
+
+  /// No description provided for @gateReasonTooDark.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is too dark.'**
+  String get gateReasonTooDark;
+
+  /// No description provided for @gateReasonTooBright.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is washed out (too bright).'**
+  String get gateReasonTooBright;
+
+  /// No description provided for @gateReasonBlurred.
+  ///
+  /// In en, this message translates to:
+  /// **'The image is blurred or has too little detail.'**
+  String get gateReasonBlurred;
+
+  /// No description provided for @gateReasonUnfamiliar.
+  ///
+  /// In en, this message translates to:
+  /// **'The model finds it unlike the tiles it was trained on.'**
+  String get gateReasonUnfamiliar;
+
+  /// No description provided for @gateMostlyNotTissue.
+  ///
+  /// In en, this message translates to:
+  /// **'Most of the selected area does not look like tissue.'**
+  String get gateMostlyNotTissue;
+
+  /// No description provided for @gateNoResult.
+  ///
+  /// In en, this message translates to:
+  /// **'No class is shown, and nothing is saved to the history.'**
+  String get gateNoResult;
+
+  /// No description provided for @gateTipsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For a usable picture'**
+  String get gateTipsTitle;
+
+  /// No description provided for @gateTipStain.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a glass slide stained with H&E (pink and purple), not other objects or a screen.'**
+  String get gateTipStain;
+
+  /// No description provided for @gateTipFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the frame with tissue; leave out the slide\'s edges and the background.'**
+  String get gateTipFill;
+
+  /// No description provided for @gateTipFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone steady, tap to focus and use even light.'**
+  String get gateTipFocus;
+
+  /// No description provided for @gateClassifyAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Classify anyway (research)'**
+  String get gateClassifyAnyway;
+
+  /// No description provided for @gateClassifyAnywayNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The result may mean nothing: the model was trained only on H&E tiles.'**
+  String get gateClassifyAnywayNote;
+
+  /// No description provided for @gateChooseAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another image'**
+  String get gateChooseAnother;
+
+  /// No description provided for @mapNotTissue.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tissue'**
+  String get mapNotTissue;
+
+  /// No description provided for @mapNotTissueCell.
+  ///
+  /// In en, this message translates to:
+  /// **'This tile does not look like H&E tissue, so it has no class.'**
+  String get mapNotTissueCell;
+
+  /// No description provided for @mapRefusedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The map was not made. Frame an area that is mostly stained tissue.'**
+  String get mapRefusedNote;
 }
 
 class _AppLocalizationsDelegate

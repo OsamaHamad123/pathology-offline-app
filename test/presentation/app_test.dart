@@ -12,6 +12,7 @@ import 'package:pathology_offline/features/classifier/data/repositories/image_re
 import 'package:pathology_offline/features/classifier/domain/entities/history_entry.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/history_repository.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/image_repository.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
 import 'package:pathology_offline/features/settings/domain/app_settings.dart';
 import 'package:pathology_offline/features/settings/domain/settings_repository.dart';
 
@@ -83,6 +84,9 @@ void main() {
       picker: _Picker(),
       history: history,
       settings: settings,
+      // The fake engine's logits are not those of a real tile; the gate is
+      // tested on real tiles and logits in test/domain/input_gate_test.dart.
+      gate: const InputGate.disabled(),
     );
   });
 

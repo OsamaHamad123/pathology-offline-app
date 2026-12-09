@@ -665,4 +665,72 @@ class AppLocalizationsAr extends AppLocalizations {
   String savedMapSemantics(int rows, int cols) {
     return 'خريطة أنسجة محفوظة $rows×$cols';
   }
+
+  @override
+  String get gateRejectTitle => 'لا تبدو هذه صورة نسيج بصبغة H&E';
+
+  @override
+  String get gateWarnTitle => 'قد لا تكون هذه صورة نسيج بصبغة H&E';
+
+  @override
+  String get gateReasonColours =>
+      'ألوانها ليست الوردي والبنفسجي اللذين تعطيهما صبغة H&E.';
+
+  @override
+  String get gateReasonMostlyDark => 'معظم الصورة شبه أسود.';
+
+  @override
+  String get gateReasonTooDark => 'الصورة داكنة جدًا.';
+
+  @override
+  String get gateReasonTooBright => 'الصورة باهتة (ساطعة أكثر من اللازم).';
+
+  @override
+  String get gateReasonBlurred => 'الصورة ضبابية أو تفاصيلها قليلة جدًا.';
+
+  @override
+  String get gateReasonUnfamiliar =>
+      'يرى النموذج أنها لا تشبه المربعات التي تدرّب عليها.';
+
+  @override
+  String get gateMostlyNotTissue => 'معظم المنطقة المختارة لا يبدو نسيجًا.';
+
+  @override
+  String get gateNoResult => 'لن يُعرض أي صنف، ولن يُحفظ شيء في السجل.';
+
+  @override
+  String get gateTipsTitle => 'للحصول على صورة صالحة';
+
+  @override
+  String get gateTipStain =>
+      'صوّر شريحة زجاجية مصبوغة بـ H&E (وردي وبنفسجي)، لا أشياء أخرى ولا شاشة.';
+
+  @override
+  String get gateTipFill =>
+      'املأ الإطار بالنسيج، واترك خارجه حواف الشريحة والخلفية.';
+
+  @override
+  String get gateTipFocus =>
+      'ثبّت الهاتف، والمس الشاشة لضبط التركيز، واستخدم إضاءة متساوية.';
+
+  @override
+  String get gateClassifyAnyway => 'صنّف على أي حال (للبحث)';
+
+  @override
+  String get gateClassifyAnywayNote =>
+      'قد لا تعني النتيجة شيئًا: دُرّب النموذج على مربعات H&E فقط.';
+
+  @override
+  String get gateChooseAnother => 'اختر صورة أخرى';
+
+  @override
+  String get mapNotTissue => 'ليس نسيجًا';
+
+  @override
+  String get mapNotTissueCell =>
+      'لا يبدو هذا المربع نسيجًا بصبغة H&E، لذلك لا صنف له.';
+
+  @override
+  String get mapRefusedNote =>
+      'لم تُصنع الخريطة. اختر منطقة معظمها نسيج مصبوغ.';
 }
