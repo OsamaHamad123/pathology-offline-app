@@ -1,0 +1,726 @@
+{
+ "question": "Does on-device stain normalisation before the shipped model help?",
+ "model": "cnn_robust_s0.pt as shipped (assets/model, ONNX int8 and fp32)",
+ "rule": "p = softmax(logits/0.85); answer iff max p >= 0.8978574003766989",
+ "targets": {
+  "fitted_on": "2,000 random training tiles, seed 0 (training repo normalize_batch.fit_targets)",
+  "reinhard_mean": [
+   3.786138,
+   -0.052232,
+   0.0192
+  ],
+  "reinhard_std": [
+   0.213706,
+   0.033049,
+   0.010872
+  ],
+  "macenko_he": [
+   [
+    0.475307,
+    0.763953,
+    0.436415
+   ],
+   [
+    0.195852,
+    0.905682,
+    0.376007
+   ]
+  ],
+  "macenko_max_c": [
+   1.599166,
+   0.969167
+  ]
+ },
+ "shifts": "training repo src/shifts.py conditions(): clean + stain/blur/jpeg/noise levels 1-3",
+ "n_test": 7180,
+ "summary": {
+  "int8": {
+   "none": {
+    "clean_accuracy": 0.9561,
+    "mean_accuracy_12_shifts": 0.8847,
+    "mean_accuracy_3_stain_shifts": 0.8448,
+    "worst_accuracy_12_shifts": 0.6788
+   },
+   "reinhard": {
+    "clean_accuracy": 0.8481,
+    "mean_accuracy_12_shifts": 0.718,
+    "mean_accuracy_3_stain_shifts": 0.7524,
+    "worst_accuracy_12_shifts": 0.5599
+   },
+   "macenko": {
+    "clean_accuracy": 0.8624,
+    "mean_accuracy_12_shifts": 0.7721,
+    "mean_accuracy_3_stain_shifts": 0.8593,
+    "worst_accuracy_12_shifts": 0.5777
+   }
+  },
+  "fp32": {
+   "none": {
+    "clean_accuracy": 0.9561,
+    "mean_accuracy_12_shifts": 0.8846,
+    "mean_accuracy_3_stain_shifts": 0.8437,
+    "worst_accuracy_12_shifts": 0.676
+   },
+   "reinhard": {
+    "clean_accuracy": 0.8464,
+    "mean_accuracy_12_shifts": 0.7145,
+    "mean_accuracy_3_stain_shifts": 0.7509,
+    "worst_accuracy_12_shifts": 0.557
+   },
+   "macenko": {
+    "clean_accuracy": 0.862,
+    "mean_accuracy_12_shifts": 0.7707,
+    "mean_accuracy_3_stain_shifts": 0.8599,
+    "worst_accuracy_12_shifts": 0.5726
+   }
+  }
+ },
+ "accuracy_delta_pp_vs_none": {
+  "int8": {
+   "reinhard": {
+    "clean": -10.8,
+    "stain1": -14.24,
+    "stain2": -15.38,
+    "stain3": 1.91,
+    "blur1": -14.64,
+    "blur2": -19.97,
+    "blur3": -10.81,
+    "jpeg1": -17.24,
+    "jpeg2": -23.47,
+    "jpeg3": -18.23,
+    "noise1": -15.84,
+    "noise2": -21.13,
+    "noise3": -30.99
+   },
+   "macenko": {
+    "clean": -9.37,
+    "stain1": -9.14,
+    "stain2": -4.26,
+    "stain3": 17.75,
+    "blur1": -11.51,
+    "blur2": -14.39,
+    "blur3": -7.6,
+    "jpeg1": -15.03,
+    "jpeg2": -21.8,
+    "jpeg3": -21.31,
+    "noise1": -14.1,
+    "noise2": -14.83,
+    "noise3": -18.86
+   }
+  },
+  "fp32": {
+   "reinhard": {
+    "clean": -10.97,
+    "stain1": -14.47,
+    "stain2": -15.44,
+    "stain3": 2.09,
+    "blur1": -14.84,
+    "blur2": -20.57,
+    "blur3": -11.81,
+    "jpeg1": -17.68,
+    "jpeg2": -24.03,
+    "jpeg3": -18.29,
+    "noise1": -16.14,
+    "noise2": -21.61,
+    "noise3": -31.36
+   },
+   "macenko": {
+    "clean": -9.41,
+    "stain1": -9.03,
+    "stain2": -4.19,
+    "stain3": 18.08,
+    "blur1": -11.47,
+    "blur2": -14.64,
+    "blur3": -7.98,
+    "jpeg1": -15.53,
+    "jpeg2": -22.34,
+    "jpeg3": -21.6,
+    "noise1": -14.12,
+    "noise2": -15.0,
+    "noise3": -18.88
+   }
+  }
+ },
+ "test": {
+  "clean": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9561,
+     "coverage": 0.8996,
+     "selective_accuracy": 0.9871
+    },
+    "reinhard": {
+     "accuracy": 0.8481,
+     "coverage": 0.7319,
+     "selective_accuracy": 0.9479
+    },
+    "macenko": {
+     "accuracy": 0.8624,
+     "coverage": 0.8182,
+     "selective_accuracy": 0.9295
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9561,
+     "coverage": 0.8992,
+     "selective_accuracy": 0.9871
+    },
+    "reinhard": {
+     "accuracy": 0.8464,
+     "coverage": 0.7327,
+     "selective_accuracy": 0.9472
+    },
+    "macenko": {
+     "accuracy": 0.862,
+     "coverage": 0.8155,
+     "selective_accuracy": 0.9317
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.9241,
+    "cnn_macenko_s0": 0.9145
+   }
+  },
+  "stain1": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9521,
+     "coverage": 0.8595,
+     "selective_accuracy": 0.9901
+    },
+    "reinhard": {
+     "accuracy": 0.8097,
+     "coverage": 0.6794,
+     "selective_accuracy": 0.919
+    },
+    "macenko": {
+     "accuracy": 0.8607,
+     "coverage": 0.8169,
+     "selective_accuracy": 0.9294
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9514,
+     "coverage": 0.8596,
+     "selective_accuracy": 0.99
+    },
+    "reinhard": {
+     "accuracy": 0.8067,
+     "coverage": 0.6792,
+     "selective_accuracy": 0.9174
+    },
+    "macenko": {
+     "accuracy": 0.8611,
+     "coverage": 0.8163,
+     "selective_accuracy": 0.9307
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.6343,
+    "cnn_macenko_s0": 0.9072
+   }
+  },
+  "stain2": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9035,
+     "coverage": 0.7414,
+     "selective_accuracy": 0.9814
+    },
+    "reinhard": {
+     "accuracy": 0.7497,
+     "coverage": 0.6149,
+     "selective_accuracy": 0.868
+    },
+    "macenko": {
+     "accuracy": 0.8609,
+     "coverage": 0.816,
+     "selective_accuracy": 0.9269
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9036,
+     "coverage": 0.7376,
+     "selective_accuracy": 0.9813
+    },
+    "reinhard": {
+     "accuracy": 0.7492,
+     "coverage": 0.6143,
+     "selective_accuracy": 0.866
+    },
+    "macenko": {
+     "accuracy": 0.8617,
+     "coverage": 0.8156,
+     "selective_accuracy": 0.9281
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.4052,
+    "cnn_macenko_s0": 0.9004
+   }
+  },
+  "stain3": {
+   "int8": {
+    "none": {
+     "accuracy": 0.6788,
+     "coverage": 0.5419,
+     "selective_accuracy": 0.864
+    },
+    "reinhard": {
+     "accuracy": 0.6979,
+     "coverage": 0.5494,
+     "selective_accuracy": 0.8104
+    },
+    "macenko": {
+     "accuracy": 0.8563,
+     "coverage": 0.8148,
+     "selective_accuracy": 0.921
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.676,
+     "coverage": 0.5403,
+     "selective_accuracy": 0.8585
+    },
+    "reinhard": {
+     "accuracy": 0.6969,
+     "coverage": 0.5492,
+     "selective_accuracy": 0.8052
+    },
+    "macenko": {
+     "accuracy": 0.8568,
+     "coverage": 0.8134,
+     "selective_accuracy": 0.9231
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.2943,
+    "cnn_macenko_s0": 0.893
+   }
+  },
+  "blur1": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9506,
+     "coverage": 0.8844,
+     "selective_accuracy": 0.9843
+    },
+    "reinhard": {
+     "accuracy": 0.8042,
+     "coverage": 0.704,
+     "selective_accuracy": 0.9333
+    },
+    "macenko": {
+     "accuracy": 0.8355,
+     "coverage": 0.7702,
+     "selective_accuracy": 0.9286
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9499,
+     "coverage": 0.8855,
+     "selective_accuracy": 0.9838
+    },
+    "reinhard": {
+     "accuracy": 0.8015,
+     "coverage": 0.7043,
+     "selective_accuracy": 0.9322
+    },
+    "macenko": {
+     "accuracy": 0.8352,
+     "coverage": 0.7673,
+     "selective_accuracy": 0.9301
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.81,
+    "cnn_macenko_s0": 0.84
+   }
+  },
+  "blur2": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9411,
+     "coverage": 0.8526,
+     "selective_accuracy": 0.9812
+    },
+    "reinhard": {
+     "accuracy": 0.7414,
+     "coverage": 0.6343,
+     "selective_accuracy": 0.9144
+    },
+    "macenko": {
+     "accuracy": 0.7972,
+     "coverage": 0.6497,
+     "selective_accuracy": 0.9501
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9408,
+     "coverage": 0.8546,
+     "selective_accuracy": 0.9813
+    },
+    "reinhard": {
+     "accuracy": 0.7351,
+     "coverage": 0.6326,
+     "selective_accuracy": 0.9135
+    },
+    "macenko": {
+     "accuracy": 0.7944,
+     "coverage": 0.649,
+     "selective_accuracy": 0.9496
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.4819,
+    "cnn_macenko_s0": 0.3489
+   }
+  },
+  "blur3": {
+   "int8": {
+    "none": {
+     "accuracy": 0.788,
+     "coverage": 0.7042,
+     "selective_accuracy": 0.8948
+    },
+    "reinhard": {
+     "accuracy": 0.6799,
+     "coverage": 0.5758,
+     "selective_accuracy": 0.8723
+    },
+    "macenko": {
+     "accuracy": 0.712,
+     "coverage": 0.5494,
+     "selective_accuracy": 0.8682
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.7919,
+     "coverage": 0.7065,
+     "selective_accuracy": 0.9012
+    },
+    "reinhard": {
+     "accuracy": 0.6738,
+     "coverage": 0.5744,
+     "selective_accuracy": 0.8732
+    },
+    "macenko": {
+     "accuracy": 0.7121,
+     "coverage": 0.5492,
+     "selective_accuracy": 0.8679
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.3245,
+    "cnn_macenko_s0": 0.1237
+   }
+  },
+  "jpeg1": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9387,
+     "coverage": 0.8618,
+     "selective_accuracy": 0.9803
+    },
+    "reinhard": {
+     "accuracy": 0.7663,
+     "coverage": 0.617,
+     "selective_accuracy": 0.9199
+    },
+    "macenko": {
+     "accuracy": 0.7884,
+     "coverage": 0.6421,
+     "selective_accuracy": 0.9278
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9386,
+     "coverage": 0.8613,
+     "selective_accuracy": 0.9804
+    },
+    "reinhard": {
+     "accuracy": 0.7618,
+     "coverage": 0.617,
+     "selective_accuracy": 0.9181
+    },
+    "macenko": {
+     "accuracy": 0.7833,
+     "coverage": 0.6386,
+     "selective_accuracy": 0.9276
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.3001,
+    "cnn_macenko_s0": 0.3011
+   }
+  },
+  "jpeg2": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9166,
+     "coverage": 0.8058,
+     "selective_accuracy": 0.973
+    },
+    "reinhard": {
+     "accuracy": 0.6819,
+     "coverage": 0.5994,
+     "selective_accuracy": 0.8192
+    },
+    "macenko": {
+     "accuracy": 0.6986,
+     "coverage": 0.535,
+     "selective_accuracy": 0.8763
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9177,
+     "coverage": 0.8065,
+     "selective_accuracy": 0.9727
+    },
+    "reinhard": {
+     "accuracy": 0.6774,
+     "coverage": 0.6011,
+     "selective_accuracy": 0.8146
+    },
+    "macenko": {
+     "accuracy": 0.6943,
+     "coverage": 0.5316,
+     "selective_accuracy": 0.8753
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.2376,
+    "cnn_macenko_s0": 0.1684
+   }
+  },
+  "jpeg3": {
+   "int8": {
+    "none": {
+     "accuracy": 0.7908,
+     "coverage": 0.5806,
+     "selective_accuracy": 0.9499
+    },
+    "reinhard": {
+     "accuracy": 0.6085,
+     "coverage": 0.4662,
+     "selective_accuracy": 0.8267
+    },
+    "macenko": {
+     "accuracy": 0.5777,
+     "coverage": 0.4259,
+     "selective_accuracy": 0.8028
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.7886,
+     "coverage": 0.5781,
+     "selective_accuracy": 0.9494
+    },
+    "reinhard": {
+     "accuracy": 0.6057,
+     "coverage": 0.468,
+     "selective_accuracy": 0.8247
+    },
+    "macenko": {
+     "accuracy": 0.5726,
+     "coverage": 0.4253,
+     "selective_accuracy": 0.7983
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.1825,
+    "cnn_macenko_s0": 0.1242
+   }
+  },
+  "noise1": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9526,
+     "coverage": 0.8914,
+     "selective_accuracy": 0.9864
+    },
+    "reinhard": {
+     "accuracy": 0.7942,
+     "coverage": 0.6714,
+     "selective_accuracy": 0.9268
+    },
+    "macenko": {
+     "accuracy": 0.8116,
+     "coverage": 0.8219,
+     "selective_accuracy": 0.8726
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9529,
+     "coverage": 0.8912,
+     "selective_accuracy": 0.9864
+    },
+    "reinhard": {
+     "accuracy": 0.7915,
+     "coverage": 0.6723,
+     "selective_accuracy": 0.9244
+    },
+    "macenko": {
+     "accuracy": 0.8117,
+     "coverage": 0.8174,
+     "selective_accuracy": 0.8761
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.5944,
+    "cnn_macenko_s0": 0.8181
+   }
+  },
+  "noise2": {
+   "int8": {
+    "none": {
+     "accuracy": 0.9333,
+     "coverage": 0.8525,
+     "selective_accuracy": 0.9832
+    },
+    "reinhard": {
+     "accuracy": 0.722,
+     "coverage": 0.5756,
+     "selective_accuracy": 0.901
+    },
+    "macenko": {
+     "accuracy": 0.785,
+     "coverage": 0.7568,
+     "selective_accuracy": 0.882
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.9331,
+     "coverage": 0.8508,
+     "selective_accuracy": 0.9828
+    },
+    "reinhard": {
+     "accuracy": 0.717,
+     "coverage": 0.5731,
+     "selective_accuracy": 0.9004
+    },
+    "macenko": {
+     "accuracy": 0.7831,
+     "coverage": 0.7506,
+     "selective_accuracy": 0.8888
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.2965,
+    "cnn_macenko_s0": 0.6458
+   }
+  },
+  "noise3": {
+   "int8": {
+    "none": {
+     "accuracy": 0.8698,
+     "coverage": 0.7474,
+     "selective_accuracy": 0.9553
+    },
+    "reinhard": {
+     "accuracy": 0.5599,
+     "coverage": 0.5054,
+     "selective_accuracy": 0.7479
+    },
+    "macenko": {
+     "accuracy": 0.6812,
+     "coverage": 0.5834,
+     "selective_accuracy": 0.904
+    }
+   },
+   "fp32": {
+    "none": {
+     "accuracy": 0.8706,
+     "coverage": 0.7471,
+     "selective_accuracy": 0.956
+    },
+    "reinhard": {
+     "accuracy": 0.557,
+     "coverage": 0.5065,
+     "selective_accuracy": 0.7432
+    },
+    "macenko": {
+     "accuracy": 0.6818,
+     "coverage": 0.5823,
+     "selective_accuracy": 0.9072
+    }
+   },
+   "reference_trained_with_normalisation": {
+    "cnn_reinhard_s0": 0.0989,
+    "cnn_macenko_s0": 0.2891
+   }
+  }
+ },
+ "tiles_left_unchanged": {
+  "clean": {
+   "shift": 0,
+   "macenko": 76
+  },
+  "stain1": {
+   "shift": 47,
+   "macenko": 94
+  },
+  "stain2": {
+   "shift": 47,
+   "macenko": 54
+  },
+  "stain3": {
+   "shift": 47,
+   "macenko": 48
+  },
+  "blur1": {
+   "shift": 0,
+   "macenko": 118
+  },
+  "blur2": {
+   "shift": 0,
+   "macenko": 151
+  },
+  "blur3": {
+   "shift": 0,
+   "macenko": 165
+  },
+  "jpeg1": {
+   "shift": 0,
+   "macenko": 5
+  },
+  "jpeg2": {
+   "shift": 0,
+   "macenko": 4
+  },
+  "jpeg3": {
+   "shift": 0,
+   "macenko": 8
+  },
+  "noise1": {
+   "shift": 0,
+   "macenko": 52
+  },
+  "noise2": {
+   "shift": 0,
+   "macenko": 43
+  },
+  "noise3": {
+   "shift": 0,
+   "macenko": 16
+  }
+ },
+ "desktop_ms_per_tile_numpy": {
+  "reinhard": 1.5314,
+  "macenko": 2.2808
+ },
+ "reference_note": "cnn_reinhard_s0 / cnn_macenko_s0 are the study's models trained on normalised tiles (PyTorch), each fed its own normalisation; accuracy only. They are not the shipped model.",
+ "eval_wall_seconds": 1669.9
+}
