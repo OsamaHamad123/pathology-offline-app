@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../app/design/design.dart';
 import '../../classifier/presentation/widgets/formatters.dart';
 import '../../classifier/presentation/widgets/model_status_card.dart';
 import 'settings_cubit.dart';
@@ -30,30 +31,43 @@ class _OnboardingPageState extends State<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
+    final tt = Theme.of(context).textTheme;
     final last = _index == _count - 1;
     final slides = [
       _Slide(
-        visual: Image.asset(ModelStatusCard.brandMark, width: 120),
+        visual: ClipRRect(
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Image.asset(ModelStatusCard.brandMark, width: 96),
+        ),
         title: l.onboarding1Title,
         body: l.onboarding1Body,
       ),
       _Slide(
-        visual: _IconBadge(Icons.help_outline_rounded, cs.tertiary),
+        visual: _IconBadge(Icons.help_outline_rounded, t.uncertain),
         title: l.onboarding2Title,
         body: l.onboarding2Body,
       ),
       _Slide(
-        visual: _IconBadge(Icons.science_outlined, cs.error),
+        visual: _IconBadge(Icons.science_outlined, t.hematoxylin),
         title: l.onboarding3Title,
         body: l.disclaimerLong,
-        footer: CheckboxListTile(
-          key: const Key('onboarding-accept'),
-          value: _accepted,
-          onChanged: (v) => setState(() => _accepted = v ?? false),
-          title: Text(l.onboardingAccept),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
+        footer: DecoratedBox(
+          decoration: BoxDecoration(
+            border: Border.all(color: t.hairlineStrong),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: CheckboxListTile(
+            key: const Key('onboarding-accept'),
+            value: _accepted,
+            onChanged: (v) => setState(() => _accepted = v ?? false),
+            title: Text(l.onboardingAccept, style: tt.bodyMedium),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: const EdgeInsetsDirectional.only(
+              start: AppSpace.x1,
+              end: AppSpace.x3,
+            ),
+          ),
         ),
       ),
     ];
@@ -61,6 +75,22 @@ class _OnboardingPageState extends State<OnboardingPage> {
       body: SafeArea(
         child: Column(
           children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.x6,
+                AppSpace.x3,
+                AppSpace.x6,
+                0,
+              ),
+              child: Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Text(
+                  ltr('${_index + 1} / $_count'),
+                  semanticsLabel: l.onboardingStepOf(_index + 1, _count),
+                  style: AppType.monoCaption.copyWith(color: t.textMuted),
+                ),
+              ),
+            ),
             Expanded(
               child: PageView(
                 controller: _pages,
@@ -69,23 +99,40 @@ class _OnboardingPageState extends State<OnboardingPage> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-              child: Row(
+              padding: const EdgeInsets.fromLTRB(
+                AppSpace.x6,
+                AppSpace.x2,
+                AppSpace.x6,
+                AppSpace.x5,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (var i = 0; i < _count; i++)
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsetsDirectional.only(end: 6),
-                      width: i == _index ? 22 : 8,
-                      height: 8,
-                      decoration: BoxDecoration(
-                        color: i == _index ? cs.primary : cs.outlineVariant,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
+                  ExcludeSemantics(
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < _count; i++) ...[
+                          if (i > 0) const SizedBox(width: AppSpace.x2),
+                          Expanded(
+                            child: AnimatedContainer(
+                              duration: AppMotion.d(context, AppMotion.base),
+                              height: 3,
+                              decoration: BoxDecoration(
+                                color: i <= _index ? t.ink : t.hairline,
+                                borderRadius: BorderRadius.circular(
+                                  AppRadius.pill,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
                     ),
-                  const Spacer(),
-                  FilledButton(
-                    key: const Key('onboarding-next'),
+                  ),
+                  const SizedBox(height: AppSpace.x4),
+                  PrimaryButton(
+                    buttonKey: const Key('onboarding-next'),
+                    label: last ? l.onboardingStart : l.onboardingNext,
                     onPressed: last && !_accepted
                         ? null
                         : () => last
@@ -93,11 +140,21 @@ class _OnboardingPageState extends State<OnboardingPage> {
                                     .read<SettingsCubit>()
                                     .completeOnboarding()
                               : _pages.nextPage(
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.easeOutCubic,
+                                  duration: AppMotion.d(
+                                    context,
+                                    AppMotion.slow,
+                                  ),
+                                  curve: AppMotion.emphasized,
                                 ),
-                    child: Text(last ? l.onboardingStart : l.onboardingNext),
                   ),
+                  if (last && !_accepted) ...[
+                    const SizedBox(height: AppSpace.x2),
+                    Text(
+                      l.onboardingTick,
+                      textAlign: TextAlign.center,
+                      style: tt.bodySmall?.copyWith(color: t.textMuted),
+                    ),
+                  ],
                 ],
               ),
             ),
@@ -122,24 +179,28 @@ class _Slide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
+    final t = AppTokens.of(context);
     return LayoutBuilder(
       builder: (context, c) => SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 28),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.x6),
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: c.maxHeight),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Center(child: visual),
-              const SizedBox(height: 36),
-              Text(
-                title,
-                style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+              ExcludeSemantics(child: visual),
+              const SizedBox(height: AppSpace.x8),
+              Semantics(
+                header: true,
+                child: Text(title, style: tt.headlineMedium),
               ),
-              const SizedBox(height: 12),
-              Text(body, style: tt.bodyLarge),
-              if (footer != null) ...[const SizedBox(height: 16), footer!],
+              const SizedBox(height: AppSpace.x3),
+              Text(body, style: tt.bodyLarge?.copyWith(color: t.textSecondary)),
+              if (footer != null) ...[
+                const SizedBox(height: AppSpace.x5),
+                footer!,
+              ],
             ],
           ),
         ),
@@ -156,13 +217,13 @@ class _IconBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 120,
-      height: 120,
+      width: 96,
+      height: 96,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
+        border: Border.all(color: AppTokens.of(context).hairlineStrong),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: 56, color: color),
+      child: Icon(icon, size: 44, color: color),
     );
   }
 }

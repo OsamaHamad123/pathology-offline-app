@@ -7,6 +7,7 @@ import '../../../settings/presentation/settings_cubit.dart';
 import '../../domain/entities/model_info.dart';
 import '../../domain/entities/model_variant.dart';
 import '../cubit/model_cubit.dart';
+import '../../../../app/design/design.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
 import 'benchmark_page.dart';
@@ -24,92 +25,135 @@ class AboutPage extends StatelessWidget {
       body: BlocBuilder<ModelCubit, ModelState>(
         builder: (context, state) {
           final info = state is ModelReady ? state.info : null;
+          final t = AppTokens.of(context);
+          final tt = Theme.of(context).textTheme;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.x2,
+              AppSpace.gutter,
+              AppSpace.x8,
+            ),
             children: [
-              const DisclaimerBanner(expanded: true),
-              _Section(title: l.aboutWhatTitle, child: Text(l.aboutWhatBody)),
-              const SizedBox(height: 12),
-              Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      key: const Key('open-how-it-works'),
-                      leading: const Icon(Icons.route_outlined),
-                      title: Text(l.howTitle),
-                      subtitle: Text(l.howSubtitle),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => HowItWorksPage.open(context),
+              SectionCard(
+                title: l.aboutWhatTitle,
+                child: Text(
+                  l.aboutWhatBody,
+                  style: tt.bodyMedium?.copyWith(color: t.textSecondary),
+                ),
+              ),
+              const SizedBox(height: AppSpace.stack),
+              SectionCard.list(
+                children: [
+                  ListRow(
+                    key: const Key('open-how-it-works'),
+                    leading: ListRow.icon(context, Icons.route_outlined),
+                    title: l.howTitle,
+                    subtitle: l.howSubtitle,
+                    chevron: true,
+                    onTap: () => HowItWorksPage.open(context),
+                  ),
+                  ListRow(
+                    key: const Key('open-model-card'),
+                    leading: ListRow.icon(context, Icons.fact_check_outlined),
+                    title: l.cardTitle,
+                    subtitle: l.cardSubtitle,
+                    chevron: true,
+                    onTap: () => ModelCardPage.open(context),
+                  ),
+                  if (info != null)
+                    ListRow(
+                      key: const Key('about-benchmark'),
+                      leading: ListRow.icon(context, Icons.speed_rounded),
+                      title: l.aboutBenchmark,
+                      subtitle: l.aboutBenchmarkSubtitle,
+                      chevron: true,
+                      onTap: () => BenchmarkPage.open(context, info),
                     ),
-                    const Divider(height: 1),
-                    ListTile(
-                      key: const Key('open-model-card'),
-                      leading: const Icon(Icons.fact_check_outlined),
-                      title: Text(l.cardTitle),
-                      subtitle: Text(l.cardSubtitle),
-                      trailing: const Icon(Icons.chevron_right_rounded),
-                      onTap: () => ModelCardPage.open(context),
-                    ),
-                  ],
+                ],
+              ),
+              _Section(
+                title: l.aboutSettings,
+                child: SectionCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (info != null) ...[
+                        _VariantSection(info: info),
+                        const SizedBox(height: AppSpace.x5),
+                      ],
+                      const _LanguageSection(),
+                    ],
+                  ),
                 ),
               ),
               if (info != null) _ModelSection(info: info),
-              if (info != null) _VariantSection(info: info),
-              if (info != null)
-                Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: ListTile(
-                    key: const Key('about-benchmark'),
-                    contentPadding: EdgeInsets.zero,
-                    leading: const Icon(Icons.speed_rounded),
-                    title: Text(l.aboutBenchmark),
-                    subtitle: Text(l.aboutBenchmarkSubtitle),
-                    trailing: const Icon(Icons.chevron_right_rounded),
-                    onTap: () => BenchmarkPage.open(context, info),
+              _Section(
+                title: l.aboutDataTitle,
+                child: SectionCard(
+                  child: Text(
+                    l.aboutDataBody,
+                    style: tt.bodyMedium?.copyWith(color: t.textSecondary),
                   ),
                 ),
-              _Section(title: l.aboutDataTitle, child: Text(l.aboutDataBody)),
+              ),
               _Section(
                 title: l.aboutLimitsTitle,
-                child: Column(
-                  children: [
-                    for (final t in [
-                      l.aboutLimit1,
-                      l.aboutLimit2,
-                      l.aboutLimit3,
-                      l.aboutLimit4,
-                    ])
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 8),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Padding(
-                              padding: EdgeInsets.only(top: 7),
-                              child: Icon(Icons.circle, size: 6),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(child: Text(t)),
-                          ],
+                child: SectionCard(
+                  child: Column(
+                    children: [
+                      for (final item in [
+                        l.aboutLimit1,
+                        l.aboutLimit2,
+                        l.aboutLimit3,
+                        l.aboutLimit4,
+                      ])
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            vertical: AppSpace.x1,
+                          ),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: Icon(
+                                  Icons.circle,
+                                  size: 5,
+                                  color: t.textMuted,
+                                ),
+                              ),
+                              const SizedBox(width: AppSpace.x3),
+                              Expanded(child: Text(item, style: tt.bodyMedium)),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-              const _LanguageSection(),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: const Icon(Icons.description_outlined),
-                title: Text(l.aboutLicences),
-                onTap: () => showLicensePage(
-                  context: context,
-                  applicationName: l.appTitle,
-                ),
+              const SizedBox(height: AppSpace.sectionGap),
+              const DisclaimerBanner(expanded: true),
+              const SizedBox(height: AppSpace.stack),
+              SectionCard.list(
+                children: [
+                  ListRow(
+                    leading: ListRow.icon(context, Icons.description_outlined),
+                    title: l.aboutLicences,
+                    chevron: true,
+                    onTap: () => showLicensePage(
+                      context: context,
+                      applicationName: l.appTitle,
+                    ),
+                  ),
+                ],
               ),
+              const SizedBox(height: AppSpace.x4),
               Center(
                 child: Text(
                   l.aboutAuthor,
-                  style: Theme.of(context).textTheme.bodySmall,
+                  textAlign: TextAlign.center,
+                  style: tt.bodySmall?.copyWith(color: t.textMuted),
                 ),
               ),
             ],
@@ -126,16 +170,9 @@ class _Section extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(top: 20),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(title, style: Theme.of(context).textTheme.titleMedium),
-        const SizedBox(height: 8),
-        child,
-      ],
-    ),
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [SectionHeader(title), child],
   );
 }
 
@@ -181,9 +218,9 @@ class _ModelSection extends StatelessWidget {
     ];
     return _Section(
       title: l.aboutModelTitle,
-      child: Card(
+      child: SectionCard(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: EdgeInsets.zero,
           child: Column(
             children: [
               for (final (k, v) in rows)
@@ -196,10 +233,18 @@ class _ModelSection extends StatelessWidget {
                         width: 120,
                         child: Text(
                           k,
-                          style: Theme.of(context).textTheme.labelLarge,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
+                                color: AppTokens.of(context).textSecondary,
+                              ),
                         ),
                       ),
-                      Expanded(child: Text(v)),
+                      Expanded(
+                        child: Text(
+                          v,
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -230,30 +275,33 @@ class _VariantSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    return _Section(
-      title: l.aboutVariantTitle,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.aboutVariantBody),
-          const SizedBox(height: 12),
-          SegmentedButton<ModelVariant>(
-            direction: segmentAxis(context),
-            style: segmentStyle(context),
-            segments: [
-              for (final v in ModelVariant.values)
-                if (info.variantBytes.containsKey(v))
-                  ButtonSegment(
-                    value: v,
-                    label: Text(ltr('${v.name}${_size(info.variantBytes[v])}')),
-                  ),
-            ],
-            selected: {info.variant},
-            onSelectionChanged: (s) =>
-                context.read<ModelCubit>().load(variant: s.first),
-          ),
-        ],
-      ),
+    final tt = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.aboutVariantTitle, style: tt.labelLarge),
+        const SizedBox(height: AppSpace.x1),
+        Text(
+          l.aboutVariantBody,
+          style: tt.bodySmall?.copyWith(color: AppTokens.of(context).textMuted),
+        ),
+        const SizedBox(height: AppSpace.x2),
+        SegmentedButton<ModelVariant>(
+          direction: segmentAxis(context),
+          style: segmentStyle(context),
+          segments: [
+            for (final v in ModelVariant.values)
+              if (info.variantBytes.containsKey(v))
+                ButtonSegment(
+                  value: v,
+                  label: Text(ltr('${v.name}${_size(info.variantBytes[v])}')),
+                ),
+          ],
+          selected: {info.variant},
+          onSelectionChanged: (s) =>
+              context.read<ModelCubit>().load(variant: s.first),
+        ),
+      ],
     );
   }
 }
@@ -265,56 +313,53 @@ class _LanguageSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final settings = context.watch<SettingsCubit>().state;
-    return _Section(
-      title: l.aboutAppearance,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(l.aboutLanguage, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          SegmentedButton<String>(
-            direction: segmentAxis(context),
-            style: segmentStyle(context),
-            segments: [
-              ButtonSegment(value: 'system', label: Text(l.languageSystem)),
-              const ButtonSegment(value: 'en', label: Text('English')),
-              const ButtonSegment(value: 'ar', label: Text('العربية')),
-            ],
-            selected: {settings.languageCode ?? 'system'},
-            onSelectionChanged: (s) => context
-                .read<SettingsCubit>()
-                .setLanguage(s.first == 'system' ? null : s.first),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(l.aboutLanguage, style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 8),
+        SegmentedButton<String>(
+          direction: segmentAxis(context),
+          style: segmentStyle(context),
+          segments: [
+            ButtonSegment(value: 'system', label: Text(l.languageSystem)),
+            const ButtonSegment(value: 'en', label: Text('English')),
+            const ButtonSegment(value: 'ar', label: Text('العربية')),
+          ],
+          selected: {settings.languageCode ?? 'system'},
+          onSelectionChanged: (s) => context.read<SettingsCubit>().setLanguage(
+            s.first == 'system' ? null : s.first,
           ),
-          const SizedBox(height: 16),
-          Text(l.aboutTheme, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: 8),
-          SegmentedButton<AppThemeMode>(
-            direction: segmentAxis(context),
-            style: segmentStyle(context),
-            key: const Key('theme-toggle'),
-            segments: [
-              ButtonSegment(
-                value: AppThemeMode.system,
-                label: Text(l.themeSystem),
-                icon: const Icon(Icons.brightness_auto_outlined),
-              ),
-              ButtonSegment(
-                value: AppThemeMode.light,
-                label: Text(l.themeLight),
-                icon: const Icon(Icons.light_mode_outlined),
-              ),
-              ButtonSegment(
-                value: AppThemeMode.dark,
-                label: Text(l.themeDark),
-                icon: const Icon(Icons.dark_mode_outlined),
-              ),
-            ],
-            selected: {settings.themeMode},
-            onSelectionChanged: (s) =>
-                context.read<SettingsCubit>().setTheme(s.first),
-          ),
-        ],
-      ),
+        ),
+        const SizedBox(height: 16),
+        Text(l.aboutTheme, style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 8),
+        SegmentedButton<AppThemeMode>(
+          direction: segmentAxis(context),
+          style: segmentStyle(context),
+          key: const Key('theme-toggle'),
+          segments: [
+            ButtonSegment(
+              value: AppThemeMode.system,
+              label: Text(l.themeSystem),
+              icon: const Icon(Icons.brightness_auto_outlined),
+            ),
+            ButtonSegment(
+              value: AppThemeMode.light,
+              label: Text(l.themeLight),
+              icon: const Icon(Icons.light_mode_outlined),
+            ),
+            ButtonSegment(
+              value: AppThemeMode.dark,
+              label: Text(l.themeDark),
+              icon: const Icon(Icons.dark_mode_outlined),
+            ),
+          ],
+          selected: {settings.themeMode},
+          onSelectionChanged: (s) =>
+              context.read<SettingsCubit>().setTheme(s.first),
+        ),
+      ],
     );
   }
 }

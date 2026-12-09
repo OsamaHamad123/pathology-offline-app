@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/design/design.dart';
 import '../../domain/entities/atlas_entry.dart';
 import '../cubit/atlas_cubit.dart';
 import '../widgets/class_colors.dart';
@@ -29,19 +30,25 @@ class AtlasPage extends StatelessWidget {
     final body = BlocBuilder<AtlasCubit, List<AtlasEntry>?>(
       builder: (context, all) {
         if (all == null) {
-          return const Center(child: CircularProgressIndicator());
+          return EmptyState(title: l.working, variant: EmptyVariant.loading);
         }
         final entries = focus == null
             ? all
             : [for (final f in focus!) ...all.where((e) => e.name == f)];
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.x2,
+            AppSpace.gutter,
+            AppSpace.x8,
+          ),
           children: [
             Text(
               focus == null ? l.atlasIntro : l.atlasCompareIntro,
-              style: Theme.of(context).textTheme.bodyMedium,
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: AppTokens.of(context).textSecondary),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.x4),
             for (final e in entries) _AtlasCard(entry: e),
           ],
         );
@@ -64,43 +71,46 @@ class _AtlasCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final t = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final e = entry;
-    return Card(
+    return Padding(
       key: Key('atlas-${e.name}'),
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.only(bottom: AppSpace.stack),
+      child: SectionCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                CircleAvatar(radius: 7, backgroundColor: classColor(e.name)),
-                const SizedBox(width: 10),
+                ClassSwatch(color: classColor(e.name), size: 14),
+                const SizedBox(width: AppSpace.x2 + 2),
                 Expanded(
-                  child: Text(
-                    className(context, e.name),
-                    style: tt.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      className(context, e.name),
+                      style: tt.titleMedium,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(classInfo(context, e.name), style: tt.bodyMedium),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.x2),
+            Text(
+              classInfo(context, e.name),
+              style: tt.bodyMedium?.copyWith(color: t.textSecondary),
+            ),
+            const SizedBox(height: AppSpace.x3),
             Row(
               children: [
                 for (final (i, a) in e.examples.indexed) ...[
-                  if (i > 0) const SizedBox(width: 8),
+                  if (i > 0) const SizedBox(width: AppSpace.x2),
                   Expanded(
                     child: AspectRatio(
                       aspectRatio: 1,
                       child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
                         child: Image.asset(
                           a,
                           fit: BoxFit.cover,
@@ -116,19 +126,31 @@ class _AtlasCard extends StatelessWidget {
                 ],
               ],
             ),
-            const SizedBox(height: 12),
-            Text(
-              l.atlasRecall(formatPercent(context, e.testRecall), e.testTiles),
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            const SizedBox(height: AppSpace.x3),
+            MetricGrid(
+              children: [
+                MetricTile(
+                  size: MetricSize.compact,
+                  label: l.atlasRecallLabel,
+                  value: formatPercent(context, e.testRecall),
+                ),
+                MetricTile(
+                  size: MetricSize.compact,
+                  label: l.atlasTestTiles,
+                  value: '${e.testTiles}',
+                ),
+              ],
             ),
-            if (e.confusedRate > 0)
+            if (e.confusedRate > 0) ...[
+              const SizedBox(height: AppSpace.x2),
               Text(
                 l.atlasConfused(
                   className(context, e.confusedWith),
                   formatPercent(context, e.confusedRate),
                 ),
-                style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                style: tt.bodySmall?.copyWith(color: t.textMuted),
               ),
+            ],
           ],
         ),
       ),
