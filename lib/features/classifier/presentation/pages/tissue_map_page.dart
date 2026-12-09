@@ -18,7 +18,7 @@ import '../widgets/formatters.dart';
 import '../widgets/cam_overlay.dart';
 import '../widgets/map_canvas.dart';
 import '../widgets/probability_bars.dart';
-import 'result_page.dart' show MetricChip;
+import '../../../../app/design/design.dart';
 
 /// Splits the chosen square into grid x grid tiles, classifies each tile on
 /// the device and paints the result over the photo.
@@ -268,22 +268,23 @@ class _TissueMapViewState extends State<_TissueMapView> {
                         setState(() => _highlight = _highlight == c ? null : c),
                   ),
                   const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                  MetricGrid(
                     children: [
-                      MetricChip(
+                      MetricTile(
                         icon: Icons.grid_on_rounded,
+                        size: MetricSize.compact,
                         label: l.mapTiles,
                         value: ltr('${map.grid}×${map.grid}'),
                       ),
-                      MetricChip(
+                      MetricTile(
                         icon: Icons.timer_outlined,
+                        size: MetricSize.compact,
                         label: l.latencyTotal,
                         value: formatMs(context, map.elapsed),
                       ),
-                      MetricChip(
+                      MetricTile(
                         icon: Icons.bolt_rounded,
+                        size: MetricSize.compact,
                         label: l.mapPerTile,
                         value: formatMs(context, map.meanPerTile),
                       ),

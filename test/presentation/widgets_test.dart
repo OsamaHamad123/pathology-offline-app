@@ -9,7 +9,8 @@ import 'package:pathology_offline/features/classifier/presentation/cubit/model_c
 import 'package:pathology_offline/features/classifier/presentation/widgets/model_status_card.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/widgets/probability_bars.dart';
-import 'package:pathology_offline/features/classifier/presentation/widgets/verdict_card.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/result_sheet.dart';
+import 'package:pathology_offline/app/design/design.dart';
 import 'package:pathology_offline/l10n/app_localizations.dart';
 
 import '../helpers.dart';
@@ -51,9 +52,13 @@ void main() {
   testWidgets('confident verdict names the class and confidence', (t) async {
     await t.pumpWidget(
       wrap(
-        VerdictCard(prediction: prediction(peaked(8, 0.92)), classes: classes),
+        ResultSheetHeader(
+          prediction: prediction(peaked(8, 0.92)),
+          classes: classes,
+        ),
       ),
     );
+    await t.pumpAndSettle(); // the number counts up
     expect(find.byKey(const Key('verdict-confident')), findsOneWidget);
     expect(find.text('Tumour epithelium'), findsOneWidget);
     expect(find.textContaining('92.0%'), findsOneWidget);
@@ -64,7 +69,7 @@ void main() {
   ) async {
     await t.pumpWidget(
       wrap(
-        VerdictCard(
+        ResultSheetHeader(
           prediction: prediction(peaked(3, 0.41), threshold: 0.7),
           classes: classes,
         ),
@@ -83,11 +88,14 @@ void main() {
   testWidgets('Arabic locale is right-to-left and translated', (t) async {
     await t.pumpWidget(
       wrap(
-        VerdictCard(prediction: prediction(peaked(3, 0.41)), classes: classes),
+        ResultSheetHeader(
+          prediction: prediction(peaked(3, 0.41)),
+          classes: classes,
+        ),
         locale: const Locale('ar'),
       ),
     );
-    final ctx = t.element(find.byType(VerdictCard));
+    final ctx = t.element(find.byType(ResultSheetHeader));
     expect(Directionality.of(ctx), TextDirection.rtl);
     expect(
       find.text('غير متأكد — يُحال إلى أخصائي علم الأمراض'),
@@ -155,19 +163,20 @@ void main() {
       ),
     );
     await t.pumpAndSettle();
-    // The top class appears in the verdict and in the bars.
+    // The top class appears in the header and in the first row; the top
+    // three rows come first, the other six below them in the full sheet.
     expect(find.text('Tumour epithelium'), findsNWidgets(2));
-    expect(find.byType(ProbabilityBars), findsOneWidget);
-    int rows() =>
-        t.widget<ProbabilityBars>(find.byType(ProbabilityBars)).limit ??
-        classes.length;
-    expect(rows(), 3);
+    final bars = t.widgetList<ProbabilityBars>(find.byType(ProbabilityBars));
+    expect(bars.map((b) => (b.skip, b.limit)), [(0, 3), (3, null)]);
+    expect(find.byType(ProbabilityRow), findsNWidgets(9));
+    // The sheet handle expands the sheet for people who cannot drag.
     await t.ensureVisible(find.byKey(const Key('toggle-all-classes')));
     await t.pumpAndSettle();
+    final before = t.getTopLeft(find.byKey(const Key('toggle-all-classes')));
     await t.tap(find.byKey(const Key('toggle-all-classes')));
     await t.pumpAndSettle();
-    expect(rows(), 9);
-    expect(find.text('Show top 3'), findsOneWidget);
+    final after = t.getTopLeft(find.byKey(const Key('toggle-all-classes')));
+    expect(after.dy, lessThan(before.dy));
   });
 
   testWidgets('verdict gauge reports confidence against the threshold', (
@@ -176,7 +185,10 @@ void main() {
     final handle = t.ensureSemantics();
     await t.pumpWidget(
       wrap(
-        VerdictCard(prediction: prediction(peaked(2, 0.5)), classes: classes),
+        ResultSheetHeader(
+          prediction: prediction(peaked(2, 0.5)),
+          classes: classes,
+        ),
       ),
     );
     await t.pumpAndSettle();

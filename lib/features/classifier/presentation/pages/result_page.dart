@@ -1,18 +1,18 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../app/design/design.dart';
 import '../../domain/entities/history_entry.dart';
-import '../widgets/disclaimer_banner.dart';
-import '../widgets/explain_card.dart';
-import '../widgets/quality_banner.dart';
+import '../widgets/cam_overlay.dart';
+import '../widgets/evidence_image.dart';
+import '../widgets/formatters.dart';
 import '../widgets/report_sheet.dart';
+import '../widgets/result_sheet.dart';
 import 'atlas_page.dart';
 import 'how_it_works_page.dart';
-import '../widgets/formatters.dart';
-import '../widgets/probability_bars.dart';
-import '../widgets/tile_image.dart';
-import '../widgets/verdict_card.dart';
 
+/// One classified tile in the slide viewer: the tile is the hero on a dark
+/// canvas, Image / Evidence / Compare chips float over it, and the answer
+/// sits in a draggable sheet.
 class ResultPage extends StatefulWidget {
   const ResultPage({super.key, required this.entry, required this.classes});
 
@@ -24,229 +24,118 @@ class ResultPage extends StatefulWidget {
 }
 
 class _ResultPageState extends State<ResultPage> {
-  static const _topN = 3;
-  bool _all = false;
+  EvidenceMode _mode = EvidenceMode.image;
+  late int _class = widget.entry.prediction.topIndex;
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
     final entry = widget.entry;
     final p = entry.prediction;
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.resultTitle),
-        actions: [
-          IconButton(
-            key: const Key('open-report'),
-            tooltip: l.reportShare,
-            icon: const Icon(Icons.ios_share_rounded),
-            onPressed: () => showReportSheet(context, entry, widget.classes),
+    final classes = widget.classes;
+    final hasCam = p.cam != null;
+    final choices = p.abstained ? p.ranking.take(2).toList() : [p.topIndex];
+    final name = className(context, classes[_class]);
+    final size = entry.tile.size;
+
+    ViewerChip mode(EvidenceMode m, String label, IconData icon, String key) =>
+        ViewerChip(
+          key: Key(key),
+          variant: ViewerChipVariant.toggle,
+          label: label,
+          icon: icon,
+          selected: _mode == m,
+          onPressed: () => setState(() => _mode = m),
+        );
+
+    return ViewerScaffold(
+      sheetLabel: l.resultTitle,
+      handleKey: const Key('toggle-all-classes'),
+      peekHeight: p.abstained ? 232 : 160,
+      actions: [
+        ViewerChip.icon(
+          key: const Key('open-report'),
+          icon: Icons.ios_share_rounded,
+          label: l.reportShare,
+          onPressed: () => showReportSheet(context, entry, classes),
+        ),
+      ],
+      chips: [
+        mode(
+          EvidenceMode.image,
+          l.viewerImage,
+          Icons.image_outlined,
+          'viewer-image',
+        ),
+        if (hasCam) ...[
+          mode(
+            EvidenceMode.evidence,
+            l.viewerEvidence,
+            Icons.blur_on_rounded,
+            'viewer-evidence',
           ),
+          mode(
+            EvidenceMode.compare,
+            l.mapViewCompare,
+            Icons.compare_rounded,
+            'viewer-compare',
+          ),
+          if (_mode != EvidenceMode.image && choices.length > 1)
+            for (final c in choices)
+              ViewerChip(
+                key: Key('explain-class-$c'),
+                variant: ViewerChipVariant.toggle,
+                label:
+                    '${className(context, classes[c])} · '
+                    '${formatPercent(context, p.probabilities[c])}',
+                selected: _class == c,
+                onPressed: () => setState(() => _class = c),
+              ),
         ],
-      ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-          children: [
-            QualityBanner(
-              tile: entry.tile,
-              modelSaysBackground: widget.classes[p.topIndex] == 'background',
-            ),
-            VerdictCard(
-              prediction: p,
-              classes: widget.classes,
-              onCompare: (c) => AtlasPage.open(context, c),
-            ),
-            const SizedBox(height: 12),
-            ExplainCard(
-              tile: entry.tile,
-              prediction: p,
-              classes: widget.classes,
-              heroTag: 'tile-${entry.id}',
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 4,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        Text(l.probabilities, style: tt.titleMedium),
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 2,
-                              height: 14,
-                              color: cs.onSurface.withValues(alpha: 0.55),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                '${l.thresholdMarker} '
-                                '${formatPercent(context, p.threshold)}',
-                                style: tt.bodySmall,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOutCubic,
-                      alignment: Alignment.topCenter,
-                      child: ProbabilityBars(
-                        prediction: p,
-                        classes: widget.classes,
-                        limit: _all ? null : _topN,
-                      ),
-                    ),
-                    if (widget.classes.length > _topN)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton.icon(
-                          key: const Key('toggle-all-classes'),
-                          onPressed: () => setState(() => _all = !_all),
-                          icon: Icon(
-                            _all
-                                ? Icons.expand_less_rounded
-                                : Icons.expand_more_rounded,
-                          ),
-                          label: Text(
-                            _all
-                                ? l.showFewerClasses(_topN)
-                                : l.showAllClasses(widget.classes.length),
-                          ),
-                        ),
-                      ),
-                  ],
+      ],
+      aboveSheet: hasCam && _mode != EvidenceMode.image
+          ? Center(
+              child: Container(
+                key: const Key('heat-legend'),
+                width: 240,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpace.x3,
+                  vertical: AppSpace.x1,
                 ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        TileImage(tile: entry.tile, size: 72),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(l.inputTile, style: tt.titleSmall),
-                              const SizedBox(height: 2),
-                              Text(
-                                '${entry.tile.size}×${entry.tile.size} · '
-                                '${sourceName(context, entry.sourceLabel)}',
-                                style: tt.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                              Text(
-                                DateFormat.yMMMd(locale)
-                                    .add_Hm()
-                                    .format(entry.createdAt),
-                                style: tt.bodySmall?.copyWith(
-                                  color: cs.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        MetricChip(
-                          icon: Icons.bolt_rounded,
-                          label: l.latencyInference,
-                          value: formatMs(context, p.inferenceTime),
-                        ),
-                        MetricChip(
-                          icon: Icons.timer_outlined,
-                          label: l.latencyTotal,
-                          value: formatMs(context, p.totalTime),
-                        ),
-                        MetricChip(
-                          icon: Icons.memory_rounded,
-                          label: l.variantLabel,
-                          value: ltr('${p.variant.name} · v${p.modelVersion}'),
-                        ),
-                      ],
-                    ),
-                  ],
+                decoration: const BoxDecoration(
+                  color: ViewerColors.chip,
+                  borderRadius: BorderRadius.all(
+                    Radius.circular(AppRadius.pill),
+                  ),
                 ),
+                child: HeatLegend(weak: l.heatWeak, strong: l.heatStrong),
               ),
-            ),
-            const SizedBox(height: 12),
-            const DisclaimerBanner(expanded: true),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const Key('open-how-it-works'),
-                onPressed: () => HowItWorksPage.open(context),
-                icon: const Icon(Icons.route_outlined, size: 18),
-                label: Text(l.howLink),
-              ),
-            ),
-          ],
+            )
+          : null,
+      image: ViewerSquare(
+        child: EvidenceImage(
+          tile: entry.tile,
+          cam: p.cam,
+          classIndex: _class,
+          mode: _mode,
+          heroTag: 'tile-${entry.id}',
+          semanticLabel: _mode == EvidenceMode.image || !hasCam
+              ? l.inputTileSemantics(size)
+              : l.explainSemantics(name),
         ),
       ),
-    );
-  }
-}
-
-/// A small labelled value, e.g. "Inference: 7.9 ms".
-class MetricChip extends StatelessWidget {
-  const MetricChip({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
-  final IconData icon;
-  final String label, value;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 15, color: cs.primary),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              '$label: $value',
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.labelMedium,
-            ),
-          ),
-        ],
+      sheet: ResultSheetBody(
+        prediction: p,
+        classes: classes,
+        tile: entry.tile,
+        meta: l.resultMeta(
+          size,
+          sourceName(context, entry.sourceLabel),
+          formatDateTime(context, entry.createdAt),
+        ),
+        onShare: () => showReportSheet(context, entry, classes),
+        onCompare: (c) => AtlasPage.open(context, c),
+        onHowItWorks: () => HowItWorksPage.open(context),
       ),
     );
   }

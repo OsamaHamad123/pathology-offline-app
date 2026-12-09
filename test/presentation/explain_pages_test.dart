@@ -255,7 +255,13 @@ void main() {
   ) async {
     await pumpPage(t, ResultPage(entry: entry('r1'), classes: classes));
     final link = find.byKey(const Key('open-how-it-works'));
-    await t.scrollUntilVisible(link, 300);
+    // The link is at the end of the result sheet (the last scrollable).
+    await t.dragUntilVisible(
+      link,
+      find.byType(Scrollable).last,
+      const Offset(0, -300),
+    );
+    await t.pumpAndSettle();
     await t.runAsync(() async {
       await t.tap(link);
       await t.pump();

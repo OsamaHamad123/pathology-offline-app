@@ -154,7 +154,7 @@ void main() {
     });
     await t.pumpAndSettle();
 
-    expect(find.text('Result'), findsOneWidget);
+    // The result viewer has no title bar; the verdict heads its sheet.
     expect(find.byKey(const Key('verdict-confident')), findsOneWidget);
     expect(find.text('Normal mucosa'), findsWidgets);
     expect(history.items, hasLength(1));
@@ -232,7 +232,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await t.pumpAndSettle();
-    expect(find.text('Result'), findsOneWidget);
+    expect(find.byKey(const Key('verdict-confident')), findsOneWidget);
     await t.scrollUntilVisible(
       find.textContaining('Live camera'),
       300,

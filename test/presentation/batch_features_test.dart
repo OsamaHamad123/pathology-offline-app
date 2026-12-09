@@ -12,10 +12,10 @@ import 'package:pathology_offline/features/classifier/domain/repositories/atlas_
 import 'package:pathology_offline/features/classifier/presentation/cubit/atlas_cubit.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/atlas_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
-import 'package:pathology_offline/features/classifier/presentation/widgets/explain_card.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/evidence_image.dart';
 import 'package:pathology_offline/features/classifier/presentation/widgets/map_canvas.dart';
 import 'package:pathology_offline/features/classifier/presentation/widgets/report_sheet.dart';
-import 'package:pathology_offline/features/classifier/presentation/widgets/verdict_card.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/result_sheet.dart';
 
 import '../helpers.dart';
 import 'widgets_test.dart' show wrap;
@@ -74,25 +74,34 @@ void main() {
     expect(back.prediction.probabilities, e.prediction.probabilities);
   });
 
-  testWidgets('explain card toggles the map and offers both classes '
+  testWidgets('the evidence chip shows the map and offers both classes '
       'when abstaining', (t) async {
     final probs = [0.0, 0.0, 0.0, 0.0, 0.0, 0.40, 0.0, 0.35, 0.25];
     await t.pumpWidget(
       wrap(
-        ExplainCard(
-          tile: solidTile(200, 120, 180),
-          prediction: withCam(probs),
-          classes: classes,
+        SizedBox(
+          height: 900,
+          child: ResultPage(
+            entry: camEntry('e', withCam(probs)),
+            classes: classes,
+          ),
         ),
       ),
     );
-    expect(find.byKey(const Key('explain-card')), findsOneWidget);
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('explain-class-5')), findsNothing);
+    await t.tap(find.byKey(const Key('viewer-evidence')));
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('heat-legend')), findsOneWidget);
     expect(find.byKey(const Key('explain-class-5')), findsOneWidget);
     expect(find.byKey(const Key('explain-class-7')), findsOneWidget);
-    await t.tap(find.byKey(const Key('explain-class-7')));
-    await t.tap(find.byKey(const Key('explain-toggle')));
+    await t.ensureVisible(find.byKey(const Key('explain-class-7')));
     await t.pumpAndSettle();
-    expect(find.textContaining('Cancer-associated stroma'), findsWidgets);
+    await t.tap(find.byKey(const Key('explain-class-7')));
+    await t.pumpAndSettle();
+    final image = t.widget<EvidenceImage>(find.byType(EvidenceImage));
+    expect(image.classIndex, 7);
+    expect(image.mode, EvidenceMode.evidence);
   });
 
   testWidgets('a close call explains which two classes it was torn between', (
@@ -102,7 +111,7 @@ void main() {
     List<String>? opened;
     await t.pumpWidget(
       wrap(
-        VerdictCard(
+        ResultSheetBody(
           prediction: prediction(probs),
           classes: classes,
           onCompare: (c) => opened = c,
