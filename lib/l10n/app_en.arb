@@ -589,5 +589,379 @@
   "benchmarkCancelled": "Benchmark cancelled.",
   "benchmarkFailed": "The benchmark could not run on this phone.",
   "benchmarkNote": "Times vary with temperature, battery saver and other apps. Each value is one tile, not a whole map.",
-  "reportPdfLegend": "Classes on the map"
+  "reportPdfLegend": "Classes on the map",
+  "howTitle": "How it works",
+  "howSubtitle": "Follow one real tile through the model, step by step",
+  "howLink": "How does this work?",
+  "howIntro": "One real tile from the demo mosaic, followed through every step the app takes. The pictures and numbers below are computed now, on this phone. Tap another tile in the photo to follow it instead.",
+  "howModelLoading": "Loading the model…",
+  "howFailed": "Could not run the walkthrough.",
+  "howStepPhoto": "The photo",
+  "howStepPhotoBody": "The demo mosaic: {count} real PathMNIST test tiles on a {grid}×{grid} grid, {width}×{height} pixels. It is a mosaic, not a slide. The framed tile is the one followed below.",
+  "@howStepPhotoBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "grid": {
+        "type": "int"
+      },
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "howCellSemantics": "Tile {n} of {total}, true label {label}",
+  "@howCellSemantics": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      },
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "howStepCrop": "Crop",
+  "howStepCropBody": "The framed square is cut out of the photo: {px}×{px} pixels here. With your own photo you frame the square yourself.",
+  "@howStepCropBody": {
+    "placeholders": {
+      "px": {
+        "type": "int"
+      }
+    }
+  },
+  "howTrueLabel": "True label: {name}",
+  "@howTrueLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "howStepResize": "Resize to {size}×{size}",
+  "@howStepResize": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "howStepResizeBody": "The square is reduced to {size}×{size} pixels by averaging each block of pixels. This tile already has that size, so nothing changes; a camera photo loses most of its detail here. This is exactly what the network sees.",
+  "@howStepResizeBody": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "howStepNormalise": "Normalise",
+  "howStepNormaliseBody": "Each colour channel becomes numbers: x = rgb / 255 − 0.5, so every value lies between −0.5 and 0.5. There is no stain normalisation and no per-channel mean or standard deviation.",
+  "howNormaliseRange": "This tile: from {min} to {max}",
+  "@howNormaliseRange": {
+    "placeholders": {
+      "min": {
+        "type": "String"
+      },
+      "max": {
+        "type": "String"
+      }
+    }
+  },
+  "howChannelRed": "Red",
+  "howChannelGreen": "Green",
+  "howChannelBlue": "Blue",
+  "howChannelSemantics": "{channel} channel of the tile, as the network receives it",
+  "@howChannelSemantics": {
+    "placeholders": {
+      "channel": {
+        "type": "String"
+      }
+    }
+  },
+  "howStepCnn": "The network (SmallCNN)",
+  "howStepCnnBody": "Three blocks halve the size while adding channels. Global average pooling and one linear layer then give one score per class. {params} parameters in all.",
+  "@howStepCnnBody": {
+    "placeholders": {
+      "params": {
+        "type": "String"
+      }
+    }
+  },
+  "howLayerInput": "Input tile",
+  "howLayerBlock": "Block {n}: 2 × (conv 3×3, batch norm, ReLU), then max pool 2×2",
+  "@howLayerBlock": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "howLayerPool": "Global average pooling",
+  "howLayerLinear": "Linear layer (dropout only in training)",
+  "howLayerCam": "Same linear layer at each position: the evidence map",
+  "howStepLogits": "Logits",
+  "howStepLogitsBody": "The network's raw output: one score per class, in any range. Higher means more in favour; only the differences between scores matter.",
+  "howStepTemperature": "Temperature scaling",
+  "howStepTemperatureBody": "The scores are divided by T = {t} before the next step. T was fitted on validation tiles. Below 1 it makes the probabilities a little more decisive; it never changes which class is on top.",
+  "@howStepTemperatureBody": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "howStepSoftmax": "Softmax",
+  "howStepSoftmaxBody": "Softmax turns the scores into probabilities that add up to 100%. Top three classes, without and with the temperature:",
+  "howWithoutT": "Without temperature (T = 1)",
+  "howWithT": "With T = {t}",
+  "@howWithT": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "howStepThreshold": "Threshold",
+  "howStepThresholdBody": "The app names a class only if the top probability is at least {threshold}. Otherwise it abstains. The line on each bar is the threshold.",
+  "@howStepThresholdBody": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
+  "howAnswer": "Answers: {name} ({p})",
+  "@howAnswer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "howAbstain": "Abstains: uncertain, refer to a pathologist ({p} is below the threshold)",
+  "@howAbstain": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "howStepEvidence": "Evidence map",
+  "howStepEvidenceBody": "The same final layer, applied at each of the {n}×{n} positions before pooling, shows where the evidence for a class came from. For this network it equals Grad-CAM. It shows where the model looked, not where a lesion is.",
+  "@howStepEvidenceBody": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "howTradeoffTitle": "Move the threshold",
+  "howTradeoffBody": "Measured on all {n} PathMNIST test tiles with the shipped {variant} model. A higher threshold answers fewer tiles and is right more often on those it answers.",
+  "@howTradeoffBody": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      },
+      "variant": {
+        "type": "String"
+      }
+    }
+  },
+  "howThresholdLabel": "Threshold",
+  "howCoverage": "Answered",
+  "howCoverageValue": "{share} ({count} of {total})",
+  "@howCoverageValue": {
+    "placeholders": {
+      "share": {
+        "type": "String"
+      },
+      "count": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "howSelectiveAccuracy": "Correct among answered",
+  "howShipped": "Shipped threshold",
+  "howResetShipped": "Back to the shipped threshold",
+  "howAxisCoverage": "Share answered",
+  "howAxisAccuracy": "Correct among answered",
+  "howChartSemantics": "Chart of correct answers against share answered. At threshold {t}: {coverage} answered, {accuracy} correct.",
+  "@howChartSemantics": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      },
+      "coverage": {
+        "type": "String"
+      },
+      "accuracy": {
+        "type": "String"
+      }
+    }
+  },
+  "howTradeoffNote": "These tiles resemble the training data. On other labs, stains or scanners, fewer tiles are answered and more answers are wrong.",
+  "cardTitle": "Model card",
+  "cardSubtitle": "Intended use, data, measured performance and limitations",
+  "cardFailed": "Could not load the model card data.",
+  "cardIntendedTitle": "Intended use",
+  "cardIntendedBody": "A research and teaching demo: it shows how a small network classifies 64×64 H&E tiles of colorectal tissue offline, and when it declines to answer.",
+  "cardNotIntendedTitle": "Not intended for",
+  "cardNotIntended1": "Diagnosis, screening, or any decision about a patient.",
+  "cardNotIntended2": "Whole slides, other organs, other stains, or frozen sections.",
+  "cardNotIntended3": "Images unlike PathMNIST tiles: the model has never seen them and can be confidently wrong.",
+  "cardDataTitle": "Training data",
+  "cardDataBody": "{dataset}, from {source}. Licence: {licence}.",
+  "@cardDataBody": {
+    "placeholders": {
+      "dataset": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      },
+      "licence": {
+        "type": "String"
+      }
+    }
+  },
+  "cardSplits": "{train} training, {val} validation and {test} test tiles. The test tiles come from different patients than the training tiles.",
+  "@cardSplits": {
+    "placeholders": {
+      "train": {
+        "type": "String"
+      },
+      "val": {
+        "type": "String"
+      },
+      "test": {
+        "type": "String"
+      }
+    }
+  },
+  "cardMetricsTitle": "Measured performance",
+  "cardAccuracy": "Test accuracy",
+  "cardAccuracyValue": "{fp32} (fp32), {int8} (int8) on {n} tiles",
+  "@cardAccuracyValue": {
+    "placeholders": {
+      "fp32": {
+        "type": "String"
+      },
+      "int8": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "cardAgreement": "int8 agrees with fp32",
+  "cardSelective": "At the shipped threshold",
+  "cardEce": "Calibration error (ECE, 15 bins)",
+  "cardEceValue": "{plain} at T = 1, {scaled} at T = {t}",
+  "@cardEceValue": {
+    "placeholders": {
+      "plain": {
+        "type": "String"
+      },
+      "scaled": {
+        "type": "String"
+      },
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "cardEceNote": "Measured on the test tiles. The temperature was fitted on validation tiles to set the abstention; on this test set it does not lower the calibration error.",
+  "cardRecallTitle": "Recall per class (test set)",
+  "cardRecallNote": "Share of each class's test tiles the model labels correctly, before abstention.",
+  "cardRecallSemantics": "{name}: recall {recall}",
+  "@cardRecallSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "recall": {
+        "type": "String"
+      }
+    }
+  },
+  "cardConfusionsTitle": "Known confusions",
+  "cardConfusionsBody": "Smooth muscle and stroma look alike at 64×64 pixels: both are bands of pink, spindle-shaped cells. The largest mix-ups on the test set:",
+  "cardConfusionRow": "{source} taken for {target}: {rate} of its tiles",
+  "@cardConfusionRow": {
+    "placeholders": {
+      "source": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cardShiftTitle": "Under stain and scanner shift",
+  "cardShiftBody": "Simulated shifts of the test tiles (levels 1 to 3), same model in PyTorch, shipped threshold.",
+  "cardShiftCondition": "Condition",
+  "cardShiftAccuracy": "Accuracy",
+  "cardShiftAnswered": "Answered",
+  "cardShiftWrong": "Wrong among answered",
+  "shiftClean": "Clean",
+  "shiftStain": "Stain {level}",
+  "@shiftStain": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftBlur": "Blur {level}",
+  "@shiftBlur": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftJpeg": "JPEG {level}",
+  "@shiftJpeg": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "shiftNoise": "Noise {level}",
+  "@shiftNoise": {
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "cardLimitsTitle": "Limitations",
+  "cardLimit1": "Trained and tested on one public dataset; never validated clinically.",
+  "cardLimit2": "It sees 64×64 pixels only: no context from the surrounding tissue.",
+  "cardLimit3": "The threshold was set on validation tiles. On new sources fewer tiles are answered and more answers are wrong (see the shift table).",
+  "cardLimit4": "The evidence map shows where the model looked, not why, and not where a lesion is.",
+  "cardEthicsTitle": "Ethical notes",
+  "cardEthics1": "Not a medical device. Abstaining is intended: the app should say “uncertain” rather than guess.",
+  "cardEthics2": "Everything runs on the phone; no image leaves it unless you share it.",
+  "cardEthics3": "The tiles come from a public, de-identified dataset; credit goes to its authors (Kather et al. 2019; Yang et al., MedMNIST v2).",
+  "cardVersionTitle": "Version",
+  "cardSourcesNote": "Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json."
 }

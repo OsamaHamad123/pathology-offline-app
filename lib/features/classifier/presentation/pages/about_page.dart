@@ -10,6 +10,8 @@ import '../cubit/model_cubit.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
 import 'benchmark_page.dart';
+import 'how_it_works_page.dart';
+import 'model_card_page.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -27,6 +29,30 @@ class AboutPage extends StatelessWidget {
             children: [
               const DisclaimerBanner(expanded: true),
               _Section(title: l.aboutWhatTitle, child: Text(l.aboutWhatBody)),
+              const SizedBox(height: 12),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      key: const Key('open-how-it-works'),
+                      leading: const Icon(Icons.route_outlined),
+                      title: Text(l.howTitle),
+                      subtitle: Text(l.howSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => HowItWorksPage.open(context),
+                    ),
+                    const Divider(height: 1),
+                    ListTile(
+                      key: const Key('open-model-card'),
+                      leading: const Icon(Icons.fact_check_outlined),
+                      title: Text(l.cardTitle),
+                      subtitle: Text(l.cardSubtitle),
+                      trailing: const Icon(Icons.chevron_right_rounded),
+                      onTap: () => ModelCardPage.open(context),
+                    ),
+                  ],
+                ),
+              ),
               if (info != null) _ModelSection(info: info),
               if (info != null) _VariantSection(info: info),
               if (info != null)

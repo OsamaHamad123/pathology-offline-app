@@ -7,6 +7,7 @@ import '../widgets/explain_card.dart';
 import '../widgets/quality_banner.dart';
 import '../widgets/report_sheet.dart';
 import 'atlas_page.dart';
+import 'how_it_works_page.dart';
 import '../widgets/formatters.dart';
 import '../widgets/probability_bars.dart';
 import '../widgets/tile_image.dart';
@@ -197,6 +198,15 @@ class _ResultPageState extends State<ResultPage> {
             ),
             const SizedBox(height: 12),
             const DisclaimerBanner(expanded: true),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                key: const Key('open-how-it-works'),
+                onPressed: () => HowItWorksPage.open(context),
+                icon: const Icon(Icons.route_outlined, size: 18),
+                label: Text(l.howLink),
+              ),
+            ),
           ],
         ),
       ),

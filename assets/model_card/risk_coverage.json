@@ -1,0 +1,637 @@
+{
+ "generated_by": "tools/export_risk_coverage.py",
+ "model": {
+  "file": "assets/model/pathology_cnn_int8.onnx",
+  "variant": "int8",
+  "version": "1.1.0",
+  "sha256": "40863a0faec6c9e171d97c199fc72aeb8f1a3276992a5abde3f0c182185b9e1a"
+ },
+ "data": "PathMNIST 64x64 test split (MedMNIST v2)",
+ "test_tiles": 7180,
+ "splits": {
+  "train": 89996,
+  "val": 10004,
+  "test": 7180
+ },
+ "temperature": 0.85,
+ "score": "max softmax(logits / T)",
+ "accuracy_all": 0.956128,
+ "ece_15_bins": {
+  "t1": 0.007417,
+  "shipped_t": 0.011124
+ },
+ "shipped": {
+  "threshold": 0.8978574003766989,
+  "coverage": 0.899582,
+  "selective_accuracy": 0.98715,
+  "answered": 6459
+ },
+ "points": [
+  {
+   "threshold": 0.4,
+   "coverage": 0.998329,
+   "selective_accuracy": 0.957171,
+   "answered": 7168
+  },
+  {
+   "threshold": 0.406051,
+   "coverage": 0.998329,
+   "selective_accuracy": 0.957171,
+   "answered": 7168
+  },
+  {
+   "threshold": 0.412101,
+   "coverage": 0.998189,
+   "selective_accuracy": 0.957304,
+   "answered": 7167
+  },
+  {
+   "threshold": 0.418152,
+   "coverage": 0.997911,
+   "selective_accuracy": 0.957572,
+   "answered": 7165
+  },
+  {
+   "threshold": 0.424202,
+   "coverage": 0.997911,
+   "selective_accuracy": 0.957572,
+   "answered": 7165
+  },
+  {
+   "threshold": 0.430253,
+   "coverage": 0.997632,
+   "selective_accuracy": 0.957839,
+   "answered": 7163
+  },
+  {
+   "threshold": 0.436303,
+   "coverage": 0.997493,
+   "selective_accuracy": 0.957973,
+   "answered": 7162
+  },
+  {
+   "threshold": 0.442354,
+   "coverage": 0.997354,
+   "selective_accuracy": 0.957967,
+   "answered": 7161
+  },
+  {
+   "threshold": 0.448404,
+   "coverage": 0.997354,
+   "selective_accuracy": 0.957967,
+   "answered": 7161
+  },
+  {
+   "threshold": 0.454455,
+   "coverage": 0.996657,
+   "selective_accuracy": 0.958217,
+   "answered": 7156
+  },
+  {
+   "threshold": 0.460505,
+   "coverage": 0.99624,
+   "selective_accuracy": 0.958479,
+   "answered": 7153
+  },
+  {
+   "threshold": 0.466556,
+   "coverage": 0.9961,
+   "selective_accuracy": 0.958613,
+   "answered": 7152
+  },
+  {
+   "threshold": 0.472606,
+   "coverage": 0.995822,
+   "selective_accuracy": 0.958741,
+   "answered": 7150
+  },
+  {
+   "threshold": 0.478657,
+   "coverage": 0.995682,
+   "selective_accuracy": 0.958875,
+   "answered": 7149
+  },
+  {
+   "threshold": 0.484707,
+   "coverage": 0.994708,
+   "selective_accuracy": 0.959395,
+   "answered": 7142
+  },
+  {
+   "threshold": 0.490758,
+   "coverage": 0.994429,
+   "selective_accuracy": 0.959664,
+   "answered": 7140
+  },
+  {
+   "threshold": 0.496808,
+   "coverage": 0.993593,
+   "selective_accuracy": 0.96005,
+   "answered": 7134
+  },
+  {
+   "threshold": 0.502859,
+   "coverage": 0.991783,
+   "selective_accuracy": 0.960539,
+   "answered": 7121
+  },
+  {
+   "threshold": 0.508909,
+   "coverage": 0.991504,
+   "selective_accuracy": 0.960809,
+   "answered": 7119
+  },
+  {
+   "threshold": 0.51496,
+   "coverage": 0.990808,
+   "selective_accuracy": 0.961203,
+   "answered": 7114
+  },
+  {
+   "threshold": 0.52101,
+   "coverage": 0.989972,
+   "selective_accuracy": 0.961593,
+   "answered": 7108
+  },
+  {
+   "threshold": 0.527061,
+   "coverage": 0.989554,
+   "selective_accuracy": 0.961717,
+   "answered": 7105
+  },
+  {
+   "threshold": 0.533111,
+   "coverage": 0.988997,
+   "selective_accuracy": 0.961836,
+   "answered": 7101
+  },
+  {
+   "threshold": 0.539162,
+   "coverage": 0.988162,
+   "selective_accuracy": 0.962368,
+   "answered": 7095
+  },
+  {
+   "threshold": 0.545212,
+   "coverage": 0.985376,
+   "selective_accuracy": 0.963392,
+   "answered": 7075
+  },
+  {
+   "threshold": 0.551263,
+   "coverage": 0.984819,
+   "selective_accuracy": 0.963796,
+   "answered": 7071
+  },
+  {
+   "threshold": 0.557313,
+   "coverage": 0.98454,
+   "selective_accuracy": 0.964068,
+   "answered": 7069
+  },
+  {
+   "threshold": 0.563364,
+   "coverage": 0.984262,
+   "selective_accuracy": 0.964341,
+   "answered": 7067
+  },
+  {
+   "threshold": 0.569414,
+   "coverage": 0.983844,
+   "selective_accuracy": 0.964609,
+   "answered": 7064
+  },
+  {
+   "threshold": 0.575465,
+   "coverage": 0.982591,
+   "selective_accuracy": 0.965273,
+   "answered": 7055
+  },
+  {
+   "threshold": 0.581515,
+   "coverage": 0.980084,
+   "selective_accuracy": 0.967316,
+   "answered": 7037
+  },
+  {
+   "threshold": 0.587566,
+   "coverage": 0.978273,
+   "selective_accuracy": 0.968252,
+   "answered": 7024
+  },
+  {
+   "threshold": 0.593616,
+   "coverage": 0.978134,
+   "selective_accuracy": 0.968247,
+   "answered": 7023
+  },
+  {
+   "threshold": 0.599667,
+   "coverage": 0.977298,
+   "selective_accuracy": 0.968363,
+   "answered": 7017
+  },
+  {
+   "threshold": 0.605717,
+   "coverage": 0.977159,
+   "selective_accuracy": 0.968358,
+   "answered": 7016
+  },
+  {
+   "threshold": 0.611768,
+   "coverage": 0.976602,
+   "selective_accuracy": 0.968625,
+   "answered": 7012
+  },
+  {
+   "threshold": 0.617818,
+   "coverage": 0.975766,
+   "selective_accuracy": 0.968741,
+   "answered": 7006
+  },
+  {
+   "threshold": 0.623869,
+   "coverage": 0.971866,
+   "selective_accuracy": 0.970479,
+   "answered": 6978
+  },
+  {
+   "threshold": 0.629919,
+   "coverage": 0.97117,
+   "selective_accuracy": 0.970888,
+   "answered": 6973
+  },
+  {
+   "threshold": 0.63597,
+   "coverage": 0.970474,
+   "selective_accuracy": 0.971154,
+   "answered": 6968
+  },
+  {
+   "threshold": 0.64202,
+   "coverage": 0.970474,
+   "selective_accuracy": 0.971154,
+   "answered": 6968
+  },
+  {
+   "threshold": 0.648071,
+   "coverage": 0.969638,
+   "selective_accuracy": 0.971129,
+   "answered": 6962
+  },
+  {
+   "threshold": 0.654121,
+   "coverage": 0.968802,
+   "selective_accuracy": 0.971679,
+   "answered": 6956
+  },
+  {
+   "threshold": 0.660172,
+   "coverage": 0.965181,
+   "selective_accuracy": 0.973016,
+   "answered": 6930
+  },
+  {
+   "threshold": 0.666222,
+   "coverage": 0.964763,
+   "selective_accuracy": 0.973293,
+   "answered": 6927
+  },
+  {
+   "threshold": 0.672273,
+   "coverage": 0.964485,
+   "selective_accuracy": 0.97343,
+   "answered": 6925
+  },
+  {
+   "threshold": 0.678323,
+   "coverage": 0.964067,
+   "selective_accuracy": 0.973563,
+   "answered": 6922
+  },
+  {
+   "threshold": 0.684374,
+   "coverage": 0.96351,
+   "selective_accuracy": 0.973547,
+   "answered": 6918
+  },
+  {
+   "threshold": 0.690424,
+   "coverage": 0.962674,
+   "selective_accuracy": 0.973814,
+   "answered": 6912
+  },
+  {
+   "threshold": 0.696475,
+   "coverage": 0.959749,
+   "selective_accuracy": 0.97475,
+   "answered": 6891
+  },
+  {
+   "threshold": 0.702525,
+   "coverage": 0.958914,
+   "selective_accuracy": 0.975163,
+   "answered": 6885
+  },
+  {
+   "threshold": 0.708576,
+   "coverage": 0.958774,
+   "selective_accuracy": 0.97516,
+   "answered": 6884
+  },
+  {
+   "threshold": 0.714626,
+   "coverage": 0.958217,
+   "selective_accuracy": 0.975436,
+   "answered": 6880
+  },
+  {
+   "threshold": 0.720677,
+   "coverage": 0.957242,
+   "selective_accuracy": 0.975993,
+   "answered": 6873
+  },
+  {
+   "threshold": 0.726727,
+   "coverage": 0.956685,
+   "selective_accuracy": 0.976125,
+   "answered": 6869
+  },
+  {
+   "threshold": 0.732778,
+   "coverage": 0.952228,
+   "selective_accuracy": 0.977768,
+   "answered": 6837
+  },
+  {
+   "threshold": 0.738828,
+   "coverage": 0.95195,
+   "selective_accuracy": 0.977908,
+   "answered": 6835
+  },
+  {
+   "threshold": 0.744879,
+   "coverage": 0.950975,
+   "selective_accuracy": 0.978325,
+   "answered": 6828
+  },
+  {
+   "threshold": 0.750929,
+   "coverage": 0.950279,
+   "selective_accuracy": 0.978455,
+   "answered": 6823
+  },
+  {
+   "threshold": 0.75698,
+   "coverage": 0.949164,
+   "selective_accuracy": 0.978577,
+   "answered": 6815
+  },
+  {
+   "threshold": 0.76303,
+   "coverage": 0.945265,
+   "selective_accuracy": 0.97952,
+   "answered": 6787
+  },
+  {
+   "threshold": 0.769081,
+   "coverage": 0.944847,
+   "selective_accuracy": 0.979511,
+   "answered": 6784
+  },
+  {
+   "threshold": 0.775131,
+   "coverage": 0.94429,
+   "selective_accuracy": 0.979499,
+   "answered": 6780
+  },
+  {
+   "threshold": 0.781182,
+   "coverage": 0.943593,
+   "selective_accuracy": 0.979631,
+   "answered": 6775
+  },
+  {
+   "threshold": 0.787232,
+   "coverage": 0.940669,
+   "selective_accuracy": 0.980308,
+   "answered": 6754
+  },
+  {
+   "threshold": 0.793283,
+   "coverage": 0.936769,
+   "selective_accuracy": 0.98201,
+   "answered": 6726
+  },
+  {
+   "threshold": 0.799333,
+   "coverage": 0.935933,
+   "selective_accuracy": 0.982292,
+   "answered": 6720
+  },
+  {
+   "threshold": 0.805384,
+   "coverage": 0.934819,
+   "selective_accuracy": 0.982718,
+   "answered": 6712
+  },
+  {
+   "threshold": 0.811434,
+   "coverage": 0.933287,
+   "selective_accuracy": 0.982988,
+   "answered": 6701
+  },
+  {
+   "threshold": 0.817485,
+   "coverage": 0.930919,
+   "selective_accuracy": 0.982944,
+   "answered": 6684
+  },
+  {
+   "threshold": 0.823535,
+   "coverage": 0.930362,
+   "selective_accuracy": 0.982934,
+   "answered": 6680
+  },
+  {
+   "threshold": 0.829586,
+   "coverage": 0.929109,
+   "selective_accuracy": 0.983061,
+   "answered": 6671
+  },
+  {
+   "threshold": 0.835636,
+   "coverage": 0.928273,
+   "selective_accuracy": 0.983346,
+   "answered": 6665
+  },
+  {
+   "threshold": 0.841687,
+   "coverage": 0.924234,
+   "selective_accuracy": 0.984177,
+   "answered": 6636
+  },
+  {
+   "threshold": 0.847737,
+   "coverage": 0.923816,
+   "selective_accuracy": 0.98417,
+   "answered": 6633
+  },
+  {
+   "threshold": 0.853788,
+   "coverage": 0.922423,
+   "selective_accuracy": 0.984448,
+   "answered": 6623
+  },
+  {
+   "threshold": 0.859838,
+   "coverage": 0.920056,
+   "selective_accuracy": 0.984559,
+   "answered": 6606
+  },
+  {
+   "threshold": 0.865889,
+   "coverage": 0.916574,
+   "selective_accuracy": 0.984957,
+   "answered": 6581
+  },
+  {
+   "threshold": 0.871939,
+   "coverage": 0.91532,
+   "selective_accuracy": 0.984936,
+   "answered": 6572
+  },
+  {
+   "threshold": 0.87799,
+   "coverage": 0.911699,
+   "selective_accuracy": 0.98564,
+   "answered": 6546
+  },
+  {
+   "threshold": 0.88404,
+   "coverage": 0.907242,
+   "selective_accuracy": 0.986644,
+   "answered": 6514
+  },
+  {
+   "threshold": 0.890091,
+   "coverage": 0.904875,
+   "selective_accuracy": 0.986917,
+   "answered": 6497
+  },
+  {
+   "threshold": 0.896141,
+   "coverage": 0.9,
+   "selective_accuracy": 0.987156,
+   "answered": 6462
+  },
+  {
+   "threshold": 0.8978574003766989,
+   "coverage": 0.899582,
+   "selective_accuracy": 0.98715,
+   "answered": 6459
+  },
+  {
+   "threshold": 0.902192,
+   "coverage": 0.89805,
+   "selective_accuracy": 0.987438,
+   "answered": 6448
+  },
+  {
+   "threshold": 0.908242,
+   "coverage": 0.895404,
+   "selective_accuracy": 0.987712,
+   "answered": 6429
+  },
+  {
+   "threshold": 0.914293,
+   "coverage": 0.891643,
+   "selective_accuracy": 0.987973,
+   "answered": 6402
+  },
+  {
+   "threshold": 0.920343,
+   "coverage": 0.888579,
+   "selective_accuracy": 0.988715,
+   "answered": 6380
+  },
+  {
+   "threshold": 0.926394,
+   "coverage": 0.883008,
+   "selective_accuracy": 0.988801,
+   "answered": 6340
+  },
+  {
+   "threshold": 0.932444,
+   "coverage": 0.878691,
+   "selective_accuracy": 0.988746,
+   "answered": 6309
+  },
+  {
+   "threshold": 0.938495,
+   "coverage": 0.87312,
+   "selective_accuracy": 0.988993,
+   "answered": 6269
+  },
+  {
+   "threshold": 0.944545,
+   "coverage": 0.867967,
+   "selective_accuracy": 0.989089,
+   "answered": 6232
+  },
+  {
+   "threshold": 0.950596,
+   "coverage": 0.862535,
+   "selective_accuracy": 0.989343,
+   "answered": 6193
+  },
+  {
+   "threshold": 0.956646,
+   "coverage": 0.855432,
+   "selective_accuracy": 0.990068,
+   "answered": 6142
+  },
+  {
+   "threshold": 0.962697,
+   "coverage": 0.8461,
+   "selective_accuracy": 0.990453,
+   "answered": 6075
+  },
+  {
+   "threshold": 0.968747,
+   "coverage": 0.837047,
+   "selective_accuracy": 0.991181,
+   "answered": 6010
+  },
+  {
+   "threshold": 0.974798,
+   "coverage": 0.818245,
+   "selective_accuracy": 0.99217,
+   "answered": 5875
+  },
+  {
+   "threshold": 0.980848,
+   "coverage": 0.8039,
+   "selective_accuracy": 0.99255,
+   "answered": 5772
+  },
+  {
+   "threshold": 0.986899,
+   "coverage": 0.778552,
+   "selective_accuracy": 0.993739,
+   "answered": 5590
+  },
+  {
+   "threshold": 0.992949,
+   "coverage": 0.73663,
+   "selective_accuracy": 0.994328,
+   "answered": 5289
+  },
+  {
+   "threshold": 0.999,
+   "coverage": 0.564067,
+   "selective_accuracy": 0.995309,
+   "answered": 4050
+  }
+ ]
+}

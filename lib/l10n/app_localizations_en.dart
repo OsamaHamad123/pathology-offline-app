@@ -904,4 +904,392 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportPdfLegend => 'Classes on the map';
+
+  @override
+  String get howTitle => 'How it works';
+
+  @override
+  String get howSubtitle =>
+      'Follow one real tile through the model, step by step';
+
+  @override
+  String get howLink => 'How does this work?';
+
+  @override
+  String get howIntro =>
+      'One real tile from the demo mosaic, followed through every step the app takes. The pictures and numbers below are computed now, on this phone. Tap another tile in the photo to follow it instead.';
+
+  @override
+  String get howModelLoading => 'Loading the model…';
+
+  @override
+  String get howFailed => 'Could not run the walkthrough.';
+
+  @override
+  String get howStepPhoto => 'The photo';
+
+  @override
+  String howStepPhotoBody(int count, int grid, int width, int height) {
+    return 'The demo mosaic: $count real PathMNIST test tiles on a $grid×$grid grid, $width×$height pixels. It is a mosaic, not a slide. The framed tile is the one followed below.';
+  }
+
+  @override
+  String howCellSemantics(int n, int total, String label) {
+    return 'Tile $n of $total, true label $label';
+  }
+
+  @override
+  String get howStepCrop => 'Crop';
+
+  @override
+  String howStepCropBody(int px) {
+    return 'The framed square is cut out of the photo: $px×$px pixels here. With your own photo you frame the square yourself.';
+  }
+
+  @override
+  String howTrueLabel(String name) {
+    return 'True label: $name';
+  }
+
+  @override
+  String howStepResize(int size) {
+    return 'Resize to $size×$size';
+  }
+
+  @override
+  String howStepResizeBody(int size) {
+    return 'The square is reduced to $size×$size pixels by averaging each block of pixels. This tile already has that size, so nothing changes; a camera photo loses most of its detail here. This is exactly what the network sees.';
+  }
+
+  @override
+  String get howStepNormalise => 'Normalise';
+
+  @override
+  String get howStepNormaliseBody =>
+      'Each colour channel becomes numbers: x = rgb / 255 − 0.5, so every value lies between −0.5 and 0.5. There is no stain normalisation and no per-channel mean or standard deviation.';
+
+  @override
+  String howNormaliseRange(String min, String max) {
+    return 'This tile: from $min to $max';
+  }
+
+  @override
+  String get howChannelRed => 'Red';
+
+  @override
+  String get howChannelGreen => 'Green';
+
+  @override
+  String get howChannelBlue => 'Blue';
+
+  @override
+  String howChannelSemantics(String channel) {
+    return '$channel channel of the tile, as the network receives it';
+  }
+
+  @override
+  String get howStepCnn => 'The network (SmallCNN)';
+
+  @override
+  String howStepCnnBody(String params) {
+    return 'Three blocks halve the size while adding channels. Global average pooling and one linear layer then give one score per class. $params parameters in all.';
+  }
+
+  @override
+  String get howLayerInput => 'Input tile';
+
+  @override
+  String howLayerBlock(int n) {
+    return 'Block $n: 2 × (conv 3×3, batch norm, ReLU), then max pool 2×2';
+  }
+
+  @override
+  String get howLayerPool => 'Global average pooling';
+
+  @override
+  String get howLayerLinear => 'Linear layer (dropout only in training)';
+
+  @override
+  String get howLayerCam =>
+      'Same linear layer at each position: the evidence map';
+
+  @override
+  String get howStepLogits => 'Logits';
+
+  @override
+  String get howStepLogitsBody =>
+      'The network\'s raw output: one score per class, in any range. Higher means more in favour; only the differences between scores matter.';
+
+  @override
+  String get howStepTemperature => 'Temperature scaling';
+
+  @override
+  String howStepTemperatureBody(String t) {
+    return 'The scores are divided by T = $t before the next step. T was fitted on validation tiles. Below 1 it makes the probabilities a little more decisive; it never changes which class is on top.';
+  }
+
+  @override
+  String get howStepSoftmax => 'Softmax';
+
+  @override
+  String get howStepSoftmaxBody =>
+      'Softmax turns the scores into probabilities that add up to 100%. Top three classes, without and with the temperature:';
+
+  @override
+  String get howWithoutT => 'Without temperature (T = 1)';
+
+  @override
+  String howWithT(String t) {
+    return 'With T = $t';
+  }
+
+  @override
+  String get howStepThreshold => 'Threshold';
+
+  @override
+  String howStepThresholdBody(String threshold) {
+    return 'The app names a class only if the top probability is at least $threshold. Otherwise it abstains. The line on each bar is the threshold.';
+  }
+
+  @override
+  String howAnswer(String name, String p) {
+    return 'Answers: $name ($p)';
+  }
+
+  @override
+  String howAbstain(String p) {
+    return 'Abstains: uncertain, refer to a pathologist ($p is below the threshold)';
+  }
+
+  @override
+  String get howStepEvidence => 'Evidence map';
+
+  @override
+  String howStepEvidenceBody(int n) {
+    return 'The same final layer, applied at each of the $n×$n positions before pooling, shows where the evidence for a class came from. For this network it equals Grad-CAM. It shows where the model looked, not where a lesion is.';
+  }
+
+  @override
+  String get howTradeoffTitle => 'Move the threshold';
+
+  @override
+  String howTradeoffBody(String n, String variant) {
+    return 'Measured on all $n PathMNIST test tiles with the shipped $variant model. A higher threshold answers fewer tiles and is right more often on those it answers.';
+  }
+
+  @override
+  String get howThresholdLabel => 'Threshold';
+
+  @override
+  String get howCoverage => 'Answered';
+
+  @override
+  String howCoverageValue(String share, String count, String total) {
+    return '$share ($count of $total)';
+  }
+
+  @override
+  String get howSelectiveAccuracy => 'Correct among answered';
+
+  @override
+  String get howShipped => 'Shipped threshold';
+
+  @override
+  String get howResetShipped => 'Back to the shipped threshold';
+
+  @override
+  String get howAxisCoverage => 'Share answered';
+
+  @override
+  String get howAxisAccuracy => 'Correct among answered';
+
+  @override
+  String howChartSemantics(String t, String coverage, String accuracy) {
+    return 'Chart of correct answers against share answered. At threshold $t: $coverage answered, $accuracy correct.';
+  }
+
+  @override
+  String get howTradeoffNote =>
+      'These tiles resemble the training data. On other labs, stains or scanners, fewer tiles are answered and more answers are wrong.';
+
+  @override
+  String get cardTitle => 'Model card';
+
+  @override
+  String get cardSubtitle =>
+      'Intended use, data, measured performance and limitations';
+
+  @override
+  String get cardFailed => 'Could not load the model card data.';
+
+  @override
+  String get cardIntendedTitle => 'Intended use';
+
+  @override
+  String get cardIntendedBody =>
+      'A research and teaching demo: it shows how a small network classifies 64×64 H&E tiles of colorectal tissue offline, and when it declines to answer.';
+
+  @override
+  String get cardNotIntendedTitle => 'Not intended for';
+
+  @override
+  String get cardNotIntended1 =>
+      'Diagnosis, screening, or any decision about a patient.';
+
+  @override
+  String get cardNotIntended2 =>
+      'Whole slides, other organs, other stains, or frozen sections.';
+
+  @override
+  String get cardNotIntended3 =>
+      'Images unlike PathMNIST tiles: the model has never seen them and can be confidently wrong.';
+
+  @override
+  String get cardDataTitle => 'Training data';
+
+  @override
+  String cardDataBody(String dataset, String source, String licence) {
+    return '$dataset, from $source. Licence: $licence.';
+  }
+
+  @override
+  String cardSplits(String train, String val, String test) {
+    return '$train training, $val validation and $test test tiles. The test tiles come from different patients than the training tiles.';
+  }
+
+  @override
+  String get cardMetricsTitle => 'Measured performance';
+
+  @override
+  String get cardAccuracy => 'Test accuracy';
+
+  @override
+  String cardAccuracyValue(String fp32, String int8, String n) {
+    return '$fp32 (fp32), $int8 (int8) on $n tiles';
+  }
+
+  @override
+  String get cardAgreement => 'int8 agrees with fp32';
+
+  @override
+  String get cardSelective => 'At the shipped threshold';
+
+  @override
+  String get cardEce => 'Calibration error (ECE, 15 bins)';
+
+  @override
+  String cardEceValue(String plain, String scaled, String t) {
+    return '$plain at T = 1, $scaled at T = $t';
+  }
+
+  @override
+  String get cardEceNote =>
+      'Measured on the test tiles. The temperature was fitted on validation tiles to set the abstention; on this test set it does not lower the calibration error.';
+
+  @override
+  String get cardRecallTitle => 'Recall per class (test set)';
+
+  @override
+  String get cardRecallNote =>
+      'Share of each class\'s test tiles the model labels correctly, before abstention.';
+
+  @override
+  String cardRecallSemantics(String name, String recall) {
+    return '$name: recall $recall';
+  }
+
+  @override
+  String get cardConfusionsTitle => 'Known confusions';
+
+  @override
+  String get cardConfusionsBody =>
+      'Smooth muscle and stroma look alike at 64×64 pixels: both are bands of pink, spindle-shaped cells. The largest mix-ups on the test set:';
+
+  @override
+  String cardConfusionRow(String source, String target, String rate) {
+    return '$source taken for $target: $rate of its tiles';
+  }
+
+  @override
+  String get cardShiftTitle => 'Under stain and scanner shift';
+
+  @override
+  String get cardShiftBody =>
+      'Simulated shifts of the test tiles (levels 1 to 3), same model in PyTorch, shipped threshold.';
+
+  @override
+  String get cardShiftCondition => 'Condition';
+
+  @override
+  String get cardShiftAccuracy => 'Accuracy';
+
+  @override
+  String get cardShiftAnswered => 'Answered';
+
+  @override
+  String get cardShiftWrong => 'Wrong among answered';
+
+  @override
+  String get shiftClean => 'Clean';
+
+  @override
+  String shiftStain(int level) {
+    return 'Stain $level';
+  }
+
+  @override
+  String shiftBlur(int level) {
+    return 'Blur $level';
+  }
+
+  @override
+  String shiftJpeg(int level) {
+    return 'JPEG $level';
+  }
+
+  @override
+  String shiftNoise(int level) {
+    return 'Noise $level';
+  }
+
+  @override
+  String get cardLimitsTitle => 'Limitations';
+
+  @override
+  String get cardLimit1 =>
+      'Trained and tested on one public dataset; never validated clinically.';
+
+  @override
+  String get cardLimit2 =>
+      'It sees 64×64 pixels only: no context from the surrounding tissue.';
+
+  @override
+  String get cardLimit3 =>
+      'The threshold was set on validation tiles. On new sources fewer tiles are answered and more answers are wrong (see the shift table).';
+
+  @override
+  String get cardLimit4 =>
+      'The evidence map shows where the model looked, not why, and not where a lesion is.';
+
+  @override
+  String get cardEthicsTitle => 'Ethical notes';
+
+  @override
+  String get cardEthics1 =>
+      'Not a medical device. Abstaining is intended: the app should say “uncertain” rather than guess.';
+
+  @override
+  String get cardEthics2 =>
+      'Everything runs on the phone; no image leaves it unless you share it.';
+
+  @override
+  String get cardEthics3 =>
+      'The tiles come from a public, de-identified dataset; credit goes to its authors (Kather et al. 2019; Yang et al., MedMNIST v2).';
+
+  @override
+  String get cardVersionTitle => 'Version';
+
+  @override
+  String get cardSourcesNote =>
+      'Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json.';
 }
