@@ -18,4 +18,6 @@ jobs:
       # Generated files (l10n, parity fixtures) are excluded from the format check.
       - run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -e 'l10n/app_localizations' -e '\.g\.dart$')
       - run: flutter analyze
-      - run: flutter test --reporter expanded
+      # Golden screenshots (test/goldens) were made on Windows; text
+      # rasterisation differs on Linux, so they run locally, not here.
+      - run: flutter test --reporter expanded --exclude-tags golden

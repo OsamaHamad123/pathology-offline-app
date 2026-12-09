@@ -126,8 +126,9 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test                             # 96 host tests
+flutter test --exclude-tags golden      # 96 host tests
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
+flutter test --tags golden               # screenshot goldens (test/goldens/images); --update-goldens to refresh
 ```
 
 The on-device test prints a `PARITY_REPORT {json}` line. When `flutter test` cannot install the APK, build it with `flutter build apk --profile -t integration_test/parity_test.dart`, install it, and read the line from `adb logcat -s flutter`. That is how [`results/device_report.json`](results/device_report.json) was produced.

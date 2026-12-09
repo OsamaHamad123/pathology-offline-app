@@ -1,0 +1,4 @@
+tags:
+  # Screenshot tests (test/goldens). Rendering differs between operating
+  # systems, so CI runs flutter test --exclude-tags golden.
+  golden:

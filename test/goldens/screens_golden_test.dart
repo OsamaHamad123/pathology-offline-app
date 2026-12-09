@@ -1,0 +1,147 @@
+// Golden screenshots of every main screen: en + ar, light + dark, and Arabic
+// at 200% text. Create or refresh them with
+//   flutter test --update-goldens --tags golden
+// Text rendering differs between operating systems, so these are tagged and
+// CI skips them (see .github/workflows/ci.yml); run them locally.
+@Tags(['golden'])
+library;
+
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/history_entry.dart';
+import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
+
+import '../helpers.dart' show classes;
+import 'golden_harness.dart';
+
+Future<void> shot(WidgetTester t, String name, GoldenCase c) => expectLater(
+  find.byType(MaterialApp),
+  matchesGoldenFile('images/${name}_${c.suffix}.png'),
+);
+
+/// With GOLDEN_REVIEW=1, also writes the rest of the page, screen by screen,
+/// to review/ (not committed) so a person can check below the fold.
+final _review = Platform.environment['GOLDEN_REVIEW'] == '1';
+
+/// Scrolls the page to its end so every widget is built and laid out: an
+/// overflow anywhere on the page then fails the test, not only on screen.
+Future<void> scrollThrough(WidgetTester t, String name, GoldenCase c) async {
+  final list = find.byType(Scrollable).hitTestable();
+  if (list.evaluate().isEmpty) return;
+  final target = list.first;
+  for (var i = 1; i <= 12; i++) {
+    final pos = t.state<ScrollableState>(target).position;
+    if (pos.pixels >= pos.maxScrollExtent) break;
+    await t.drag(target, const Offset(0, -700));
+    await settle(t, rounds: 2);
+    if (_review) {
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('review/${name}_${c.suffix}_$i.png'),
+      );
+    }
+  }
+}
+
+Future<void> openResult(WidgetTester t, HistoryEntry entry) async {
+  navigator(t).push(
+    MaterialPageRoute<void>(
+      builder: (_) => ResultPage(entry: entry, classes: classes),
+    ),
+  );
+  await settle(t);
+}
+
+Future<void> tapVisible(WidgetTester t, Finder f) async {
+  await t.ensureVisible(f);
+  await t.pump();
+  await t.tap(f);
+  await settle(t);
+}
+
+Future<void> openTab(WidgetTester t, IconData icon) async {
+  await t.tap(find.byIcon(icon));
+  await settle(t);
+}
+
+Future<void> openDemoMap(WidgetTester t) => waitFor(t, () async {
+  await t.ensureVisible(find.byKey(const Key('open-demo-map')));
+  await t.pump();
+  await t.tap(find.byKey(const Key('open-demo-map')));
+}, () => find.byKey(const Key('map-legend')).evaluate().isNotEmpty);
+
+void main() {
+  for (final c in GoldenCase.matrix) {
+    group(c.suffix, () {
+      testWidgets('onboarding', (t) async {
+        await pumpApp(t, c, onboardingDone: false);
+        await shot(t, 'onboarding', c);
+      });
+
+      testWidgets('home', (t) async {
+        await pumpApp(t, c);
+        await shot(t, 'home', c);
+        await scrollThrough(t, 'home', c);
+      });
+
+      testWidgets('result confident + report card', (t) async {
+        await pumpApp(t, c);
+        await openResult(t, confidentEntry());
+        await shot(t, 'result_confident', c);
+        await t.tap(find.byKey(const Key('open-report')));
+        await settle(t);
+        await shot(t, 'report', c);
+        await scrollThrough(t, 'report', c);
+        Navigator.of(t.element(find.byKey(const Key('report-card')))).pop();
+        await settle(t);
+        await scrollThrough(t, 'result_confident', c);
+      });
+
+      testWidgets('result uncertain', (t) async {
+        await pumpApp(t, c);
+        await openResult(t, uncertainEntry());
+        await shot(t, 'result_uncertain', c);
+        await scrollThrough(t, 'result_uncertain', c);
+      });
+
+      testWidgets('tissue map: model, truth, compare', (t) async {
+        await pumpApp(t, c, script: mapScript());
+        await openDemoMap(t);
+        await shot(t, 'map_model', c);
+        await tapVisible(t, find.byIcon(Icons.fact_check_outlined));
+        await shot(t, 'map_truth', c);
+        await tapVisible(t, find.byIcon(Icons.compare_rounded));
+        await shot(t, 'map_compare', c);
+        await scrollThrough(t, 'map_compare', c);
+      });
+
+      testWidgets('atlas', (t) async {
+        await pumpApp(t, c);
+        await openTab(t, Icons.menu_book_outlined);
+        await shot(t, 'atlas', c);
+        await scrollThrough(t, 'atlas', c);
+      });
+
+      testWidgets('history with entries and a saved map', (t) async {
+        await pumpApp(
+          t,
+          c,
+          history: historyEntries(),
+          savedMaps: [fakeSavedMap()],
+        );
+        await openTab(t, Icons.history_outlined);
+        await shot(t, 'history', c);
+        await scrollThrough(t, 'history', c);
+      });
+
+      testWidgets('about', (t) async {
+        await pumpApp(t, c);
+        await openTab(t, Icons.info_outline);
+        await shot(t, 'about', c);
+        await scrollThrough(t, 'about', c);
+      });
+    });
+  }
+}

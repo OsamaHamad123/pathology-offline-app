@@ -24,7 +24,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter analyze
-      - run: flutter test
+      - run: flutter test --exclude-tags golden
       - run: flutter build apk --release --split-per-abi
       # The release build must not be able to reach the network.
       - name: Check that the release APK has no INTERNET permission

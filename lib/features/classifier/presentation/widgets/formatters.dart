@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../l10n/app_localizations.dart';
@@ -6,6 +6,25 @@ import '../../../../l10n/app_localizations.dart';
 extension L10nX on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
 }
+
+/// Segmented buttons lay their segments out in a row; at large text sizes
+/// the labels no longer fit and get clipped or broken mid-word, so stack
+/// the segments instead.
+Axis segmentAxis(BuildContext context) =>
+    MediaQuery.textScalerOf(context).scale(10) > 13
+    ? Axis.vertical
+    : Axis.horizontal;
+
+/// Goes with [segmentAxis]: a stadium outline around stacked segments turns
+/// into an oval that cuts off the ends of the labels.
+ButtonStyle? segmentStyle(BuildContext context) =>
+    segmentAxis(context) == Axis.vertical
+    ? SegmentedButton.styleFrom(
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+        ),
+      )
+    : null;
 
 String formatPercent(BuildContext context, double v) =>
     NumberFormat.decimalPercentPattern(

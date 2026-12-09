@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/image/tile_codec.dart';
@@ -17,12 +18,16 @@ class TileImage extends StatelessWidget {
   final double size;
   final double radius;
 
+  /// Encoded once per tile: a new byte list on every build is a new image
+  /// to the image cache, so each rebuild decoded the tile again.
+  static final _png = Expando<Uint8List>();
+
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: Image.memory(
-        TileCodec.encodePng(tile),
+        _png[tile] ??= TileCodec.encodePng(tile),
         width: size,
         height: size,
         fit: BoxFit.cover,

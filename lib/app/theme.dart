@@ -32,6 +32,11 @@ abstract final class AppTheme {
         },
       ),
     );
+    // base.textTheme carries colours and the font but no sizes: Theme.of()
+    // adds the sizes later, component themes do not. Styles handed to
+    // component themes (app bar, navigation bar) need them merged in, or
+    // they fall back to 14 px.
+    final sized = Typography.material2021().englishLike.merge(base.textTheme);
     final text = base.textTheme.copyWith(
       headlineSmall: base.textTheme.headlineSmall?.copyWith(
         fontWeight: FontWeight.w700,
@@ -63,14 +68,17 @@ abstract final class AppTheme {
         centerTitle: false,
         backgroundColor: light ? const Color(0xFFF8F5FB) : scheme.surface,
         scrolledUnderElevation: 0,
-        titleTextStyle: text.titleLarge?.copyWith(color: scheme.onSurface),
+        titleTextStyle: sized.titleLarge?.copyWith(
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: light ? Colors.white : scheme.surfaceContainer,
         indicatorColor: scheme.primaryContainer,
         height: 72,
         labelTextStyle: WidgetStatePropertyAll(
-          text.labelMedium?.copyWith(fontWeight: FontWeight.w600),
+          sized.labelMedium?.copyWith(fontWeight: FontWeight.w600),
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(

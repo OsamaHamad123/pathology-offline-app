@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/intl.dart';
 
 import '../features/classifier/presentation/cubit/atlas_cubit.dart';
 import '../features/classifier/presentation/cubit/saved_maps_cubit.dart';
@@ -14,6 +15,12 @@ import '../features/settings/presentation/settings_cubit.dart';
 import '../l10n/app_localizations.dart';
 import 'di.dart';
 import 'theme.dart';
+
+/// Percentages and timings are shown with Western digits in both languages;
+/// without this, Arabic dates switch to Arabic-Indic digits, so one line
+/// (e.g. "51.3% · Sample · 9 Dec 10:42") mixed two digit systems.
+void configureFormatting() =>
+    DateFormat.useNativeDigitsByDefaultFor('ar', false);
 
 class PathologyApp extends StatelessWidget {
   const PathologyApp({super.key, this.initialSettings = const AppSettings()});

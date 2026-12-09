@@ -9,6 +9,7 @@ import 'features/settings/domain/settings_repository.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   configureDependencies();
+  configureFormatting();
   // The bundled font's licence shows up in About -> Licences.
   LicenseRegistry.addLicense(() async* {
     yield LicenseEntryWithLineBreaks(const [

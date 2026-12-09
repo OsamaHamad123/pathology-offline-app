@@ -198,6 +198,8 @@ class _VariantSection extends StatelessWidget {
           Text(l.aboutVariantBody),
           const SizedBox(height: 12),
           SegmentedButton<ModelVariant>(
+            direction: segmentAxis(context),
+            style: segmentStyle(context),
             segments: [
               for (final v in ModelVariant.values)
                 if (info.variantBytes.containsKey(v))
@@ -231,6 +233,8 @@ class _LanguageSection extends StatelessWidget {
           Text(l.aboutLanguage, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           SegmentedButton<String>(
+            direction: segmentAxis(context),
+            style: segmentStyle(context),
             segments: [
               ButtonSegment(value: 'system', label: Text(l.languageSystem)),
               const ButtonSegment(value: 'en', label: Text('English')),
@@ -245,6 +249,8 @@ class _LanguageSection extends StatelessWidget {
           Text(l.aboutTheme, style: Theme.of(context).textTheme.labelLarge),
           const SizedBox(height: 8),
           SegmentedButton<AppThemeMode>(
+            direction: segmentAxis(context),
+            style: segmentStyle(context),
             key: const Key('theme-toggle'),
             segments: [
               ButtonSegment(

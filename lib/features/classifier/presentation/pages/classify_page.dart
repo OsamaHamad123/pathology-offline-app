@@ -48,36 +48,41 @@ class ClassifyPage extends StatelessWidget {
                           const SizedBox(height: 12),
                           const DisclaimerBanner(),
                           _SectionTitle(l.analyseTitle, subtitle: l.pickHint),
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _SourceButton(
-                                  key: const Key('pick-camera'),
-                                  icon: Icons.photo_camera_outlined,
-                                  label: l.fromCamera,
-                                  caption: l.cameraCaption,
-                                  onTap: enabled
-                                      ? () => context
-                                            .read<ClassifyCubit>()
-                                            .pick(ImageOrigin.camera)
-                                      : null,
+                          // Equal heights even when one caption wraps
+                          // to more lines (large text, Arabic).
+                          IntrinsicHeight(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Expanded(
+                                  child: _SourceButton(
+                                    key: const Key('pick-camera'),
+                                    icon: Icons.photo_camera_outlined,
+                                    label: l.fromCamera,
+                                    caption: l.cameraCaption,
+                                    onTap: enabled
+                                        ? () => context
+                                              .read<ClassifyCubit>()
+                                              .pick(ImageOrigin.camera)
+                                        : null,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: _SourceButton(
-                                  key: const Key('pick-gallery'),
-                                  icon: Icons.photo_library_outlined,
-                                  label: l.fromGallery,
-                                  caption: l.galleryCaption,
-                                  onTap: enabled
-                                      ? () => context
-                                            .read<ClassifyCubit>()
-                                            .pick(ImageOrigin.gallery)
-                                      : null,
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: _SourceButton(
+                                    key: const Key('pick-gallery'),
+                                    icon: Icons.photo_library_outlined,
+                                    label: l.fromGallery,
+                                    caption: l.galleryCaption,
+                                    onTap: enabled
+                                        ? () => context
+                                              .read<ClassifyCubit>()
+                                              .pick(ImageOrigin.gallery)
+                                        : null,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                           const SizedBox(height: 12),
                           _DemoMapCard(
@@ -391,8 +396,12 @@ class _SampleStripState extends State<_SampleStrip> {
 
   @override
   Widget build(BuildContext context) {
+    // Tile, gap, and one label line that grows with the text size (a fixed
+    // height overflowed at 200% text).
+    final label = MediaQuery.textScalerOf(context)
+        .scale(Theme.of(context).textTheme.labelSmall?.fontSize ?? 11);
     return SizedBox(
-      height: 128,
+      height: 92 + 6 + label * 1.6 + 4,
       child: FutureBuilder<List<String>>(
         future: _keys,
         builder: (context, snap) {

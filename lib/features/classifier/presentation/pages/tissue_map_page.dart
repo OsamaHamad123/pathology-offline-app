@@ -180,6 +180,8 @@ class _TissueMapViewState extends State<_TissueMapView> {
                 else ...[
                   if (gt != null) ...[
                     SegmentedButton<_View>(
+                      direction: segmentAxis(context),
+                      style: segmentStyle(context),
                       key: const Key('map-view-toggle'),
                       showSelectedIcon: false,
                       segments: [

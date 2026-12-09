@@ -153,6 +153,8 @@ class _CropPageState extends State<CropPage> {
               ),
               const SizedBox(height: 16),
               SegmentedButton<bool>(
+                direction: segmentAxis(context),
+                style: segmentStyle(context),
                 key: const Key('crop-mode'),
                 segments: [
                   ButtonSegment(
