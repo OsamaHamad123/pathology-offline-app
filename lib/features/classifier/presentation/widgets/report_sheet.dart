@@ -1,8 +1,11 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+
+import '../../../../app/design/design.dart';
+import '../../../../app/theme.dart';
+
 import 'package:flutter/rendering.dart';
-import 'package:intl/intl.dart';
 
 import '../../domain/entities/history_entry.dart';
 import '../report/report_share.dart';
@@ -127,38 +130,31 @@ class ReportCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context);
-    final theme = ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF7B3F8C)),
-      textTheme: base.textTheme.apply(
-        bodyColor: Colors.black87,
-        displayColor: Colors.black87,
-      ),
-    );
+    // Always the light tokens: the card is the printed page.
+    final theme = AppTheme.light();
     final l = context.l10n;
     final p = entry.prediction;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final top = className(context, classes[p.topIndex]);
     return Theme(
       data: theme,
       child: Builder(
         builder: (context) {
           final tt = Theme.of(context).textTheme;
-          final cs = Theme.of(context).colorScheme;
+          final tk = AppTokens.of(context);
           return Container(
             key: const Key('report-card'),
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: cs.outlineVariant),
+              border: Border.all(color: tk.hairline),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Icon(Icons.biotech_rounded, color: cs.primary),
+                    Icon(Icons.biotech_rounded, color: tk.hematoxylin),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -169,8 +165,8 @@ class ReportCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      DateFormat.yMMMd(locale).add_Hm().format(entry.createdAt),
-                      style: tt.labelSmall,
+                      formatDateTime(context, entry.createdAt),
+                      style: AppType.monoCaption.copyWith(color: tk.textMuted),
                     ),
                   ],
                 ),
@@ -208,7 +204,7 @@ class ReportCard extends StatelessWidget {
                   p.abstained ? l.verdictUncertain : top,
                   style: tt.headlineSmall?.copyWith(
                     fontWeight: FontWeight.w800,
-                    color: p.abstained ? cs.tertiary : cs.primary,
+                    color: p.abstained ? tk.signal : tk.hematoxylin,
                   ),
                 ),
                 const SizedBox(height: 10),
@@ -246,7 +242,7 @@ class ReportCard extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.warning_amber_rounded,
-                      color: cs.error,
+                      color: tk.warning,
                       size: 18,
                     ),
                     const SizedBox(width: 6),

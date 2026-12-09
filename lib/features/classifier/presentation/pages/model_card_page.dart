@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../../app/design/design.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
@@ -240,7 +243,7 @@ class RecallChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
     final sorted = [...entries]
       ..sort((a, b) => a.testRecall.compareTo(b.testRecall));
@@ -273,7 +276,7 @@ class RecallChart extends StatelessWidget {
                         painter: BarPainter(
                           value: e.testRecall,
                           color: classColor(e.name),
-                          track: cs.surfaceContainerHighest,
+                          track: tk.surfaceSunken,
                           rtl: Directionality.of(context) == TextDirection.rtl,
                         ),
                       ),
@@ -351,12 +354,12 @@ class _ShiftTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     String pct(double? v) => v == null ? '–' : formatPercent(context, v);
     TableRow row(List<String> cells, {bool header = false}) => TableRow(
       decoration: header
           ? BoxDecoration(
-              border: Border(bottom: BorderSide(color: cs.outlineVariant)),
+              border: Border(bottom: BorderSide(color: tk.hairline)),
             )
           : null,
       children: [

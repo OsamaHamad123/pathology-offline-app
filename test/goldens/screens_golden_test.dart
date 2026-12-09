@@ -275,6 +275,28 @@ void main() {
         await shot(t, 'about', c);
         await scrollThrough(t, 'about', c);
       });
+
+      for (final (key, name) in const [
+        ('open-how-it-works', 'how_it_works'),
+        ('open-model-card', 'model_card'),
+        ('about-benchmark', 'benchmark'),
+      ]) {
+        testWidgets(name, (t) async {
+          await pumpApp(t, c);
+          await openTab(t, Icons.info_outline);
+          await tapVisible(t, find.byKey(Key(key)));
+          // The trace and the measured results load and run off the UI
+          // thread; give them real time, then decode the images.
+          for (var i = 0; i < 4; i++) {
+            await t.runAsync(
+              () => Future<void>.delayed(const Duration(milliseconds: 250)),
+            );
+            await settle(t);
+          }
+          await shot(t, name, c);
+          await scrollThrough(t, name, c);
+        });
+      }
     });
   }
 }

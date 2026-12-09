@@ -1,6 +1,9 @@
 import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
+
+import '../../../../app/design/design.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' show NumberFormat;
 
@@ -73,15 +76,15 @@ class _BenchmarkViewState extends State<_BenchmarkView> {
   }
 
   Color _color(BuildContext context, ModelVariant v) {
-    final cs = Theme.of(context).colorScheme;
-    return v == ModelVariant.fp32 ? cs.primary : cs.tertiary;
+    final tk = AppTokens.of(context);
+    return v == ModelVariant.fp32 ? tk.hematoxylin : tk.signal;
   }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l.benchmarkTitle)),
       body: SafeArea(
@@ -145,7 +148,7 @@ class _BenchmarkViewState extends State<_BenchmarkView> {
                 if (s.phase == BenchmarkPhase.failed)
                   Text(
                     l.benchmarkFailed,
-                    style: tt.bodyMedium?.copyWith(color: cs.error),
+                    style: tt.bodyMedium?.copyWith(color: tk.warning),
                   ),
                 if (stats.isNotEmpty) ...[
                   const SizedBox(height: 8),
@@ -154,7 +157,7 @@ class _BenchmarkViewState extends State<_BenchmarkView> {
                       Icon(
                         Icons.verified_outlined,
                         size: 18,
-                        color: cs.primary,
+                        color: tk.hematoxylin,
                       ),
                       const SizedBox(width: 6),
                       Expanded(
@@ -171,7 +174,7 @@ class _BenchmarkViewState extends State<_BenchmarkView> {
                       ltr(Platform.operatingSystem),
                       Platform.numberOfProcessors,
                     ),
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    style: tt.bodySmall?.copyWith(color: tk.textMuted),
                   ),
                   const SizedBox(height: 8),
                   for (final v in _variants)
@@ -230,7 +233,7 @@ class _BenchmarkViewState extends State<_BenchmarkView> {
                   const SizedBox(height: 12),
                   Text(
                     l.benchmarkNote,
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    style: tt.bodySmall?.copyWith(color: tk.textMuted),
                   ),
                 ],
               ],

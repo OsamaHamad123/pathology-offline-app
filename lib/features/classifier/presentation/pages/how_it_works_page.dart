@@ -1,6 +1,9 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import '../../../../app/design/design.dart';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 
@@ -142,7 +145,7 @@ class _Walkthrough extends StatelessWidget {
   List<Widget> _steps(BuildContext context, HowReady s) {
     final l = context.l10n;
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
     final trace = s.trace;
     final classes = info.classes;
@@ -245,7 +248,7 @@ class _Walkthrough extends StatelessWidget {
             ltr(NumberFormat('+0.000;−0.000', locale).format(hi)),
           ),
           key: const Key('how-input-range'),
-          style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+          style: tt.bodySmall?.copyWith(color: tk.textMuted),
         ),
       ]),
       step(l.howStepCnn, [
@@ -352,13 +355,12 @@ class _Step extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: AppSpace.stack),
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppSpace.cardPad),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -366,15 +368,11 @@ class _Step extends StatelessWidget {
               header: true,
               child: Row(
                 children: [
-                  CircleAvatar(
-                    radius: 14,
-                    backgroundColor: cs.primary,
-                    child: Text(
-                      NumberFormat.decimalPattern(locale).format(number),
-                      style: tt.labelLarge?.copyWith(color: cs.onPrimary),
-                    ),
+                  Text(
+                    number.toString().padLeft(2, '0'),
+                    style: AppType.monoTitle.copyWith(color: tk.hematoxylin),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: AppSpace.x3),
                   Expanded(child: Text(title, style: tt.titleMedium)),
                 ],
               ),
@@ -424,21 +422,21 @@ class _Verdict extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final p = formatPercent(context, trace.confidence);
     final abstained = trace.abstained;
     return Container(
       key: Key(abstained ? 'how-abstain' : 'how-answer'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: abstained ? cs.tertiaryContainer : cs.primaryContainer,
+        color: abstained ? tk.uncertainContainer : tk.surfaceSunken,
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         children: [
           Icon(
             abstained ? Icons.help_outline_rounded : Icons.check_circle_outline,
-            color: abstained ? cs.onTertiaryContainer : cs.onPrimaryContainer,
+            color: abstained ? tk.uncertain : tk.textPrimary,
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -471,7 +469,7 @@ class _MosaicPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final g = state.mosaic.grid;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
@@ -516,7 +514,7 @@ class _MosaicPicker extends StatelessWidget {
                             duration: const Duration(milliseconds: 200),
                             decoration: BoxDecoration(
                               border: i == state.cell
-                                  ? Border.all(color: cs.primary, width: 3)
+                                  ? Border.all(color: tk.signal, width: 2)
                                   : Border.all(
                                       color: Colors.white.withValues(
                                         alpha: 0.25,

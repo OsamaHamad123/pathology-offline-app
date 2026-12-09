@@ -55,13 +55,15 @@ class PdfReportBuilder {
   pw.TextDirection get _dir =>
       _rtl ? pw.TextDirection.rtl : pw.TextDirection.ltr;
 
-  static const _ink = PdfColor.fromInt(0xFF1F1A24);
-  static const _muted = PdfColor.fromInt(0xFF5F5868);
-  static const _line = PdfColor.fromInt(0xFFD9D2DE);
-  static const _primary = PdfColor.fromInt(0xFF7B3F8C);
-  static const _tertiary = PdfColor.fromInt(0xFF8C5A00);
-  static const _danger = PdfColor.fromInt(0xFFB3261E);
-  static const _dangerBg = PdfColor.fromInt(0xFFFCEEEE);
+  // The light design tokens (AppTokens.light): ink, textMuted, hairline,
+  // hematoxylin, uncertain, surfaceSunken. Prints in greyscale; no red.
+  static const _ink = PdfColor.fromInt(0xFF1A1622);
+  static const _muted = PdfColor.fromInt(0xFF686272);
+  static const _line = PdfColor.fromInt(0xFFE3E0E6);
+  static const _primary = PdfColor.fromInt(0xFF4B3A8C);
+  static const _tertiary = PdfColor.fromInt(0xFF8A5300);
+  static const _danger = _ink;
+  static const _dangerBg = PdfColor.fromInt(0xFFF0EEEB);
 
   // Invisible direction marks (ltr() isolates, the marks intl puts around
   // Arabic percentages) are for Flutter's text engine; the PDF font has no
@@ -190,7 +192,7 @@ class PdfReportBuilder {
           height: 7,
           alignment: _rtl ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
           decoration: pw.BoxDecoration(
-            color: const PdfColor.fromInt(0xFFF1ECF4),
+            color: _dangerBg,
             borderRadius: pw.BorderRadius.circular(3),
           ),
           child: pw.Container(
@@ -223,7 +225,7 @@ class PdfReportBuilder {
     padding: const pw.EdgeInsets.all(12),
     decoration: pw.BoxDecoration(
       color: _dangerBg,
-      border: pw.Border.all(color: _danger, width: 1),
+      border: pw.Border.all(color: _line, width: 0.5),
       borderRadius: pw.BorderRadius.circular(6),
     ),
     child: pw.Column(

@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../../../app/design/design.dart';
+
 import 'formatters.dart';
 
 /// Overlaid histograms of run times, one translucent colour per series, on a
@@ -50,7 +52,7 @@ class LatencyHistogram extends StatelessWidget {
                   lo: lo,
                   hi: hi,
                   bins: bins,
-                  axis: Theme.of(context).colorScheme.outlineVariant,
+                  axis: AppTokens.of(context).hairline,
                 ),
               ),
             ),

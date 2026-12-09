@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../../../../app/design/design.dart';
+
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../domain/entities/model_card.dart';
@@ -185,7 +188,7 @@ class _RiskCoverageExplorerState extends State<RiskCoverageExplorer> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
     final curve = widget.curve;
     final p = curve.points[_i];
@@ -209,11 +212,11 @@ class _RiskCoverageExplorerState extends State<RiskCoverageExplorer> {
               painter: RiskCoveragePainter(
                 curve: curve,
                 selected: _i,
-                line: cs.primary,
-                grid: cs.outlineVariant,
-                marker: cs.tertiary,
-                shippedColor: cs.onSurface,
-                labelStyle: tt.labelSmall!.copyWith(color: cs.onSurfaceVariant),
+                line: tk.hematoxylin,
+                grid: tk.hairline,
+                marker: tk.signal,
+                shippedColor: tk.textPrimary,
+                labelStyle: tt.labelSmall!.copyWith(color: tk.textMuted),
                 percent: (v) => NumberFormat.percentPattern(locale).format(v),
               ),
             ),
@@ -225,11 +228,11 @@ class _RiskCoverageExplorerState extends State<RiskCoverageExplorer> {
           runSpacing: 4,
           children: [
             _Legend(
-              color: cs.primary,
+              color: tk.hematoxylin,
               text: '${l.howAxisCoverage} → ${l.howAxisAccuracy} ↑',
               line: true,
             ),
-            _Legend(color: cs.onSurface, text: l.howShipped, ring: true),
+            _Legend(color: tk.textPrimary, text: l.howShipped, ring: true),
           ],
         ),
         const SizedBox(height: 8),

@@ -1,6 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import '../../../../app/design/design.dart';
+
 import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../domain/entities/pipeline_trace.dart';
@@ -83,7 +86,7 @@ class CnnSchematic extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final sizes = SmallCnnPlan.sizes(inputSize);
     final ch = SmallCnnPlan.blockChannels;
     String shape(List<int> d) => ltr(d.join(' × '));
@@ -117,8 +120,8 @@ class CnnSchematic extends StatelessWidget {
                     spatial: spatial,
                     maxSpatial: inputSize,
                     channels: channels,
-                    fill: branch ? cs.tertiaryContainer : cs.primaryContainer,
-                    edge: branch ? cs.tertiary : cs.primary,
+                    fill: branch ? tk.uncertainContainer : tk.surfaceSunken,
+                    edge: branch ? tk.signal : tk.hematoxylin,
                     flat: flat,
                   ),
                 ),
@@ -132,7 +135,7 @@ class CnnSchematic extends StatelessWidget {
                     Text(
                       dims,
                       style: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(color: cs.onSurfaceVariant),
+                          ?.copyWith(color: tk.textMuted),
                     ),
                   ],
                 ),
@@ -145,11 +148,7 @@ class CnnSchematic extends StatelessWidget {
 
     final arrow = Padding(
       padding: const EdgeInsetsDirectional.only(start: 20),
-      child: Icon(
-        Icons.arrow_downward_rounded,
-        size: 16,
-        color: cs.onSurfaceVariant,
-      ),
+      child: Icon(Icons.arrow_downward_rounded, size: 16, color: tk.textMuted),
     );
     return Column(
       key: const Key('cnn-schematic'),
@@ -184,7 +183,7 @@ class LogitBars extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final f = NumberFormat('+0.00;−0.00', locale);
@@ -218,8 +217,8 @@ class LogitBars extends StatelessWidget {
                         painter: _DivergingBarPainter(
                           value: logits[i] / maxAbs,
                           positive: classColor(classes[i]),
-                          negative: cs.outline,
-                          axis: cs.onSurfaceVariant,
+                          negative: tk.textMuted,
+                          axis: tk.textMuted,
                           rtl: Directionality.of(context) == TextDirection.rtl,
                         ),
                       ),
@@ -307,7 +306,7 @@ class TemperatureComparison extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final tk = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
     final t = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
@@ -323,7 +322,7 @@ class TemperatureComparison extends StatelessWidget {
               child: Container(
                 height: 10,
                 decoration: BoxDecoration(
-                  color: cs.surfaceContainerHighest,
+                  color: tk.surfaceSunken,
                   borderRadius: BorderRadius.circular(5),
                 ),
                 alignment: AlignmentDirectional.centerStart,
@@ -363,15 +362,15 @@ class TemperatureComparison extends StatelessWidget {
           spacing: 16,
           runSpacing: 4,
           children: [
-            _Key(color: cs.outline, text: l.howWithoutT),
-            _Key(color: cs.primary, text: withT),
+            _Key(color: tk.textMuted, text: l.howWithoutT),
+            _Key(color: tk.hematoxylin, text: withT),
           ],
         ),
         const SizedBox(height: 8),
         for (final i in trace.ranking.take(top)) ...[
           Text(className(context, classes[i]), style: tt.bodyMedium),
-          bar(trace.plainProbabilities[i], cs.outline, l.howWithoutT),
-          bar(trace.probabilities[i], cs.primary, withT),
+          bar(trace.plainProbabilities[i], tk.textMuted, l.howWithoutT),
+          bar(trace.probabilities[i], tk.hematoxylin, withT),
           const SizedBox(height: 6),
         ],
       ],
