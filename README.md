@@ -77,7 +77,7 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 - **Map tools.** Pinch to zoom, a slider that compares the model with the true labels on the demo mosaic, the share of the area per class, tap a class to highlight its tiles, optional class codes (ADI, TUM, …) so the map does not depend on colour, and every cell labelled for screen readers. Maps can be saved to the history.
 - **Share and history.** A one-page report (tile, evidence map, verdict, top 3, threshold, model version, disclaimer) is shared as a PNG through the system share sheet; it is made on the phone and leaves it only if the user sends it. The history can be searched by class, filtered to answered or uncertain results, and summarised (counts only: user photos have no true labels).
 - **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears.
-- **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone.
+- **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone. Stain normalisation (Reinhard or Macenko) before the model cut clean accuracy from 95.6% to 84.8–86.2% and helped only under the most severe stain shift ([details](#stain-normalisation-measured-not-adopted)).
 - **Clean architecture, tested.** 96 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
 
 ---
@@ -145,6 +145,21 @@ One command re-exports both variants, `model_meta.json`, the sample tiles, the p
 
 ---
 
+### Stain normalisation: measured, not adopted
+
+The preprocessing has a seam for a stain normaliser (see *Design choices*), so I measured whether to use it. [`tools/eval_normalisation.py`](tools/eval_normalisation.py) runs the shipped ONNX models on the 7,180 test tiles, clean and under the 12 shifts of the study's `shifts.py`. Each tile is normalised before the model, the way the app would do it on the phone: Reinhard colour transfer or Macenko stain normalisation, both to fixed targets fitted on 2,000 training tiles (the study's `fit_targets`). Results are in [`results/normalisation_eval.json`](results/normalisation_eval.json). The int8 model is shown; fp32 is within 0.7 points of it in every cell.
+
+| int8, 7,180 test tiles | none (shipped) | Reinhard | Macenko |
+|---|---|---|---|
+| Clean accuracy | **95.6%** | 84.8% | 86.2% |
+| Clean: answered / accuracy when answered | **90.0% / 98.7%** | 73.2% / 94.8% | 81.8% / 93.0% |
+| Mean accuracy, 12 shifts | **88.5%** | 71.8% | 77.2% |
+| Mean accuracy, 3 stain shifts | 84.5% | 75.2% | **85.9%** |
+| Severe stain shift (stain 3) | 67.9% | 69.8% | **85.6%** |
+| Accuracy change, the other 11 shifts | — | −10.8 to −31.0 pts | −4.3 to −21.8 pts |
+
+Normalisation costs 9–11 points on clean tiles, against a limit of 0.2, and it helps only under the most severe stain shift: Macenko +17.8 points there (fp32 +18.1), worse everywhere else. The shipped model was trained with stain-colour augmentation on raw tiles, so a normalised tile is new to it; and a 64×64 tile is a small sample for estimating stain statistics, so the transform itself varies from tile to tile (Macenko could not estimate stains for 76 of the clean tiles and left them unchanged). The study's models trained *on* normalised tiles do not change the conclusion: fed their own normalisation, `cnn_reinhard_s0` gets 92.4% and `cnn_macenko_s0` 91.5% on clean tiles, both below the shipped model. So the app does not normalise, and the seam stays empty.
+
 ## Honest limits
 
 - **One trained model, one seed.** The checkpoint, temperature and threshold come from seed 0 of the study. Test-set numbers come from the same source as the training data (PathMNIST); they are not evidence about other hospitals, scanners or phone photos.
@@ -169,10 +184,12 @@ assets/samples/   12 PathMNIST test tiles (CC BY 4.0)
 assets/demo/      6x6 mosaic of 36 test tiles + their labels (tissue-map demo)
 assets/brand/     the app's mark (drawn by tools/make_icons.py)
 tools/            export_model.py (PyTorch -> ONNX, int8, metadata, reports),
-                  make_demo_mosaic.py, make_icons.py
+                  make_demo_mosaic.py, make_icons.py, measure_tta.py,
+                  eval_normalisation.py (stain normalisation, not adopted)
 test/             unit + widget tests, preprocessing fixtures from PyTorch
 integration_test/ on-device parity and latency
-results/          export_report.json, device_report.json
+results/          export_report.json, device_report.json, tta_report.json,
+                  normalisation_eval.json, quality_calibration.json
 ```
 
 ## Data and credits
