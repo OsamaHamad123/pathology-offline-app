@@ -13,14 +13,16 @@ import 'package:pathology_offline/features/classifier/domain/entities/model_info
 
 class FakeEngine implements InferenceEngine {
   String? opened;
+  String? openedSha;
   int runs = 0;
   bool failOpen = false;
   List<double> logits = List.filled(9, 0);
 
   @override
-  Future<void> open(String assetKey) async {
+  Future<void> open(String assetKey, {required String sha256}) async {
     if (failOpen) throw StateError('boom');
     opened = assetKey;
+    openedSha = sha256;
   }
 
   @override
@@ -64,12 +66,26 @@ void main() {
     final info = (r as Ok<ModelInfo>).value;
     expect(info.variant.name, meta['default_variant']);
     expect(engine.opened, meta['variants'][meta['default_variant']]['file']);
+    expect(
+      engine.openedSha,
+      meta['variants'][meta['default_variant']]['sha256'],
+    );
     expect(engine.runs, 1, reason: 'warm-up run');
   });
 
   test('switches to int8 on request', () async {
     await repo.load(variant: ModelVariant.int8);
     expect(engine.opened, 'assets/model/pathology_cnn_int8.onnx');
+    expect(engine.openedSha, meta['variants']['int8']['sha256']);
+  });
+
+  test('the on-disk model copy is named by content, so updates are seen', () {
+    const key = 'assets/model/pathology_cnn_int8.onnx';
+    final a = cachedModelName(key, 'a' * 64);
+    final b = cachedModelName(key, 'b' * 64);
+    expect(a, '${'a' * 16}_pathology_cnn_int8.onnx');
+    expect(a, isNot(b));
+    expect(() => cachedModelName(key, 'not-a-hash'), throwsArgumentError);
   });
 
   test('infer before load is an error, not a crash', () async {

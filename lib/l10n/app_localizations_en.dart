@@ -436,4 +436,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get verdictAbstains => 'The model abstains';
+
+  @override
+  String get aboutTemperature => 'Temperature';
+
+  @override
+  String get aboutTestSelective => 'On the test set';
+
+  @override
+  String aboutTestSelectiveValue(String coverage, String risk) {
+    return 'answers $coverage of tiles; $risk of those answers are wrong';
+  }
+
+  @override
+  String get aboutThresholdNote =>
+      'The temperature and threshold were chosen on validation tiles. On tiles from other sources, or under blur, JPEG or stain changes, the error rate among answers is higher; it is never zero.';
 }

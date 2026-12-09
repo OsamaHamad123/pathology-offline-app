@@ -125,5 +125,9 @@
   "themeSystem": "النظام",
   "themeLight": "فاتح",
   "themeDark": "داكن",
-  "verdictAbstains": "النموذج يمتنع عن الإجابة"
+  "verdictAbstains": "النموذج يمتنع عن الإجابة",
+  "aboutTemperature": "درجة الحرارة",
+  "aboutTestSelective": "على مجموعة الاختبار",
+  "aboutTestSelectiveValue": "يجيب عن {coverage} من المربعات، و{risk} من هذه الإجابات خاطئة",
+  "aboutThresholdNote": "اختيرت درجة الحرارة والعتبة على مربعات التحقق. على مربعات من مصادر أخرى، أو مع التمويه أو ضغط JPEG أو تغيّر الصبغة، تكون نسبة الخطأ بين الإجابات أعلى، ولا تصل إلى الصفر أبدًا."
 }

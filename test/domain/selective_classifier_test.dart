@@ -31,6 +31,24 @@ void main() {
       }
     });
 
+    test('temperature divides the logits before the softmax', () {
+      const t = 0.85;
+      final p = SelectiveClassifier.softmax([1, 2, 3], temperature: t);
+      final ref = SelectiveClassifier.softmax([1 / t, 2 / t, 3 / t]);
+      for (var i = 0; i < 3; i++) {
+        expect(p[i], closeTo(ref[i], 1e-12));
+      }
+      // T < 1 sharpens: the top class gets more mass than at T = 1.
+      expect(p[2], greaterThan(SelectiveClassifier.softmax([1, 2, 3])[2]));
+    });
+
+    test('rejects a non-positive temperature', () {
+      expect(
+        () => SelectiveClassifier.softmax([1, 2], temperature: 0),
+        throwsArgumentError,
+      );
+    });
+
     test('rejects empty input', () {
       expect(() => SelectiveClassifier.softmax(const []), throwsArgumentError);
     });

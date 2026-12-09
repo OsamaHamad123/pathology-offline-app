@@ -245,5 +245,19 @@
   "themeSystem": "System",
   "themeLight": "Light",
   "themeDark": "Dark",
-  "verdictAbstains": "The model abstains"
+  "verdictAbstains": "The model abstains",
+  "aboutTemperature": "Temperature",
+  "aboutTestSelective": "On the test set",
+  "aboutTestSelectiveValue": "answers {coverage} of tiles; {risk} of those answers are wrong",
+  "aboutThresholdNote": "The temperature and threshold were chosen on validation tiles. On tiles from other sources, or under blur, JPEG or stain changes, the error rate among answers is higher; it is never zero.",
+  "@aboutTestSelectiveValue": {
+    "placeholders": {
+      "coverage": {
+        "type": "String"
+      },
+      "risk": {
+        "type": "String"
+      }
+    }
+  }
 }

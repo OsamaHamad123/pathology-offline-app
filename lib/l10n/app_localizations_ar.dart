@@ -435,4 +435,19 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get verdictAbstains => 'النموذج يمتنع عن الإجابة';
+
+  @override
+  String get aboutTemperature => 'درجة الحرارة';
+
+  @override
+  String get aboutTestSelective => 'على مجموعة الاختبار';
+
+  @override
+  String aboutTestSelectiveValue(String coverage, String risk) {
+    return 'يجيب عن $coverage من المربعات، و$risk من هذه الإجابات خاطئة';
+  }
+
+  @override
+  String get aboutThresholdNote =>
+      'اختيرت درجة الحرارة والعتبة على مربعات التحقق. على مربعات من مصادر أخرى، أو مع التمويه أو ضغط JPEG أو تغيّر الصبغة، تكون نسبة الخطأ بين الإجابات أعلى، ولا تصل إلى الصفر أبدًا.';
 }

@@ -16,6 +16,9 @@ class ModelInfo extends Equatable {
     required this.offset,
     required this.abstainThreshold,
     required this.thresholdCalibrated,
+    this.temperature = 1,
+    this.testCoverage,
+    this.testRisk,
     required this.variant,
     required this.variantBytes,
     required this.trainingData,
@@ -35,9 +38,17 @@ class ModelInfo extends Equatable {
   final double scale;
   final double offset;
 
-  /// Abstain when the top softmax probability is below this.
+  /// Abstain when the top probability, softmax(logits / [temperature]),
+  /// is below this.
   final double abstainThreshold;
   final bool thresholdCalibrated;
+
+  /// Temperature fitted on validation data; 1 means plain softmax.
+  final double temperature;
+
+  /// Share of test tiles answered at [abstainThreshold], and the error rate
+  /// among them, as measured by the export script.
+  final double? testCoverage, testRisk;
   final ModelVariant variant;
 
   /// File size of each available variant, in bytes.
@@ -51,5 +62,6 @@ class ModelInfo extends Equatable {
     sourceCheckpoint,
     variant,
     abstainThreshold,
+    temperature,
   ];
 }

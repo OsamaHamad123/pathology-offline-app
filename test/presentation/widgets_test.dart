@@ -1,6 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:pathology_offline/core/result.dart';
+import 'package:pathology_offline/features/classifier/domain/usecases/load_model.dart';
+import 'package:pathology_offline/features/classifier/presentation/cubit/model_cubit.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/model_status_card.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/widgets/probability_bars.dart';
 import 'package:pathology_offline/features/classifier/presentation/widgets/verdict_card.dart';
@@ -20,7 +26,28 @@ Widget wrap(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
 
+class _LoadModel extends Mock implements LoadModel {}
+
 void main() {
+  for (final trained in [false, true]) {
+    testWidgets('random-weights warning shown only when untrained '
+        '(trained: $trained)', (t) async {
+      final load = _LoadModel();
+      when(() => load(variant: any(named: 'variant')))
+          .thenAnswer((_) async => Ok(modelInfo(trained: trained)));
+      final cubit = ModelCubit(load);
+      await cubit.load();
+      await t.pumpWidget(
+        BlocProvider.value(value: cubit, child: wrap(const ModelStatusCard())),
+      );
+      expect(
+        find.byKey(const Key('untrained-warning')),
+        trained ? findsNothing : findsOneWidget,
+      );
+      await cubit.close();
+    });
+  }
+
   testWidgets('confident verdict names the class and confidence', (t) async {
     await t.pumpWidget(
       wrap(

@@ -17,6 +17,7 @@ import 'package:pathology_offline/features/classifier/data/repositories/classifi
 import 'package:pathology_offline/features/classifier/domain/entities/model_info.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/model_variant.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/classifier_repository.dart';
+import 'package:pathology_offline/features/classifier/domain/services/selective_classifier.dart';
 
 import 'parity_fixtures.g.dart';
 
@@ -52,6 +53,7 @@ void main() {
 
       var maxDiff = 0.0;
       var agree = 0;
+      var sameDecision = 0;
       final inputs = [];
       for (final c in parityCases) {
         final bytes = (await rootBundle.load(c.asset)).buffer.asUint8List();
@@ -63,6 +65,15 @@ void main() {
           if (d > maxDiff) maxDiff = d;
         }
         if (_argmax(out) == _argmax(c.logits)) agree++;
+        // Same answer-or-abstain decision as PyTorch, with the model's
+        // temperature and threshold.
+        bool answers(List<double> z) =>
+            SelectiveClassifier.softmax(
+              z,
+              temperature: info.temperature,
+            ).reduce((a, b) => a > b ? a : b) >=
+            info.abstainThreshold;
+        if (answers(out) == answers(c.logits)) sameDecision++;
       }
 
       // Latency of the full native call, after the warm-up done by load().
@@ -75,6 +86,8 @@ void main() {
       report[variant.name] = {
         'max_abs_logit_diff_vs_pytorch': maxDiff,
         'top1_agreement_vs_pytorch': agree / parityCases.length,
+        'abstain_decision_agreement_vs_pytorch':
+            sameDecision / parityCases.length,
         'latency_ms_median': times[times.length ~/ 2] / 1000,
         'latency_ms_p90': times[(times.length * 9) ~/ 10] / 1000,
         'runs': _latencyRuns,
@@ -88,6 +101,7 @@ void main() {
           reason: 'fp32 on device must equal PyTorch',
         );
         expect(agree, parityCases.length);
+        expect(sameDecision, parityCases.length);
       } else {
         // int8 is an approximation; require identical top-1 on the fixtures.
         expect(agree, parityCases.length);

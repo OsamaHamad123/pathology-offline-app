@@ -20,6 +20,7 @@ void main() {
     expect(info.scale, closeTo(1 / 255, 1e-12));
     expect(info.offset, -0.5);
     expect(info.abstainThreshold, inInclusiveRange(0, 1));
+    expect(info.temperature, greaterThan(0));
     expect(info.variant, ModelVariant.int8);
   });
 
@@ -28,6 +29,16 @@ void main() {
     for (final f in m.variantFiles.values) {
       expect(File(f).existsSync(), isTrue, reason: f);
     }
+  });
+
+  test('temperature defaults to 1 when the metadata has none', () {
+    final j = real();
+    final abstain = Map<String, dynamic>.of(
+      j['abstain'] as Map<String, dynamic>,
+    )..remove('temperature');
+    final info = ModelMeta.fromJson({...j, 'abstain': abstain})
+        .toInfo(ModelVariant.fp32);
+    expect(info.temperature, 1);
   });
 
   test('rejects an unknown schema', () {

@@ -853,6 +853,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model abstains'**
   String get verdictAbstains;
+
+  /// No description provided for @aboutTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature'**
+  String get aboutTemperature;
+
+  /// No description provided for @aboutTestSelective.
+  ///
+  /// In en, this message translates to:
+  /// **'On the test set'**
+  String get aboutTestSelective;
+
+  /// No description provided for @aboutTestSelectiveValue.
+  ///
+  /// In en, this message translates to:
+  /// **'answers {coverage} of tiles; {risk} of those answers are wrong'**
+  String aboutTestSelectiveValue(String coverage, String risk);
+
+  /// No description provided for @aboutThresholdNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The temperature and threshold were chosen on validation tiles. On tiles from other sources, or under blur, JPEG or stain changes, the error rate among answers is higher; it is never zero.'**
+  String get aboutThresholdNote;
 }
 
 class _AppLocalizationsDelegate

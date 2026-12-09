@@ -20,13 +20,12 @@ class ClassifierRepositoryImpl implements ClassifierRepository {
   Future<Result<ModelInfo>> load({ModelVariant? variant}) async {
     try {
       final meta = _meta ??= await _metaSource.load();
-      final v = variant ?? meta.defaultVariant;
-      final file =
-          meta.variantFiles[v] ?? meta.variantFiles[meta.defaultVariant]!;
-      await _engine.open(file);
-      final info = meta.toInfo(
-        meta.variantFiles.containsKey(v) ? v : meta.defaultVariant,
-      );
+      final requested = variant ?? meta.defaultVariant;
+      final v = meta.variantFiles.containsKey(requested)
+          ? requested
+          : meta.defaultVariant;
+      await _engine.open(meta.variantFiles[v]!, sha256: meta.variantSha256[v]!);
+      final info = meta.toInfo(v);
       _info = info;
       // Warm-up run: the first call pays for memory allocation, so the
       // latency shown to the user reflects steady state.

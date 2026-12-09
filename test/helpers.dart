@@ -18,7 +18,11 @@ const classes = [
   'tumour epithelium',
 ];
 
-ModelInfo modelInfo({double threshold = 0.7, bool trained = true}) => ModelInfo(
+ModelInfo modelInfo({
+  double threshold = 0.7,
+  bool trained = true,
+  double temperature = 1,
+}) => ModelInfo(
   name: 'PathMNIST SmallCNN',
   version: '0.1.0-test',
   sourceCheckpoint: 'test',
@@ -30,6 +34,7 @@ ModelInfo modelInfo({double threshold = 0.7, bool trained = true}) => ModelInfo(
   offset: -0.5,
   abstainThreshold: threshold,
   thresholdCalibrated: false,
+  temperature: temperature,
   variant: ModelVariant.fp32,
   variantBytes: const {ModelVariant.fp32: 1156005, ModelVariant.int8: 313498},
   trainingData: 'PathMNIST',

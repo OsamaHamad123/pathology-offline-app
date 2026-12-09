@@ -1,21 +1,21 @@
 {
   "schema": 1,
   "name": "PathMNIST SmallCNN",
-  "version": "0.1.0-random",
-  "source_checkpoint": "random-init(seed=0)",
-  "trained": false,
+  "version": "1.0.0",
+  "source_checkpoint": "cnn_robust_s0.pt",
+  "trained": true,
   "parameters": 288617,
   "default_variant": "int8",
   "variants": {
     "fp32": {
       "file": "assets/model/pathology_cnn_fp32.onnx",
-      "bytes": 1156062,
-      "sha256": "9917d57bf2582279d858d5e6c7c4bcaa9bbf15b1b524cf55e5b4152729505f6e"
+      "bytes": 1156872,
+      "sha256": "c2872d02441a8fc6b16156e8bd6dd6ed3f0bb1694e369009c203225ab8f150fb"
     },
     "int8": {
       "file": "assets/model/pathology_cnn_int8.onnx",
-      "bytes": 313542,
-      "sha256": "35b07ac4ed3a27bffe407284ac01df3f60bfa85e5951fbb6d57a4f4935a800cb"
+      "bytes": 313427,
+      "sha256": "0eb09ed2a3553b73959ef00d3c1d17c8adc4a16c9eafa0935d6d172a9630e6a9"
     }
   },
   "input": {
@@ -57,14 +57,17 @@
   ],
   "abstain": {
     "score": "max_softmax",
-    "threshold": 0.7,
-    "calibrated": false,
-    "note": "placeholder until chosen on validation data in stain-shift-pathology part 3"
+    "temperature": 0.85,
+    "threshold": 0.8978574003766989,
+    "calibrated": true,
+    "test_coverage": 0.8995821727019498,
+    "test_risk": 0.012850286422046756,
+    "note": "temperature and threshold chosen on validation data (stain-shift-pathology part 3); test_* measured by this export"
   },
   "training_data": {
     "dataset": "PathMNIST (MedMNIST v2), 64x64",
     "licence": "CC BY 4.0",
     "source": "NCT-CRC-HE-100K / CRC-VAL-HE-7K (Kather et al. 2019)"
   },
-  "exported_at": "2026-12-09T02:03:04+00:00"
+  "exported_at": "2026-12-09T03:11:18+00:00"
 }

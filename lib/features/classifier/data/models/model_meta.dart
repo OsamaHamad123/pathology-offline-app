@@ -45,6 +45,12 @@ class ModelMeta {
           (e.value as Map<String, dynamic>)['file'] as String,
   };
 
+  Map<ModelVariant, String> get variantSha256 => {
+    for (final e in (_json['variants'] as Map<String, dynamic>).entries)
+      ModelVariant.parse(e.key):
+          (e.value as Map<String, dynamic>)['sha256'] as String,
+  };
+
   Map<ModelVariant, int> get variantBytes => {
     for (final e in (_json['variants'] as Map<String, dynamic>).entries)
       ModelVariant.parse(e.key):
@@ -63,6 +69,9 @@ class ModelMeta {
     offset: (_pre['offset'] as num).toDouble(),
     abstainThreshold: (_abstain['threshold'] as num).toDouble(),
     thresholdCalibrated: _abstain['calibrated'] as bool,
+    temperature: (_abstain['temperature'] as num?)?.toDouble() ?? 1,
+    testCoverage: (_abstain['test_coverage'] as num?)?.toDouble(),
+    testRisk: (_abstain['test_risk'] as num?)?.toDouble(),
     variant: variant,
     variantBytes: variantBytes,
     trainingData:

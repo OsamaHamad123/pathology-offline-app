@@ -22,7 +22,10 @@ class ClassifyTile {
     return switch (out) {
       Err(:final failure) => Err(failure),
       Ok(:final value) => () {
-        final probs = SelectiveClassifier.softmax(value.logits);
+        final probs = SelectiveClassifier.softmax(
+          value.logits,
+          temperature: model.temperature,
+        );
         total.stop();
         return Ok(
           Prediction(

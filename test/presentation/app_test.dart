@@ -18,7 +18,7 @@ import 'package:pathology_offline/features/settings/domain/settings_repository.d
 /// Returns fixed logits: class 6 (normal mucosa) strongly ahead.
 class _Engine implements InferenceEngine {
   @override
-  Future<void> open(String assetKey) async {}
+  Future<void> open(String assetKey, {required String sha256}) async {}
   @override
   Future<List<double>> run(
     Float32List input,
@@ -119,11 +119,9 @@ void main() {
 
     expect(find.text('PathMNIST SmallCNN'), findsOneWidget);
     expect(find.text('Research demo — not for diagnosis.'), findsOneWidget);
-    expect(
-      find.byKey(const Key('untrained-warning')),
-      findsOneWidget,
-      reason: 'shipping random weights must be visible',
-    );
+    // The bundled model is trained, so the random-weights warning is hidden
+    // (widgets_test checks the warning itself).
+    expect(find.byKey(const Key('untrained-warning')), findsNothing);
 
     // The sample strip is below the fold: scroll, then let it load.
     await t.runAsync(() async {

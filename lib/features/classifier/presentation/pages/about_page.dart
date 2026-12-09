@@ -122,6 +122,21 @@ class _ModelSection extends StatelessWidget {
             ? threshold
             : l.aboutThresholdPlaceholder(threshold),
       ),
+      if (info.temperature != 1)
+        (
+          l.aboutTemperature,
+          ltr(
+            'T = ${NumberFormat.decimalPattern(locale).format(info.temperature)}',
+          ),
+        ),
+      if (info.trained && info.testCoverage != null && info.testRisk != null)
+        (
+          l.aboutTestSelective,
+          l.aboutTestSelectiveValue(
+            formatPercent(context, info.testCoverage!),
+            formatPercent(context, info.testRisk!),
+          ),
+        ),
       (l.aboutSource, ltr('${info.sourceCheckpoint} · v${info.version}')),
     ];
     return _Section(
@@ -146,6 +161,15 @@ class _ModelSection extends StatelessWidget {
                       ),
                       Expanded(child: Text(v)),
                     ],
+                  ),
+                ),
+              if (info.thresholdCalibrated)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6, bottom: 6),
+                  child: Text(
+                    l.aboutThresholdNote,
+                    key: const Key('threshold-note'),
+                    style: Theme.of(context).textTheme.bodySmall,
                   ),
                 ),
             ],

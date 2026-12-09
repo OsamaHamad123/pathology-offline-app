@@ -1,8 +1,8 @@
 """Export the PathMNIST SmallCNN to ONNX (fp32 + int8) for the Flutter app.
 
     python tools/export_model.py                                   # random weights (pipeline test)
-    python tools/export_model.py --checkpoint ../stain-shift-pathology/checkpoints/cnn_hedaug_s0.pt \
-        --threshold 0.83 --version 1.0.0
+    python tools/export_model.py --checkpoint ../stain-shift-pathology/checkpoints/cnn_robust_s0.pt \
+        --temperature 0.85 --threshold 0.8978574 --calibrated --version 1.0.0
 
 Writes, in one go:
   assets/model/pathology_cnn_fp32.onnx   float32 graph (BatchNorm folded into Conv)
@@ -60,7 +60,8 @@ def preprocess(tiles_uint8: np.ndarray) -> np.ndarray:
     return np.ascontiguousarray(x.transpose(0, 3, 1, 2))
 
 
-def softmax(z: np.ndarray) -> np.ndarray:
+def softmax(z: np.ndarray, t: float = 1.0) -> np.ndarray:
+    z = z / t
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
@@ -120,6 +121,10 @@ def main():
     ap.add_argument("--checkpoint", type=Path, help="state_dict .pt; omit for random weights")
     ap.add_argument("--threshold", type=float, default=0.70,
                     help="abstain if max softmax < threshold (placeholder until calibrated)")
+    ap.add_argument("--temperature", type=float, default=1.0,
+                    help="p = softmax(logits / T) for display and abstention (fitted on validation)")
+    ap.add_argument("--calibrated", action="store_true",
+                    help="threshold and temperature were chosen on validation data")
     ap.add_argument("--version", default="0.1.0-random")
     ap.add_argument("--default-variant", choices=["fp32", "int8"], default="int8",
                     help="int8 measured 1.6-2.3x faster on a phone with identical top-1 (results/device_report.json)")
@@ -180,6 +185,14 @@ def main():
     assert diff32 <= args.tolerance, f"ONNX fp32 differs from PyTorch by {diff32}"
     p32, p8, pt = softmax(out32), softmax(out8), softmax(ref)
     top32, top8 = p32.argmax(1), p8.argmax(1)
+    # Selective prediction on the test split, decided exactly as the app does.
+    selective = {}
+    for key, out in (("fp32", out32), ("int8", out8)):
+        pp = softmax(out, args.temperature)
+        answered = pp.max(1) >= args.threshold
+        wrong = (pp.argmax(1) != test_y) & answered
+        selective[key] = {"coverage": float(answered.mean()),
+                          "risk": float(wrong.sum() / max(answered.sum(), 1))}
 
     # 4) Sample tiles for the app (one or two per class) + parity fixtures.
     samples_dir = APP / "assets" / "samples"
@@ -226,9 +239,13 @@ def main():
         "preprocessing": {"scale": 1 / 255, "offset": -0.5, "formula": "x = rgb / 255 - 0.5",
                           "stain_normalisation": "none"},
         "classes": m.CLASSES,
-        "abstain": {"score": "max_softmax", "threshold": args.threshold,
-                    "calibrated": False,
-                    "note": "placeholder until chosen on validation data in stain-shift-pathology part 3"},
+        "abstain": {"score": "max_softmax", "temperature": args.temperature,
+                    "threshold": args.threshold, "calibrated": args.calibrated,
+                    "test_coverage": selective[args.default_variant]["coverage"],
+                    "test_risk": selective[args.default_variant]["risk"],
+                    "note": ("temperature and threshold chosen on validation data "
+                             "(stain-shift-pathology part 3); test_* measured by this export"
+                             if args.calibrated else "placeholder, not calibrated")},
         "training_data": {"dataset": "PathMNIST (MedMNIST v2), 64x64", "licence": "CC BY 4.0",
                           "source": "NCT-CRC-HE-100K / CRC-VAL-HE-7K (Kather et al. 2019)"},
         "exported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -249,9 +266,8 @@ def main():
         "top1_agreement_int8_vs_fp32": float((top32 == top8).mean()),
         "accuracy_vs_labels": {"fp32": float((top32 == test_y).mean()),
                                "int8": float((top8 == test_y).mean())},
-        "abstain_rate_at_threshold": {"threshold": args.threshold,
-                                      "fp32": float((p32.max(1) < args.threshold).mean()),
-                                      "int8": float((p8.max(1) < args.threshold).mean())},
+        "selective_on_test": {"temperature": args.temperature, "threshold": args.threshold,
+                              **selective},
         "desktop_latency_ms_batch1_1thread": {"fp32": latency_ms(s32, x1), "int8": latency_ms(s8, x1)},
         "machine": {"cpu": platform.processor(), "python": platform.python_version(),
                     "torch": torch.__version__, "onnxruntime": ort.__version__},
