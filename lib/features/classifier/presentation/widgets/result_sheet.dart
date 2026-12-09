@@ -158,23 +158,22 @@ class ResultSheetBody extends StatelessWidget {
           ),
           if (onShare != null || compare != null) ...[
             const SizedBox(height: AppSpace.x4),
-            Wrap(
-              spacing: AppSpace.x2,
-              runSpacing: AppSpace.x2,
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (onShare != null)
                   PrimaryButton(
                     label: l.reportShare,
                     icon: Icons.ios_share_rounded,
-                    expand: false,
                     onPressed: onShare,
                     buttonKey: const Key('share-report'),
                   ),
+                if (onShare != null && compare != null)
+                  const SizedBox(height: AppSpace.x2),
                 if (compare != null)
                   SecondaryButton(
                     label: abstained ? l.compareInAtlas : l.openAtlas(top),
                     icon: Icons.menu_book_outlined,
-                    expand: false,
                     buttonKey: const Key('compare-atlas'),
                     onPressed: () => compare([
                       for (final i in p.ranking.take(abstained ? 2 : 1))

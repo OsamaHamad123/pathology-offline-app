@@ -11,7 +11,10 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/history_entry.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
+import 'package:pathology_offline/features/classifier/presentation/pages/not_tissue_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
+import 'package:pathology_offline/features/classifier/presentation/pages/saved_map_page.dart';
 
 import '../helpers.dart' show classes;
 import 'golden_harness.dart';
@@ -28,9 +31,16 @@ final _review = Platform.environment['GOLDEN_REVIEW'] == '1';
 /// Scrolls the page to its end so every widget is built and laid out: an
 /// overflow anywhere on the page then fails the test, not only on screen.
 Future<void> scrollThrough(WidgetTester t, String name, GoldenCase c) async {
-  final list = find.byType(Scrollable).hitTestable();
+  // The first vertical one: viewer pages also have a horizontal chip bar.
+  final list = find
+      .byWidgetPredicate(
+        (w) =>
+            w is Scrollable &&
+            axisDirectionToAxis(w.axisDirection) == Axis.vertical,
+      )
+      .hitTestable();
   if (list.evaluate().isEmpty) return;
-  final target = list.first;
+  final target = list.last;
   for (var i = 1; i <= 12; i++) {
     final pos = t.state<ScrollableState>(target).position;
     if (pos.pixels >= pos.maxScrollExtent) break;
@@ -51,6 +61,11 @@ Future<void> openResult(WidgetTester t, HistoryEntry entry) async {
       builder: (_) => ResultPage(entry: entry, classes: classes),
     ),
   );
+  await settle(t);
+}
+
+Future<void> push(WidgetTester t, Widget page) async {
+  navigator(t).push(MaterialPageRoute<void>(builder: (_) => page));
   await settle(t);
 }
 
@@ -107,6 +122,52 @@ void main() {
         Navigator.of(t.element(find.byKey(const Key('report-card')))).pop();
         await settle(t);
         await scrollThrough(t, 'result_confident', c);
+      });
+
+      testWidgets('result sheet expanded', (t) async {
+        await pumpApp(t, c);
+        await openResult(t, uncertainEntry());
+        await t.tap(find.byKey(const Key('toggle-all-classes')));
+        await settle(t);
+        await t.tap(find.byKey(const Key('toggle-all-classes')));
+        await settle(t);
+        await shot(t, 'result_expanded', c);
+      });
+
+      testWidgets('not tissue: reject and warning', (t) async {
+        await pumpApp(t, c);
+        final tile = confidentEntry().tile;
+        await push(
+          t,
+          NotTissuePage(
+            tile: tile,
+            decision: const GateDecision(GateLevel.reject, [
+              GateReason.notHeColours,
+            ]),
+          ),
+        );
+        await shot(t, 'not_tissue_reject', c);
+        await scrollThrough(t, 'not_tissue_reject', c);
+        navigator(t).pop();
+        await settle(t);
+        await push(
+          t,
+          NotTissuePage(
+            tile: tile,
+            decision: const GateDecision(GateLevel.warn, [
+              GateReason.blurred,
+              GateReason.unfamiliar,
+            ]),
+          ),
+        );
+        await shot(t, 'not_tissue_warn', c);
+      });
+
+      testWidgets('saved map', (t) async {
+        await pumpApp(t, c);
+        await push(t, SavedMapPage(map: fakeSavedMap(), classes: classes));
+        await shot(t, 'saved_map', c);
+        await scrollThrough(t, 'saved_map', c);
       });
 
       testWidgets('result uncertain', (t) async {

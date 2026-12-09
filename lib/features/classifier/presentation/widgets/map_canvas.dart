@@ -121,7 +121,7 @@ class _MapCanvasState extends State<MapCanvas>
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     final w = widget;
     return Directionality(
       textDirection: TextDirection.ltr,
@@ -130,7 +130,7 @@ class _MapCanvasState extends State<MapCanvas>
           final side = c.maxWidth;
           final cell = side / w.grid;
           return ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppRadius.md),
             child: InteractiveViewer(
               key: const Key('map-zoom'),
               maxScale: 5,
@@ -172,7 +172,7 @@ class _MapCanvasState extends State<MapCanvas>
                               showCodes: w.showCodes,
                               opacity: w.opacity,
                               active: w.active,
-                              activeColor: cs.primary,
+                              activeColor: t.signal,
                               newest: _filled - 1,
                               arrive: _arrive.value,
                             ),

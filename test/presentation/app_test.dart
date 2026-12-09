@@ -190,7 +190,11 @@ void main() {
     // The fake engine says "normal mucosa" with 98% for every tile; the
     // mosaic has 4 normal-mucosa tiles out of 36, so agreement is 4/36.
     expect(find.textContaining('Normal mucosa · 36'), findsOneWidget);
-    expect(find.textContaining('11.1%'), findsOneWidget);
+    // Also in the sheet's status pill, so check the sentence itself.
+    expect(
+      t.widget<Text>(find.byKey(const Key('map-agreement'))).data,
+      contains('11.1%'),
+    );
 
     await t.tap(find.text('True labels'));
     await t.pumpAndSettle();

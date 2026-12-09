@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../../app/di.dart';
 import '../../domain/entities/crop_region.dart';
@@ -13,8 +12,7 @@ import '../../domain/entities/saved_map.dart';
 import '../cubit/saved_maps_cubit.dart';
 import '../cubit/tissue_map_cubit.dart';
 import '../report/report_share.dart';
-import '../widgets/class_colors.dart';
-import '../widgets/disclaimer_banner.dart';
+import '../widgets/map_legend.dart';
 import '../widgets/formatters.dart';
 import '../widgets/cam_overlay.dart';
 import '../widgets/map_canvas.dart';
@@ -80,261 +78,287 @@ class _TissueMapViewState extends State<_TissueMapView> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(l.mapTitle),
-        actions: [
-          BlocBuilder<TissueMapCubit, TissueMapState>(
-            builder: (context, s) => IconButton(
+    return BlocBuilder<TissueMapCubit, TissueMapState>(
+      builder: (context, state) {
+        final cells = switch (state) {
+          TissueMapRunning(:final cells) => cells,
+          TissueMapDone(:final map) => map.cells,
+          TissueMapFailed() || TissueMapRefused() => const <Prediction>[],
+        };
+        final gates = switch (state) {
+          TissueMapRunning(:final gates) => gates,
+          TissueMapDone(:final map) => map.gates,
+          _ => const <GateDecision>[],
+        };
+        final map = state is TissueMapDone ? state.map : null;
+        final gt = page.groundTruth;
+        final showTruth = _view == _View.truth && gt != null;
+        final compare = _view == _View.compare && gt != null && map != null;
+        final n = page.grid * page.grid;
+        final modelCells = <MapCell?>[
+          for (var i = 0; i < n; i++)
+            i >= cells.length
+                ? null
+                : i < gates.length && !gates[i].isAccepted
+                ? const MapCell.notTissue()
+                : MapCell(cells[i].topIndex, uncertain: cells[i].abstained),
+        ];
+        final truthCells = gt == null ? null : [for (final c in gt) MapCell(c)];
+
+        ViewerChip view(_View v, String label, IconData icon) => ViewerChip(
+          variant: ViewerChipVariant.toggle,
+          label: label,
+          icon: icon,
+          selected: _view == v,
+          onPressed: map == null ? null : () => setState(() => _view = v),
+        );
+
+        return ViewerScaffold(
+          sheetLabel: l.mapTitle,
+          peekHeight: 196,
+          actions: [
+            ViewerChip.icon(
               key: const Key('map-share'),
-              tooltip: l.reportShareMap,
-              icon: const Icon(Icons.ios_share_rounded),
-              onPressed: s is TissueMapDone
-                  ? () => showMapShareSheet(
+              icon: Icons.ios_share_rounded,
+              label: l.reportShareMap,
+              onPressed: map == null
+                  ? null
+                  : () => showMapShareSheet(
                       context,
                       SavedMap.of(
-                        s.map,
+                        map,
                         id: DateTime.now().microsecondsSinceEpoch.toString(),
                       ),
                       classes,
-                    )
-                  : null,
+                    ),
             ),
-          ),
-          BlocBuilder<TissueMapCubit, TissueMapState>(
-            builder: (context, s) => IconButton(
+            ViewerChip.icon(
               key: const Key('map-save'),
-              tooltip: l.mapSave,
-              icon: Icon(
-                _saved ? Icons.bookmark_rounded : Icons.bookmark_add_outlined,
-              ),
-              onPressed: s is TissueMapDone && !_saved
-                  ? () => _save(s.map)
-                  : null,
+              icon: _saved
+                  ? Icons.bookmark_rounded
+                  : Icons.bookmark_add_outlined,
+              label: l.mapSave,
+              selected: _saved,
+              onPressed: map != null && !_saved ? () => _save(map) : null,
             ),
-          ),
-        ],
-      ),
-      body: SafeArea(
-        child: BlocBuilder<TissueMapCubit, TissueMapState>(
-          builder: (context, state) {
-            final cells = switch (state) {
-              TissueMapRunning(:final cells) => cells,
-              TissueMapDone(:final map) => map.cells,
-              TissueMapFailed() || TissueMapRefused() => const <Prediction>[],
-            };
-            final gates = switch (state) {
-              TissueMapRunning(:final gates) => gates,
-              TissueMapDone(:final map) => map.gates,
-              _ => const <GateDecision>[],
-            };
-            final map = state is TissueMapDone ? state.map : null;
-            final gt = page.groundTruth;
-            final showTruth = _view == _View.truth && gt != null;
-            final compare = _view == _View.compare && gt != null && map != null;
-            final n = page.grid * page.grid;
-            final modelCells = <MapCell?>[
-              for (var i = 0; i < n; i++)
-                i >= cells.length
-                    ? null
-                    : i < gates.length && !gates[i].isAccepted
-                    ? const MapCell.notTissue()
-                    : MapCell(cells[i].topIndex, uncertain: cells[i].abstained),
-            ];
-            final truthCells = gt == null
-                ? null
-                : [for (final c in gt) MapCell(c)];
-            return ListView(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-              children: [
-                MapCanvas(
-                  background: _RegionImage(
-                    image: page.image,
-                    region: page.region,
-                  ),
-                  grid: page.grid,
-                  classes: classes,
-                  cells: showTruth ? truthCells! : modelCells,
-                  compare: compare ? truthCells : null,
-                  split: _split,
-                  highlight: _highlight,
-                  showCodes: _codes,
-                  opacity: _opacity,
-                  active: state is TissueMapRunning ? cells.length : null,
-                  onTap: map == null ? null : (i) => _showCell(map, i),
-                  cellLabel: map == null
-                      ? null
-                      : (i) => _cellLabel(context, map, i, showTruth),
-                ),
-                if (compare)
-                  // The map is laid out left to right, so its slider is too:
-                  // the thumb sits on the dividing line.
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Column(
+          ],
+          chips: [
+            if (gt != null) ...[
+              view(_View.model, l.mapViewModel, Icons.memory_rounded),
+              view(_View.truth, l.mapViewTruth, Icons.fact_check_outlined),
+              view(_View.compare, l.mapViewCompare, Icons.compare_rounded),
+            ],
+            ViewerChip(
+              key: const Key('map-codes'),
+              variant: ViewerChipVariant.toggle,
+              label: l.mapCodesShort,
+              icon: Icons.abc_rounded,
+              tooltip: l.mapShowCodes,
+              selected: _codes,
+              onPressed: () => setState(() => _codes = !_codes),
+            ),
+            if (_highlight != null)
+              ViewerChip(
+                key: const Key('map-all-cells'),
+                label: l.mapAllCells,
+                icon: Icons.close_rounded,
+                onPressed: () => setState(() => _highlight = null),
+              ),
+          ],
+          aboveSheet: compare
+              // The map is laid out left to right, so its slider is too: the
+              // thumb sits on the dividing line.
+              ? Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Container(
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.viewerGutter,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpace.x3,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: ViewerColors.chip,
+                      borderRadius: BorderRadius.all(
+                        Radius.circular(AppRadius.pill),
+                      ),
+                    ),
+                    child: Row(
                       children: [
-                        Slider(
-                          key: const Key('map-compare-split'),
-                          value: _split,
-                          semanticFormatterCallback: (_) => l.mapCompareSplit,
-                          onChanged: (v) => setState(() => _split = v),
+                        Text(
+                          l.mapViewModel,
+                          style: const TextStyle(
+                            color: ViewerColors.chipText,
+                            fontSize: 12,
+                          ),
                         ),
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Row(
-                            children: [
-                              const Icon(Icons.arrow_left_rounded),
-                              Text(l.mapViewModel, style: tt.labelLarge),
-                              const Spacer(),
-                              Text(l.mapViewTruth, style: tt.labelLarge),
-                              const Icon(Icons.arrow_right_rounded),
-                            ],
+                        Expanded(
+                          child: Slider(
+                            key: const Key('map-compare-split'),
+                            value: _split,
+                            semanticFormatterCallback: (_) => l.mapCompareSplit,
+                            onChanged: (v) => setState(() => _split = v),
+                          ),
+                        ),
+                        Text(
+                          l.mapViewTruth,
+                          style: const TextStyle(
+                            color: ViewerColors.chipText,
+                            fontSize: 12,
                           ),
                         ),
                       ],
                     ),
                   ),
-                const SizedBox(height: 12),
-                if (state is TissueMapRunning)
-                  _Progress(done: cells.length, total: state.total)
-                else if (state is TissueMapRefused)
-                  NotTissueCard(
-                    decision: state.decision,
-                    lead: l.mapRefusedNote,
-                  )
-                else if (state is TissueMapFailed)
-                  Text(
-                    l.errorInference,
-                    style: tt.bodyMedium?.copyWith(color: cs.error),
-                  )
-                else ...[
-                  if (gt != null) ...[
-                    SegmentedButton<_View>(
-                      direction: segmentAxis(context),
-                      style: segmentStyle(context),
-                      key: const Key('map-view-toggle'),
-                      showSelectedIcon: false,
-                      segments: [
-                        ButtonSegment(
-                          value: _View.model,
-                          label: Text(l.mapViewModel),
-                          icon: const Icon(Icons.memory_rounded),
-                        ),
-                        ButtonSegment(
-                          value: _View.truth,
-                          label: Text(l.mapViewTruth),
-                          icon: const Icon(Icons.fact_check_outlined),
-                        ),
-                        ButtonSegment(
-                          value: _View.compare,
-                          label: Text(l.mapViewCompare),
-                          icon: const Icon(Icons.compare_rounded),
-                        ),
-                      ],
-                      selected: {_view},
-                      onSelectionChanged: (s) =>
-                          setState(() => _view = s.first),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                  Row(
-                    children: [
-                      Icon(Icons.opacity_rounded, color: cs.onSurfaceVariant),
-                      const SizedBox(width: 8),
-                      Text(l.mapOpacity, style: tt.labelLarge),
-                      Expanded(
-                        child: Slider(
-                          key: const Key('map-opacity'),
-                          value: _opacity,
-                          min: 0,
-                          max: 0.9,
-                          onChanged: (v) => setState(() => _opacity = v),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SwitchListTile(
-                    key: const Key('map-codes'),
-                    contentPadding: EdgeInsets.zero,
-                    value: _codes,
-                    onChanged: (v) => setState(() => _codes = v),
-                    secondary: const Icon(Icons.abc_rounded),
-                    title: Text(l.mapShowCodes),
-                  ),
-                ],
-                if (map != null) ...[
-                  AreaBar(
-                    classes: classes,
-                    counts: showTruth ? _truthCounts(gt) : map.confidentCounts,
-                    uncertain: showTruth ? 0 : map.abstained,
-                    notTissue: showTruth ? 0 : map.notTissueCount,
-                    total: n,
-                  ),
-                  const SizedBox(height: 10),
-                  _Legend(
-                    classes: classes,
-                    counts: showTruth ? _truthCounts(gt) : map.confidentCounts,
-                    uncertain: showTruth ? 0 : map.abstained,
-                    notTissue: showTruth ? 0 : map.notTissueCount,
-                    total: n,
-                    highlight: _highlight,
-                    onTap: (c) =>
-                        setState(() => _highlight = _highlight == c ? null : c),
-                  ),
-                  const SizedBox(height: 12),
-                  MetricGrid(
-                    children: [
-                      MetricTile(
-                        icon: Icons.grid_on_rounded,
-                        size: MetricSize.compact,
-                        label: l.mapTiles,
-                        value: ltr('${map.grid}×${map.grid}'),
-                      ),
-                      MetricTile(
-                        icon: Icons.timer_outlined,
-                        size: MetricSize.compact,
-                        label: l.latencyTotal,
-                        value: formatMs(context, map.elapsed),
-                      ),
-                      MetricTile(
-                        icon: Icons.bolt_rounded,
-                        size: MetricSize.compact,
-                        label: l.mapPerTile,
-                        value: formatMs(context, map.meanPerTile),
-                      ),
-                    ],
-                  ),
-                  if (gt != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      map.confidentAccuracy == null
-                          ? l.mapAgreementNone
-                          : l.mapAgreement(
-                              formatPercent(context, map.confidentAccuracy!),
-                            ),
-                      key: const Key('map-agreement'),
-                      style: tt.bodyMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l.mapMosaicNote,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ],
-                  const SizedBox(height: 8),
-                  Text(
-                    '${l.mapTapHint} ${l.mapLegendHint}',
-                    style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                  ),
-                ],
-                const SizedBox(height: 16),
-                const DisclaimerBanner(),
-              ],
-            );
-          },
+                )
+              : null,
+          image: ViewerSquare(
+            child: MapCanvas(
+              background: _RegionImage(image: page.image, region: page.region),
+              grid: page.grid,
+              classes: classes,
+              cells: showTruth ? truthCells! : modelCells,
+              compare: compare ? truthCells : null,
+              split: _split,
+              highlight: _highlight,
+              showCodes: _codes,
+              opacity: _opacity,
+              active: state is TissueMapRunning ? cells.length : null,
+              onTap: map == null ? null : (i) => _showCell(map, i),
+              cellLabel: map == null
+                  ? null
+                  : (i) => _cellLabel(context, map, i, showTruth),
+            ),
+          ),
+          sheet: _sheet(context, state, map, gt, showTruth, n),
+        );
+      },
+    );
+  }
+
+  Widget _sheet(
+    BuildContext context,
+    TissueMapState state,
+    TissueMap? map,
+    List<int>? gt,
+    bool showTruth,
+    int n,
+  ) {
+    final l = context.l10n;
+    final t = AppTokens.of(context);
+    final tt = Theme.of(context).textTheme;
+    final pill = switch (state) {
+      TissueMapRunning(:final cells, :final total) => StatusPill(
+        label: ltr('${cells.length}/$total'),
+        tone: PillTone.neutral,
+      ),
+      TissueMapDone(:final map) when map.confidentAccuracy != null =>
+        StatusPill(
+          label: l.mapAgreementPill(
+            formatPercent(context, map.confidentAccuracy!),
+          ),
+          tone: PillTone.neutral,
         ),
+      _ => StatusPill(label: l.mapCellsCount(n), tone: PillTone.neutral),
+    };
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.viewerGutter),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MapSheetTitle(
+            title: l.mapTitle,
+            pill: state is TissueMapRefused ? null : pill,
+          ),
+          const SizedBox(height: AppSpace.x4),
+          if (state is TissueMapRunning)
+            _Progress(done: state.cells.length, total: state.total)
+          else if (state is TissueMapRefused)
+            NotTissueCard(decision: state.decision, lead: l.mapRefusedNote)
+          else if (state is TissueMapFailed)
+            StatusNote(title: l.errorInference)
+          else if (map != null) ...[
+            AreaBar(
+              classes: classes,
+              counts: showTruth ? _truthCounts(gt!) : map.confidentCounts,
+              uncertain: showTruth ? 0 : map.abstained,
+              notTissue: showTruth ? 0 : map.notTissueCount,
+              total: n,
+            ),
+            const SizedBox(height: AppSpace.x3),
+            MapLegend(
+              classes: classes,
+              counts: showTruth ? _truthCounts(gt!) : map.confidentCounts,
+              uncertain: showTruth ? 0 : map.abstained,
+              notTissue: showTruth ? 0 : map.notTissueCount,
+              total: n,
+              highlight: _highlight,
+              onTap: (c) =>
+                  setState(() => _highlight = _highlight == c ? null : c),
+            ),
+            const SizedBox(height: AppSpace.x2),
+            Text(
+              '${l.mapTapHint} ${l.mapLegendHint}',
+              style: tt.bodySmall?.copyWith(color: t.textMuted),
+            ),
+            const SizedBox(height: AppSpace.x3),
+            Row(
+              children: [
+                Icon(Icons.opacity_rounded, size: 20, color: t.textSecondary),
+                const SizedBox(width: AppSpace.x2),
+                Text(l.mapOpacity, style: tt.labelLarge),
+                Expanded(
+                  child: Slider(
+                    key: const Key('map-opacity'),
+                    value: _opacity,
+                    min: 0,
+                    max: 0.9,
+                    onChanged: (v) => setState(() => _opacity = v),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.x2),
+            MetricGrid(
+              children: [
+                MetricTile(
+                  size: MetricSize.compact,
+                  label: l.mapTiles,
+                  value: ltr('${map.grid}×${map.grid}'),
+                ),
+                MetricTile(
+                  size: MetricSize.compact,
+                  label: l.latencyTotal,
+                  value: formatMs(context, map.elapsed),
+                ),
+                MetricTile(
+                  size: MetricSize.compact,
+                  label: l.mapPerTile,
+                  value: formatMs(context, map.meanPerTile),
+                ),
+              ],
+            ),
+            if (gt != null) ...[
+              const SizedBox(height: AppSpace.x4),
+              Text(
+                map.confidentAccuracy == null
+                    ? l.mapAgreementNone
+                    : l.mapAgreement(
+                        formatPercent(context, map.confidentAccuracy!),
+                      ),
+                key: const Key('map-agreement'),
+                style: tt.bodyMedium,
+              ),
+              const SizedBox(height: AppSpace.x1),
+              Text(
+                l.mapMosaicNote,
+                style: tt.bodySmall?.copyWith(color: t.textMuted),
+              ),
+            ],
+          ],
+          const SizedBox(height: AppSpace.x5),
+          const Disclaimer(variant: DisclaimerVariant.inline),
+        ],
       ),
     );
   }
@@ -385,10 +409,15 @@ class _TissueMapViewState extends State<_TissueMapView> {
       isScrollControlled: true,
       builder: (context) {
         final tt = Theme.of(context).textTheme;
-        final cs = Theme.of(context).colorScheme;
+        final t = AppTokens.of(context);
         return SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              0,
+              AppSpace.gutter,
+              AppSpace.gutter,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -400,7 +429,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
                       classIndex: p.topIndex,
                       showMap: false,
                       size: 80,
-                      radius: 12,
+                      radius: AppRadius.md,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -409,19 +438,23 @@ class _TissueMapViewState extends State<_TissueMapView> {
                         children: [
                           Text(
                             l.mapCellTitle(i ~/ map.grid + 1, i % map.grid + 1),
-                            style: tt.labelLarge?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
+                            style: tt.labelMedium?.copyWith(color: t.textMuted),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: AppSpace.x2),
+                          StatusPill(
+                            label: p.abstained
+                                ? l.uncertainShort
+                                : l.pillConfident,
+                            tone: p.abstained
+                                ? PillTone.uncertain
+                                : PillTone.confident,
+                          ),
+                          const SizedBox(height: AppSpace.x1),
                           Text(
                             p.abstained
                                 ? l.verdictUncertain
                                 : className(context, classes[p.topIndex]),
-                            style: tt.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: p.abstained ? cs.tertiary : null,
-                            ),
+                            style: tt.titleMedium,
                           ),
                           if (gt != null)
                             Text(
@@ -476,11 +509,16 @@ extension on _TissueMapViewState {
       isScrollControlled: true,
       builder: (context) {
         final tt = Theme.of(context).textTheme;
-        final cs = Theme.of(context).colorScheme;
+        final t = AppTokens.of(context);
         return SafeArea(
           child: SingleChildScrollView(
             key: const Key('map-cell-not-tissue'),
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              0,
+              AppSpace.gutter,
+              AppSpace.gutter,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -492,7 +530,7 @@ extension on _TissueMapViewState {
                       classIndex: 0,
                       showMap: false,
                       size: 80,
-                      radius: 12,
+                      radius: AppRadius.md,
                     ),
                     const SizedBox(width: 16),
                     Expanded(
@@ -501,16 +539,12 @@ extension on _TissueMapViewState {
                         children: [
                           Text(
                             l.mapCellTitle(i ~/ map.grid + 1, i % map.grid + 1),
-                            style: tt.labelLarge?.copyWith(
-                              color: cs.onSurfaceVariant,
-                            ),
+                            style: tt.labelMedium?.copyWith(color: t.textMuted),
                           ),
-                          const SizedBox(height: 4),
-                          Text(
-                            l.mapNotTissue,
-                            style: tt.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
+                          const SizedBox(height: AppSpace.x2),
+                          StatusPill(
+                            label: l.pillRejected,
+                            tone: PillTone.rejected,
                           ),
                           if (gt != null)
                             Text(
@@ -524,11 +558,25 @@ extension on _TissueMapViewState {
                     ),
                   ],
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: AppSpace.x4),
                 Text(l.mapNotTissueCell, style: tt.bodyMedium),
-                const SizedBox(height: 6),
                 for (final r in map.gates[i].reasons)
-                  Text('• ${gateReasonText(context, r)}', style: tt.bodyMedium),
+                  Padding(
+                    padding: const EdgeInsets.only(top: AppSpace.x2),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.close_rounded, size: 16, color: t.rejected),
+                        const SizedBox(width: AppSpace.x2),
+                        Expanded(
+                          child: Text(
+                            gateReasonText(context, r),
+                            style: tt.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
             ),
           ),
@@ -549,10 +597,10 @@ class _Progress extends StatelessWidget {
       children: [
         LinearProgressIndicator(
           value: total == 0 ? null : done / total,
-          borderRadius: BorderRadius.circular(4),
-          minHeight: 6,
+          borderRadius: BorderRadius.circular(AppRadius.xs),
+          minHeight: 4,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: AppSpace.x2),
         Text(
           context.l10n.mapRunning(done, total),
           style: Theme.of(context).textTheme.bodyMedium,
@@ -560,140 +608,6 @@ class _Progress extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({
-    required this.classes,
-    required this.counts,
-    required this.uncertain,
-    required this.total,
-    this.notTissue = 0,
-    this.highlight,
-    this.onTap,
-  });
-  final List<String> classes;
-  final Map<int, int> counts;
-  final int uncertain;
-  final int total;
-  final int notTissue;
-  final int? highlight;
-  final void Function(int classIndex)? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
-    final pct = NumberFormat.percentPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
-    Widget item(Widget swatch, String label, int n, {int? c}) {
-      final on = c != null && highlight == c;
-      final chip = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: on ? cs.secondaryContainer : null,
-          border: Border.all(color: on ? cs.secondary : cs.outlineVariant),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            swatch,
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                '$label · $n (${pct.format(total == 0 ? 0 : n / total)})',
-                style: tt.labelMedium,
-              ),
-            ),
-          ],
-        ),
-      );
-      if (c == null || onTap == null) return chip;
-      return Semantics(
-        selected: on,
-        button: true,
-        child: InkWell(
-          key: Key('legend-$c'),
-          borderRadius: BorderRadius.circular(20),
-          onTap: () => onTap!(c),
-          child: chip,
-        ),
-      );
-    }
-
-    return Wrap(
-      key: const Key('map-legend'),
-      spacing: 6,
-      runSpacing: 6,
-      children: [
-        for (var c = 0; c < classes.length; c++)
-          if ((counts[c] ?? 0) > 0)
-            item(
-              Container(
-                width: 12,
-                height: 12,
-                decoration: BoxDecoration(
-                  color: classColor(classes[c]),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              className(context, classes[c]),
-              counts[c]!,
-              c: c,
-            ),
-        if (uncertain > 0)
-          item(
-            SizedBox.square(
-              dimension: 12,
-              child: CustomPaint(
-                painter: _HatchSwatch(cs.onSurface.withValues(alpha: 0.7)),
-              ),
-            ),
-            context.l10n.uncertainShort,
-            uncertain,
-          ),
-        if (notTissue > 0)
-          item(
-            Container(
-              key: const Key('legend-not-tissue'),
-              width: 12,
-              height: 12,
-              color: notTissueColor,
-              child: const Icon(Icons.close, size: 10, color: Colors.white),
-            ),
-            context.l10n.mapNotTissue,
-            notTissue,
-          ),
-      ],
-    );
-  }
-}
-
-class _HatchSwatch extends CustomPainter {
-  _HatchSwatch(this.color);
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = color
-      ..strokeWidth = 1.2;
-    canvas.clipRect(Offset.zero & size);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..color = color,
-    );
-    for (var d = -size.height; d < size.width; d += 4) {
-      canvas.drawLine(Offset(d, size.height), Offset(d + size.height, 0), p);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_HatchSwatch o) => o.color != color;
 }
 
 enum _View { model, truth, compare }

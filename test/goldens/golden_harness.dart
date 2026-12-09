@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
 import 'package:pathology_offline/app/app.dart';
 import 'package:pathology_offline/app/di.dart';
 import 'package:pathology_offline/core/result.dart';
@@ -289,6 +290,7 @@ Future<void> pumpApp(
   bool onboardingDone = true,
   List<HistoryEntry> history = const [],
   List<SavedMap> savedMaps = const [],
+  InputGate? gate,
   List<List<double>>? script,
 }) async {
   await sl.reset();
@@ -300,6 +302,8 @@ Future<void> pumpApp(
     history: FakeHistory(List.of(history)),
     settings: _Settings(),
     savedMaps: FakeSavedMaps(List.of(savedMaps)),
+    // Scripted logits are not a real tile's: the gate is tested elsewhere.
+    gate: gate ?? const InputGate.disabled(),
   );
   t.view.physicalSize = const Size(390, 844);
   t.view.devicePixelRatio = 1;
