@@ -1154,7 +1154,7 @@ no flash.
       only top-class changes; sheet handle has a button for non-drag users.
 - [ ] Text scale 200 %: no clipped text in MetricTile, StatusPill, ViewerChip (chips scroll; tiles wrap to 1 column).
 - [ ] Goldens regenerated for every screen: en/ar × light/dark × 100 %/200 % text (Workstream 2 matrix).
-- [ ] `flutter analyze` clean, all tests pass; screenshots in `docs/screenshots/` retaken (needs the phone).
+- [x] `flutter analyze` clean, all tests pass; screenshots in `docs/screenshots/` retaken on the phone.
 - [ ] Icon/splash replaced; `assets/brand/mark.png` regenerated; Plex Mono OFL file added and shown in Licences.
 
 ## Lead decision (overnight)

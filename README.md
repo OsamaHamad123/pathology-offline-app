@@ -16,19 +16,14 @@ This is the third part of my study of reliable image classification under stain 
 
 | | | |
 |---|---|---|
-| ![Home](docs/screenshots/home.png) | ![Tissue map, model](docs/screenshots/map_model.png) | ![Tissue map, true labels](docs/screenshots/map_truth.png) |
-| **Home**: model status, offline badge, disclaimer, camera/gallery, the tissue-map demo and 12 test tiles with their true labels | **Tissue map, model**: a 6×6 mosaic of real test tiles. 23 tiles are classified; the 13 hatched ones are *uncertain*, mostly smooth muscle and stroma, which the model confuses | **Same map, true labels**: on the 23 confident tiles the model agrees with the truth 95.7% of the time (22 of 23) |
-| ![Confident result](docs/screenshots/result_confident.png) | ![Uncertain tile](docs/screenshots/map_cell.png) | ![Choose a region](docs/screenshots/crop_map.png) |
-| **A confident answer**: the gauge is past the threshold tick (89.8%), top three classes below | **An abstention**: smooth muscle 64.6% against stroma 33.3%, below the threshold, so *"Uncertain — refer to a pathologist"* | **Choose a region**: one tile, or a 4×4 / 6×6 / 8×8 map of the framed square |
-| ![Introduction, Arabic](docs/screenshots/onboarding_ar.png) | ![Tissue map, Arabic](docs/screenshots/map_ar.png) | ![About: model and threshold](docs/screenshots/about_model.png) |
-| **Introduction** (shown once): it cannot be finished without acknowledging that the app is not for diagnosis | **Arabic**, full right-to-left layout | **About**: temperature, threshold, the measured test-set numbers and what they do not promise |
+| ![Home](docs/screenshots/home_ar.png) | ![Live mode refusing a table top](docs/screenshots/live_not_tissue_ar.png) | ![A refused capture](docs/screenshots/gate_result_ar.png) |
+| **Home**: model status, offline badge, disclaimer, camera/gallery, live mode, the tissue-map demo and test tiles with their true labels | **Live**: the camera aimed at a table top. The input gate refuses it, so no class and no confidence are shown (19.1 frames/s, 27.5 ms per frame on this phone) | **A refused capture**: what failed, why nothing is saved, and how to take a usable picture |
+| ![A confident result](docs/screenshots/result_ar.png) | ![Evidence map](docs/screenshots/evidence_ar.png) | ![Report](docs/screenshots/report_ar.png) |
+| **Result viewer**: a PathMNIST test tile, adipose 99.8%, past the threshold tick | **Evidence**: where the model looked; yellow and green pushed it toward the class | **Report**: made on the phone, shared as a PDF or an image only if the user sends it |
+| ![Tissue map](docs/screenshots/map_ar.png) | ![How it works](docs/screenshots/how_it_works_ar.png) | ![Speed test](docs/screenshots/benchmark_ar.png) |
+| **Tissue map**: a 6×6 mosaic of real test tiles; hatched tiles are *uncertain*. On the confident ones the model agrees with the truth 95.7% of the time | **How it works**: one real tile traced through every step of the pipeline | **Speed test**: 100 runs per model on this phone, int8 median 8.7 ms against fp32 18.2 ms (2.09× faster), with the distribution |
 
-| ![Evidence map](docs/screenshots/evidence_map_ar.png) | ![Uncertain map tile with its evidence](docs/screenshots/uncertain_cell_ar.png) | ![Model and truth side by side](docs/screenshots/map_compare_ar.png) |
-| **Where the evidence came from**: yellow and green areas pushed the model toward the class; clear areas did little | **A map tile it would not call**: stroma 88.9% against the 89.8% threshold (true label: stroma), with the map of its evidence | **Compare**: model on the left of the line, true labels on the right, class codes on every tile |
-| ![Tissue atlas](docs/screenshots/atlas_ar.png) | ![Shareable report](docs/screenshots/report_ar.png) | ![Saved map](docs/screenshots/saved_map_ar.png) |
-| **Atlas**: four validation tiles per class, and how the model does on that class in the test set | **Report**: one page, made on the phone, shared as a PNG only if the user sends it | **Saved map** from the history, drawn over the tiles the model saw |
-
-*These screenshots show the previous design; the current look is in the golden images under [`test/goldens/images`](test/goldens/images). Screenshots: Xiaomi 23117RA68G (MediaTek MT6789, Android 16), trained model `cnn_robust_s0` (int8). The first three rows are from earlier builds (profile); the last two rows are from the release build with model v1.1.0.*
+*Release build with model v1.1.0 (int8), Arabic, on a Xiaomi 23117RA68G (MediaTek MT6789, Android 16), plugged in, screen on. The same screens in English, dark mode and at 200% text are in the golden images under [`test/goldens/images`](test/goldens/images).*
 
 ---
 
@@ -79,7 +74,7 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 - **Live mode (not yet verified on a device).** Point the phone at a microscope eyepiece or a slide on a screen and the app classifies the centre square of the camera image continuously: CameraX YUV420 frames → the centre square in RGB (pure Dart, unit-tested against hand-computed BT.601 values) → the same area-average resize to 64×64 as a framed photo (a test checks the two give identical bytes) → the same model. One frame is processed at a time and frames arriving meanwhile are dropped; the label is an exponential moving average over about five frames so it does not flicker, and the usual threshold, *uncertain* state and quality warnings apply. The screen shows the frames per second and per-frame time measured on the phone itself. A capture freezes the frame and opens the normal result page for it. Written and tested on the desktop with a fake camera only: its speed on a phone has not been measured.
 - **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears. With Live mode, `aapt2 dump permissions` on the release arm64 APK lists `CAMERA` and nothing else that touches data or the network. The microphone and storage permissions that the camera and photo plugins would add are removed in the manifest.
 - **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone. Stain normalisation (Reinhard or Macenko) before the model cut clean accuracy from 95.6% to 84.8–86.2% and helped only under the most severe stain shift ([details](#stain-normalisation-measured-not-adopted)).
-- **Clean architecture, tested.** 255 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) and 85 golden screenshot tests plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+- **Clean architecture, tested.** 259 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) and 85 golden screenshot tests plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
 
 ---
 
@@ -162,7 +157,7 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test --exclude-tags golden      # 255 host tests (what CI runs)
+flutter test --exclude-tags golden      # 259 host tests (what CI runs)
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
 flutter test --tags golden               # screenshot goldens (test/goldens/images); --update-goldens to refresh
 ```

@@ -52,3 +52,12 @@ Everything is on the local branch `overnight-integration`. Nothing has been push
 - 9. `flutter analyze` is clean; 255 host tests and 85 goldens pass. The release arm64 APK builds (51.4 MB), and its permissions are CAMERA only.
 
 Still needed, on the phone: install, Live mode, the keyboard photo against the gate, PDF sharing, the benchmark, new screenshots, and real latency.
+
+## Phone check (morning, 9 Dec 2026)
+
+Release arm64 build on the Xiaomi 23117RA68G, Arabic, light theme, plugged in, screen on.
+
+- **Live mode found a bug.** Aimed at the keyboard it showed "Confident, adipose 95.0%" with only a "Not H&E colours" chip: Live ran the old quality chips, not the input gate. Fixed in `Live: run the input gate on every frame` — every frame goes through the gate, the strictest verdict of the last five frames is shown, and a refused or held back view shows no class and no confidence. After the fix, a table top showed "Not tissue" (19.1 frames/s, 27.5 ms per frame), and capturing it opened the refusal screen with nothing saved.
+- Result viewer, evidence map, report sheet: work. "Share as PDF" opened the Android share sheet without errors (the PDF itself was not opened).
+- Speed test, 100 runs per model: int8 median 8.7 ms (p90 12.6, fastest 6.5), fp32 median 18.2 ms (p90 22.0, fastest 15.4), int8 2.09× faster.
+- New screenshots in `docs/screenshots/`.
