@@ -638,7 +638,7 @@ def calibrate(band, S, Z, Y, sets):
         "eval": evals,
     }
     OUT_JSON.parent.mkdir(exist_ok=True)
-    OUT_JSON.write_text(json.dumps(out, indent=1))
+    OUT_JSON.write_text(json.dumps(out, indent=1), newline="\n")
     summary = {k: {"rejected": v["rejected_pct"], "warned": v["warned_pct"],
                    "gated": v["gated_pct"], "stages": v["by_stage_pct"]}
                for k, v in evals["int8"].items() if not k.startswith("fit:")}
