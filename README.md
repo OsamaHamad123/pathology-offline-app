@@ -28,7 +28,7 @@ This is the third part of my study of reliable image classification under stain 
 | ![Tissue atlas](docs/screenshots/atlas_ar.png) | ![Shareable report](docs/screenshots/report_ar.png) | ![Saved map](docs/screenshots/saved_map_ar.png) |
 | **Atlas**: four validation tiles per class, and how the model does on that class in the test set | **Report**: one page, made on the phone, shared as a PNG only if the user sends it | **Saved map** from the history, drawn over the tiles the model saw |
 
-*Screenshots: Xiaomi 23117RA68G (MediaTek MT6789, Android 16), trained model `cnn_robust_s0` (int8). The first three rows are from earlier builds (profile); the last two rows are from the release build with model v1.1.0.*
+*These screenshots show the previous design; the current look is in the golden images under [`test/goldens/images`](test/goldens/images). Screenshots: Xiaomi 23117RA68G (MediaTek MT6789, Android 16), trained model `cnn_robust_s0` (int8). The first three rows are from earlier builds (profile); the last two rows are from the release build with model v1.1.0.*
 
 ---
 
@@ -77,9 +77,9 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 - **Map tools.** Pinch to zoom, a slider that compares the model with the true labels on the demo mosaic, the share of the area per class, tap a class to highlight its tiles, optional class codes (ADI, TUM, …) so the map does not depend on colour, and every cell labelled for screen readers. Maps can be saved to the history.
 - **Share and history.** A one-page report (tile, evidence map, verdict, top 3, threshold, model version, disclaimer) is shared as a PNG through the system share sheet; it is made on the phone and leaves it only if the user sends it. The history can be searched by class, filtered to answered or uncertain results, and summarised (counts only: user photos have no true labels).
 - **Live mode (not yet verified on a device).** Point the phone at a microscope eyepiece or a slide on a screen and the app classifies the centre square of the camera image continuously: CameraX YUV420 frames → the centre square in RGB (pure Dart, unit-tested against hand-computed BT.601 values) → the same area-average resize to 64×64 as a framed photo (a test checks the two give identical bytes) → the same model. One frame is processed at a time and frames arriving meanwhile are dropped; the label is an exponential moving average over about five frames so it does not flicker, and the usual threshold, *uncertain* state and quality warnings apply. The screen shows the frames per second and per-frame time measured on the phone itself. A capture freezes the frame and opens the normal result page for it. Written and tested on the desktop with a fake camera only: its speed on a phone has not been measured.
-- **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears. Live mode (added after that check) asks only for `CAMERA`; the microphone and storage permissions the camera plugin declares are removed in the manifest. This has not been re-checked on a release APK yet.
+- **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears. With Live mode, `aapt2 dump permissions` on the release arm64 APK lists `CAMERA` and nothing else that touches data or the network. The microphone and storage permissions that the camera and photo plugins would add are removed in the manifest.
 - **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone. Stain normalisation (Reinhard or Macenko) before the model cut clean accuracy from 95.6% to 84.8–86.2% and helped only under the most severe stain shift ([details](#stain-normalisation-measured-not-adopted)).
-- **Clean architecture, tested.** 154 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+- **Clean architecture, tested.** 255 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) and 85 golden screenshot tests plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
 
 ---
 
@@ -162,7 +162,7 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test                             # 154 host tests
+flutter test --exclude-tags golden      # 255 host tests (what CI runs)
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
 flutter test --tags golden               # screenshot goldens (test/goldens/images); --update-goldens to refresh
 ```
@@ -204,7 +204,7 @@ Normalisation costs 9–11 points on clean tiles, against a limit of 0.2, and it
 - **Confidence is not correctness.** Max-softmax is the simplest abstention score, and under strong shift it stays high while accuracy drops: in the study, severe stain change raised the error among answered tiles to 14%.
 - **Phone numbers come from one device.** They cover one mid-range phone (MediaTek MT6789) and 12 tiles for the on-device parity check. The 7,180-tile agreement figures were measured on the desktop with the same ONNX files.
 - **The tissue map is not a slide reading.** Each tile is classified alone, with no context from its neighbours, and the grid scale is whatever the photo gives: the network expects tiles at one magnification (about 112 µm across). Map timings are five runs on one phone; tiles are run one at a time (batching gave no speed-up on the desktop CPU).
-- **APK size.** ONNX Runtime and Flutter ship native code per CPU type. One APK for all of them is 139.6 MB; split per CPU type, the arm64 APK (almost every phone) is 49.6 MB, armeabi-v7a 39.7 MB, x86_64 56.8 MB. Tag a version (`v*`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the split APKs and attaches them to a GitHub Release. They are signed with the Flutter debug key: there is no release key yet.
+- **APK size.** ONNX Runtime and Flutter ship native code per CPU type. One APK for all of them is 139.6 MB; split per CPU type, the arm64 APK (almost every phone) is 51.4 MB (53,903,339 bytes, built with Live mode, PDF export and the redesign); armeabi-v7a was 39.7 MB and x86_64 56.8 MB before those were added. Tag a version (`v*`) and [`.github/workflows/release.yml`](.github/workflows/release.yml) builds the split APKs and attaches them to a GitHub Release. They are signed with the Flutter debug key: there is no release key yet.
 - **Android only.** The code has no Android-specific logic outside the plugin, but iOS has not been built or tested.
 
 ## Project layout
