@@ -665,4 +665,388 @@ class AppLocalizationsAr extends AppLocalizations {
   String savedMapSemantics(int rows, int cols) {
     return 'خريطة أنسجة محفوظة $rows×$cols';
   }
+
+  @override
+  String get howTitle => 'كيف يعمل';
+
+  @override
+  String get howSubtitle => 'تتبّع رقعة حقيقية عبر النموذج خطوة بخطوة';
+
+  @override
+  String get howLink => 'كيف يعمل هذا؟';
+
+  @override
+  String get howIntro =>
+      'رقعة حقيقية من الفسيفساء التجريبية نتتبّعها عبر كل خطوة يقوم بها التطبيق. الصور والأرقام أدناه تُحسب الآن على هذا الهاتف. المس رقعة أخرى في الصورة لتتبّعها بدلًا منها.';
+
+  @override
+  String get howModelLoading => 'جارٍ تحميل النموذج…';
+
+  @override
+  String get howFailed => 'تعذّر تشغيل الشرح.';
+
+  @override
+  String get howStepPhoto => 'الصورة';
+
+  @override
+  String howStepPhotoBody(int count, int grid, int width, int height) {
+    return 'الفسيفساء التجريبية: $count رقعة اختبار حقيقية من PathMNIST على شبكة $grid×$grid، بأبعاد $width×$height بكسل. إنها فسيفساء وليست شريحة. الرقعة المؤطّرة هي التي نتتبّعها أدناه.';
+  }
+
+  @override
+  String howCellSemantics(int n, int total, String label) {
+    return 'الرقعة $n من $total، التصنيف الصحيح $label';
+  }
+
+  @override
+  String get howStepCrop => 'القصّ';
+
+  @override
+  String howStepCropBody(int px) {
+    return 'يُقصّ المربع المؤطّر من الصورة: $px×$px بكسل هنا. في صورتك الخاصة تؤطّر المربع بنفسك.';
+  }
+
+  @override
+  String howTrueLabel(String name) {
+    return 'التصنيف الصحيح: $name';
+  }
+
+  @override
+  String howStepResize(int size) {
+    return 'تصغير إلى $size×$size';
+  }
+
+  @override
+  String howStepResizeBody(int size) {
+    return 'يُصغَّر المربع إلى $size×$size بكسل بأخذ متوسط كل كتلة من البكسلات. هذه الرقعة بهذا الحجم أصلًا فلا يتغيّر شيء، أما صورة الكاميرا فتفقد هنا معظم تفاصيلها. هذا بالضبط ما تراه الشبكة.';
+  }
+
+  @override
+  String get howStepNormalise => 'التطبيع';
+
+  @override
+  String get howStepNormaliseBody =>
+      'تتحوّل كل قناة لونية إلى أرقام: x = rgb / 255 − 0.5، فتقع كل قيمة بين −0.5 و0.5. لا يوجد تطبيع للصبغة ولا متوسط أو انحراف معياري لكل قناة.';
+
+  @override
+  String howNormaliseRange(String min, String max) {
+    return 'هذه الرقعة: من $min إلى $max';
+  }
+
+  @override
+  String get howChannelRed => 'الأحمر';
+
+  @override
+  String get howChannelGreen => 'الأخضر';
+
+  @override
+  String get howChannelBlue => 'الأزرق';
+
+  @override
+  String howChannelSemantics(String channel) {
+    return 'القناة $channel للرقعة كما تستقبلها الشبكة';
+  }
+
+  @override
+  String get howStepCnn => 'الشبكة (SmallCNN)';
+
+  @override
+  String howStepCnnBody(String params) {
+    return 'ثلاث كتل تُنصّف الحجم وتزيد عدد القنوات. ثم يعطي التجميع المتوسط الشامل وطبقة خطية واحدة درجةً لكل صنف. مجموع المعاملات $params.';
+  }
+
+  @override
+  String get howLayerInput => 'الرقعة المُدخلة';
+
+  @override
+  String howLayerBlock(int n) {
+    return 'الكتلة $n: مرتان (التفاف 3×3، تطبيع دفعي، ReLU)، ثم تجميع أقصى 2×2';
+  }
+
+  @override
+  String get howLayerPool => 'تجميع متوسط شامل';
+
+  @override
+  String get howLayerLinear => 'طبقة خطية (الإسقاط أثناء التدريب فقط)';
+
+  @override
+  String get howLayerCam => 'الطبقة الخطية نفسها عند كل موضع: خريطة الأدلة';
+
+  @override
+  String get howStepLogits => 'القيم الخام (logits)';
+
+  @override
+  String get howStepLogitsBody =>
+      'المُخرج الخام للشبكة: درجة لكل صنف دون حدود معيّنة. الأعلى يعني ترجيحًا أكبر، والمهم هو الفروق بين الدرجات فقط.';
+
+  @override
+  String get howStepTemperature => 'التحجيم بالحرارة';
+
+  @override
+  String howStepTemperatureBody(String t) {
+    return 'تُقسم الدرجات على T = $t قبل الخطوة التالية. حُدّدت T على رقع التحقق. القيمة الأصغر من 1 تجعل الاحتمالات أكثر حسمًا قليلًا، ولا تغيّر أبدًا الصنف الأعلى.';
+  }
+
+  @override
+  String get howStepSoftmax => 'دالة Softmax';
+
+  @override
+  String get howStepSoftmaxBody =>
+      'تحوّل Softmax الدرجات إلى احتمالات مجموعها 100%. أعلى ثلاثة أصناف، بدون الحرارة ومعها:';
+
+  @override
+  String get howWithoutT => 'بدون حرارة (T = 1)';
+
+  @override
+  String howWithT(String t) {
+    return 'مع T = $t';
+  }
+
+  @override
+  String get howStepThreshold => 'العتبة';
+
+  @override
+  String howStepThresholdBody(String threshold) {
+    return 'لا يسمّي التطبيق صنفًا إلا إذا بلغ أعلى احتمال $threshold على الأقل، وإلا امتنع عن الإجابة. الخط على كل شريط هو العتبة.';
+  }
+
+  @override
+  String howAnswer(String name, String p) {
+    return 'يجيب: $name ($p)';
+  }
+
+  @override
+  String howAbstain(String p) {
+    return 'يمتنع: غير متأكد، يُحال إلى أخصائي علم الأمراض ($p أقل من العتبة)';
+  }
+
+  @override
+  String get howStepEvidence => 'خريطة الأدلة';
+
+  @override
+  String howStepEvidenceBody(int n) {
+    return 'الطبقة الأخيرة نفسها، مطبّقةً عند كل موضع من المواضع $n×$n قبل التجميع، تُظهر من أين جاءت الأدلة على الصنف. في هذه الشبكة تساوي Grad-CAM. إنها تُظهر أين نظر النموذج، لا أين توجد آفة.';
+  }
+
+  @override
+  String get howTradeoffTitle => 'حرّك العتبة';
+
+  @override
+  String howTradeoffBody(String n, String variant) {
+    return 'مقيس على جميع رقع اختبار PathMNIST وعددها $n باستخدام نموذج $variant المرفق. العتبة الأعلى تجيب عن رقع أقل، وتصيب أكثر في الرقع التي تجيب عنها.';
+  }
+
+  @override
+  String get howThresholdLabel => 'العتبة';
+
+  @override
+  String get howCoverage => 'أُجيب عنها';
+
+  @override
+  String howCoverageValue(String share, String count, String total) {
+    return '$share ($count من $total)';
+  }
+
+  @override
+  String get howSelectiveAccuracy => 'الصحيح من بين المُجاب عنها';
+
+  @override
+  String get howShipped => 'العتبة المعتمدة';
+
+  @override
+  String get howResetShipped => 'العودة إلى العتبة المعتمدة';
+
+  @override
+  String get howAxisCoverage => 'نسبة المُجاب عنها';
+
+  @override
+  String get howAxisAccuracy => 'الصحيح من المُجاب عنها';
+
+  @override
+  String howChartSemantics(String t, String coverage, String accuracy) {
+    return 'مخطط الإجابات الصحيحة مقابل نسبة المُجاب عنها. عند العتبة $t: أُجيب عن $coverage، والصحيح $accuracy.';
+  }
+
+  @override
+  String get howTradeoffNote =>
+      'هذه الرقع تشبه بيانات التدريب. في مختبرات أو صبغات أو ماسحات أخرى يُجاب عن رقع أقل وتزيد الإجابات الخاطئة.';
+
+  @override
+  String get cardTitle => 'بطاقة النموذج';
+
+  @override
+  String get cardSubtitle =>
+      'الاستخدام المقصود والبيانات والأداء المقيس والقيود';
+
+  @override
+  String get cardFailed => 'تعذّر تحميل بيانات بطاقة النموذج.';
+
+  @override
+  String get cardIntendedTitle => 'الاستخدام المقصود';
+
+  @override
+  String get cardIntendedBody =>
+      'عرض بحثي وتعليمي: يُظهر كيف تصنّف شبكة صغيرة رقعًا بحجم 64×64 من نسيج القولون والمستقيم المصبوغ بـ H&E دون اتصال، ومتى تمتنع عن الإجابة.';
+
+  @override
+  String get cardNotIntendedTitle => 'غير مخصّص لـ';
+
+  @override
+  String get cardNotIntended1 => 'التشخيص أو الفحص أو أي قرار يخص مريضًا.';
+
+  @override
+  String get cardNotIntended2 =>
+      'الشرائح الكاملة أو الأعضاء الأخرى أو الصبغات الأخرى أو المقاطع المجمّدة.';
+
+  @override
+  String get cardNotIntended3 =>
+      'الصور التي لا تشبه رقع PathMNIST: لم يرها النموذج قط، وقد يخطئ فيها بثقة.';
+
+  @override
+  String get cardDataTitle => 'بيانات التدريب';
+
+  @override
+  String cardDataBody(String dataset, String source, String licence) {
+    return '$dataset، مأخوذة من $source. الترخيص: $licence.';
+  }
+
+  @override
+  String cardSplits(String train, String val, String test) {
+    return '$train رقعة للتدريب و$val للتحقق و$test للاختبار. رقع الاختبار من مرضى غير مرضى رقع التدريب.';
+  }
+
+  @override
+  String get cardMetricsTitle => 'الأداء المقيس';
+
+  @override
+  String get cardAccuracy => 'الدقة على الاختبار';
+
+  @override
+  String cardAccuracyValue(String fp32, String int8, String n) {
+    return '$fp32 (fp32)، $int8 (int8) على $n رقعة';
+  }
+
+  @override
+  String get cardAgreement => 'توافق int8 مع fp32';
+
+  @override
+  String get cardSelective => 'عند العتبة المعتمدة';
+
+  @override
+  String get cardEce => 'خطأ المعايرة (ECE، 15 فئة)';
+
+  @override
+  String cardEceValue(String plain, String scaled, String t) {
+    return '$plain عند T = 1، و$scaled عند T = $t';
+  }
+
+  @override
+  String get cardEceNote =>
+      'مقيس على رقع الاختبار. حُدّدت الحرارة على رقع التحقق لضبط الامتناع، وعلى مجموعة الاختبار هذه لا تخفّض خطأ المعايرة.';
+
+  @override
+  String get cardRecallTitle => 'الاستدعاء لكل صنف (مجموعة الاختبار)';
+
+  @override
+  String get cardRecallNote =>
+      'نسبة رقع الاختبار من كل صنف التي يصنّفها النموذج صحيحًا، قبل الامتناع.';
+
+  @override
+  String cardRecallSemantics(String name, String recall) {
+    return '$name: الاستدعاء $recall';
+  }
+
+  @override
+  String get cardConfusionsTitle => 'الالتباسات المعروفة';
+
+  @override
+  String get cardConfusionsBody =>
+      'يتشابه العضل الأملس والسدى عند 64×64 بكسل: كلاهما حزم من خلايا وردية مغزلية الشكل. أكبر الالتباسات على مجموعة الاختبار:';
+
+  @override
+  String cardConfusionRow(String source, String target, String rate) {
+    return '$source يُصنَّف $target: $rate من رقعه';
+  }
+
+  @override
+  String get cardShiftTitle => 'تحت تغيّر الصبغة والماسح';
+
+  @override
+  String get cardShiftBody =>
+      'تغيّرات محاكاة على رقع الاختبار (المستويات 1 إلى 3)، النموذج نفسه في PyTorch، العتبة المعتمدة.';
+
+  @override
+  String get cardShiftCondition => 'الحالة';
+
+  @override
+  String get cardShiftAccuracy => 'الدقة';
+
+  @override
+  String get cardShiftAnswered => 'أُجيب';
+
+  @override
+  String get cardShiftWrong => 'خطأ بين المُجاب';
+
+  @override
+  String get shiftClean => 'دون تغيير';
+
+  @override
+  String shiftStain(int level) {
+    return 'الصبغة $level';
+  }
+
+  @override
+  String shiftBlur(int level) {
+    return 'التمويه $level';
+  }
+
+  @override
+  String shiftJpeg(int level) {
+    return 'JPEG $level';
+  }
+
+  @override
+  String shiftNoise(int level) {
+    return 'الضوضاء $level';
+  }
+
+  @override
+  String get cardLimitsTitle => 'القيود';
+
+  @override
+  String get cardLimit1 =>
+      'دُرّب واختُبر على مجموعة بيانات عامة واحدة، ولم يُتحقق منه سريريًا قط.';
+
+  @override
+  String get cardLimit2 => 'يرى 64×64 بكسل فقط، دون أي سياق من النسيج المحيط.';
+
+  @override
+  String get cardLimit3 =>
+      'ضُبطت العتبة على رقع التحقق. في المصادر الجديدة يُجاب عن رقع أقل وتزيد الإجابات الخاطئة (انظر جدول التغيّر).';
+
+  @override
+  String get cardLimit4 =>
+      'تُظهر خريطة الأدلة أين نظر النموذج، لا لماذا، ولا أين توجد آفة.';
+
+  @override
+  String get cardEthicsTitle => 'ملاحظات أخلاقية';
+
+  @override
+  String get cardEthics1 =>
+      'ليس جهازًا طبيًا. الامتناع مقصود: الأفضل أن يقول التطبيق «غير متأكد» بدل أن يخمّن.';
+
+  @override
+  String get cardEthics2 =>
+      'كل شيء يعمل على الهاتف، ولا تغادره أي صورة إلا إذا شاركتها.';
+
+  @override
+  String get cardEthics3 =>
+      'الرقع من مجموعة بيانات عامة مجهولة الهوية، والفضل لمؤلفيها (Kather وآخرون 2019؛ Yang وآخرون، MedMNIST v2).';
+
+  @override
+  String get cardVersionTitle => 'الإصدار';
+
+  @override
+  String get cardSourcesNote =>
+      'كل رقم في هذه الصفحة مقروء من ملفات مرفقة بالتطبيق: results/export_report.json وresults/tta_report.json وassets/atlas/atlas.json وassets/model_card/risk_coverage.json.';
 }

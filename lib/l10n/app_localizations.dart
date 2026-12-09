@@ -1225,6 +1225,618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {rows}×{cols} tissue map'**
   String savedMapSemantics(int rows, int cols);
+
+  /// No description provided for @howTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get howTitle;
+
+  /// No description provided for @howSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow one real tile through the model, step by step'**
+  String get howSubtitle;
+
+  /// No description provided for @howLink.
+  ///
+  /// In en, this message translates to:
+  /// **'How does this work?'**
+  String get howLink;
+
+  /// No description provided for @howIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'One real tile from the demo mosaic, followed through every step the app takes. The pictures and numbers below are computed now, on this phone. Tap another tile in the photo to follow it instead.'**
+  String get howIntro;
+
+  /// No description provided for @howModelLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model…'**
+  String get howModelLoading;
+
+  /// No description provided for @howFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not run the walkthrough.'**
+  String get howFailed;
+
+  /// No description provided for @howStepPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo'**
+  String get howStepPhoto;
+
+  /// No description provided for @howStepPhotoBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The demo mosaic: {count} real PathMNIST test tiles on a {grid}×{grid} grid, {width}×{height} pixels. It is a mosaic, not a slide. The framed tile is the one followed below.'**
+  String howStepPhotoBody(int count, int grid, int width, int height);
+
+  /// No description provided for @howCellSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile {n} of {total}, true label {label}'**
+  String howCellSemantics(int n, int total, String label);
+
+  /// No description provided for @howStepCrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Crop'**
+  String get howStepCrop;
+
+  /// No description provided for @howStepCropBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The framed square is cut out of the photo: {px}×{px} pixels here. With your own photo you frame the square yourself.'**
+  String howStepCropBody(int px);
+
+  /// No description provided for @howTrueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'True label: {name}'**
+  String howTrueLabel(String name);
+
+  /// No description provided for @howStepResize.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize to {size}×{size}'**
+  String howStepResize(int size);
+
+  /// No description provided for @howStepResizeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The square is reduced to {size}×{size} pixels by averaging each block of pixels. This tile already has that size, so nothing changes; a camera photo loses most of its detail here. This is exactly what the network sees.'**
+  String howStepResizeBody(int size);
+
+  /// No description provided for @howStepNormalise.
+  ///
+  /// In en, this message translates to:
+  /// **'Normalise'**
+  String get howStepNormalise;
+
+  /// No description provided for @howStepNormaliseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Each colour channel becomes numbers: x = rgb / 255 − 0.5, so every value lies between −0.5 and 0.5. There is no stain normalisation and no per-channel mean or standard deviation.'**
+  String get howStepNormaliseBody;
+
+  /// No description provided for @howNormaliseRange.
+  ///
+  /// In en, this message translates to:
+  /// **'This tile: from {min} to {max}'**
+  String howNormaliseRange(String min, String max);
+
+  /// No description provided for @howChannelRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get howChannelRed;
+
+  /// No description provided for @howChannelGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get howChannelGreen;
+
+  /// No description provided for @howChannelBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get howChannelBlue;
+
+  /// No description provided for @howChannelSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{channel} channel of the tile, as the network receives it'**
+  String howChannelSemantics(String channel);
+
+  /// No description provided for @howStepCnn.
+  ///
+  /// In en, this message translates to:
+  /// **'The network (SmallCNN)'**
+  String get howStepCnn;
+
+  /// No description provided for @howStepCnnBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Three blocks halve the size while adding channels. Global average pooling and one linear layer then give one score per class. {params} parameters in all.'**
+  String howStepCnnBody(String params);
+
+  /// No description provided for @howLayerInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Input tile'**
+  String get howLayerInput;
+
+  /// No description provided for @howLayerBlock.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {n}: 2 × (conv 3×3, batch norm, ReLU), then max pool 2×2'**
+  String howLayerBlock(int n);
+
+  /// No description provided for @howLayerPool.
+  ///
+  /// In en, this message translates to:
+  /// **'Global average pooling'**
+  String get howLayerPool;
+
+  /// No description provided for @howLayerLinear.
+  ///
+  /// In en, this message translates to:
+  /// **'Linear layer (dropout only in training)'**
+  String get howLayerLinear;
+
+  /// No description provided for @howLayerCam.
+  ///
+  /// In en, this message translates to:
+  /// **'Same linear layer at each position: the evidence map'**
+  String get howLayerCam;
+
+  /// No description provided for @howStepLogits.
+  ///
+  /// In en, this message translates to:
+  /// **'Logits'**
+  String get howStepLogits;
+
+  /// No description provided for @howStepLogitsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The network\'s raw output: one score per class, in any range. Higher means more in favour; only the differences between scores matter.'**
+  String get howStepLogitsBody;
+
+  /// No description provided for @howStepTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Temperature scaling'**
+  String get howStepTemperature;
+
+  /// No description provided for @howStepTemperatureBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The scores are divided by T = {t} before the next step. T was fitted on validation tiles. Below 1 it makes the probabilities a little more decisive; it never changes which class is on top.'**
+  String howStepTemperatureBody(String t);
+
+  /// No description provided for @howStepSoftmax.
+  ///
+  /// In en, this message translates to:
+  /// **'Softmax'**
+  String get howStepSoftmax;
+
+  /// No description provided for @howStepSoftmaxBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Softmax turns the scores into probabilities that add up to 100%. Top three classes, without and with the temperature:'**
+  String get howStepSoftmaxBody;
+
+  /// No description provided for @howWithoutT.
+  ///
+  /// In en, this message translates to:
+  /// **'Without temperature (T = 1)'**
+  String get howWithoutT;
+
+  /// No description provided for @howWithT.
+  ///
+  /// In en, this message translates to:
+  /// **'With T = {t}'**
+  String howWithT(String t);
+
+  /// No description provided for @howStepThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get howStepThreshold;
+
+  /// No description provided for @howStepThresholdBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The app names a class only if the top probability is at least {threshold}. Otherwise it abstains. The line on each bar is the threshold.'**
+  String howStepThresholdBody(String threshold);
+
+  /// No description provided for @howAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers: {name} ({p})'**
+  String howAnswer(String name, String p);
+
+  /// No description provided for @howAbstain.
+  ///
+  /// In en, this message translates to:
+  /// **'Abstains: uncertain, refer to a pathologist ({p} is below the threshold)'**
+  String howAbstain(String p);
+
+  /// No description provided for @howStepEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence map'**
+  String get howStepEvidence;
+
+  /// No description provided for @howStepEvidenceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The same final layer, applied at each of the {n}×{n} positions before pooling, shows where the evidence for a class came from. For this network it equals Grad-CAM. It shows where the model looked, not where a lesion is.'**
+  String howStepEvidenceBody(int n);
+
+  /// No description provided for @howTradeoffTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move the threshold'**
+  String get howTradeoffTitle;
+
+  /// No description provided for @howTradeoffBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on all {n} PathMNIST test tiles with the shipped {variant} model. A higher threshold answers fewer tiles and is right more often on those it answers.'**
+  String howTradeoffBody(String n, String variant);
+
+  /// No description provided for @howThresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get howThresholdLabel;
+
+  /// No description provided for @howCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get howCoverage;
+
+  /// No description provided for @howCoverageValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{share} ({count} of {total})'**
+  String howCoverageValue(String share, String count, String total);
+
+  /// No description provided for @howSelectiveAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct among answered'**
+  String get howSelectiveAccuracy;
+
+  /// No description provided for @howShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Shipped threshold'**
+  String get howShipped;
+
+  /// No description provided for @howResetShipped.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the shipped threshold'**
+  String get howResetShipped;
+
+  /// No description provided for @howAxisCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share answered'**
+  String get howAxisCoverage;
+
+  /// No description provided for @howAxisAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct among answered'**
+  String get howAxisAccuracy;
+
+  /// No description provided for @howChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart of correct answers against share answered. At threshold {t}: {coverage} answered, {accuracy} correct.'**
+  String howChartSemantics(String t, String coverage, String accuracy);
+
+  /// No description provided for @howTradeoffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These tiles resemble the training data. On other labs, stains or scanners, fewer tiles are answered and more answers are wrong.'**
+  String get howTradeoffNote;
+
+  /// No description provided for @cardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Model card'**
+  String get cardTitle;
+
+  /// No description provided for @cardSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intended use, data, measured performance and limitations'**
+  String get cardSubtitle;
+
+  /// No description provided for @cardFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the model card data.'**
+  String get cardFailed;
+
+  /// No description provided for @cardIntendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Intended use'**
+  String get cardIntendedTitle;
+
+  /// No description provided for @cardIntendedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'A research and teaching demo: it shows how a small network classifies 64×64 H&E tiles of colorectal tissue offline, and when it declines to answer.'**
+  String get cardIntendedBody;
+
+  /// No description provided for @cardNotIntendedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not intended for'**
+  String get cardNotIntendedTitle;
+
+  /// No description provided for @cardNotIntended1.
+  ///
+  /// In en, this message translates to:
+  /// **'Diagnosis, screening, or any decision about a patient.'**
+  String get cardNotIntended1;
+
+  /// No description provided for @cardNotIntended2.
+  ///
+  /// In en, this message translates to:
+  /// **'Whole slides, other organs, other stains, or frozen sections.'**
+  String get cardNotIntended2;
+
+  /// No description provided for @cardNotIntended3.
+  ///
+  /// In en, this message translates to:
+  /// **'Images unlike PathMNIST tiles: the model has never seen them and can be confidently wrong.'**
+  String get cardNotIntended3;
+
+  /// No description provided for @cardDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Training data'**
+  String get cardDataTitle;
+
+  /// No description provided for @cardDataBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{dataset}, from {source}. Licence: {licence}.'**
+  String cardDataBody(String dataset, String source, String licence);
+
+  /// No description provided for @cardSplits.
+  ///
+  /// In en, this message translates to:
+  /// **'{train} training, {val} validation and {test} test tiles. The test tiles come from different patients than the training tiles.'**
+  String cardSplits(String train, String val, String test);
+
+  /// No description provided for @cardMetricsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured performance'**
+  String get cardMetricsTitle;
+
+  /// No description provided for @cardAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Test accuracy'**
+  String get cardAccuracy;
+
+  /// No description provided for @cardAccuracyValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{fp32} (fp32), {int8} (int8) on {n} tiles'**
+  String cardAccuracyValue(String fp32, String int8, String n);
+
+  /// No description provided for @cardAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'int8 agrees with fp32'**
+  String get cardAgreement;
+
+  /// No description provided for @cardSelective.
+  ///
+  /// In en, this message translates to:
+  /// **'At the shipped threshold'**
+  String get cardSelective;
+
+  /// No description provided for @cardEce.
+  ///
+  /// In en, this message translates to:
+  /// **'Calibration error (ECE, 15 bins)'**
+  String get cardEce;
+
+  /// No description provided for @cardEceValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{plain} at T = 1, {scaled} at T = {t}'**
+  String cardEceValue(String plain, String scaled, String t);
+
+  /// No description provided for @cardEceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured on the test tiles. The temperature was fitted on validation tiles to set the abstention; on this test set it does not lower the calibration error.'**
+  String get cardEceNote;
+
+  /// No description provided for @cardRecallTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall per class (test set)'**
+  String get cardRecallTitle;
+
+  /// No description provided for @cardRecallNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Share of each class\'s test tiles the model labels correctly, before abstention.'**
+  String get cardRecallNote;
+
+  /// No description provided for @cardRecallSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: recall {recall}'**
+  String cardRecallSemantics(String name, String recall);
+
+  /// No description provided for @cardConfusionsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Known confusions'**
+  String get cardConfusionsTitle;
+
+  /// No description provided for @cardConfusionsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Smooth muscle and stroma look alike at 64×64 pixels: both are bands of pink, spindle-shaped cells. The largest mix-ups on the test set:'**
+  String get cardConfusionsBody;
+
+  /// No description provided for @cardConfusionRow.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} taken for {target}: {rate} of its tiles'**
+  String cardConfusionRow(String source, String target, String rate);
+
+  /// No description provided for @cardShiftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Under stain and scanner shift'**
+  String get cardShiftTitle;
+
+  /// No description provided for @cardShiftBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Simulated shifts of the test tiles (levels 1 to 3), same model in PyTorch, shipped threshold.'**
+  String get cardShiftBody;
+
+  /// No description provided for @cardShiftCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get cardShiftCondition;
+
+  /// No description provided for @cardShiftAccuracy.
+  ///
+  /// In en, this message translates to:
+  /// **'Accuracy'**
+  String get cardShiftAccuracy;
+
+  /// No description provided for @cardShiftAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get cardShiftAnswered;
+
+  /// No description provided for @cardShiftWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong among answered'**
+  String get cardShiftWrong;
+
+  /// No description provided for @shiftClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean'**
+  String get shiftClean;
+
+  /// No description provided for @shiftStain.
+  ///
+  /// In en, this message translates to:
+  /// **'Stain {level}'**
+  String shiftStain(int level);
+
+  /// No description provided for @shiftBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur {level}'**
+  String shiftBlur(int level);
+
+  /// No description provided for @shiftJpeg.
+  ///
+  /// In en, this message translates to:
+  /// **'JPEG {level}'**
+  String shiftJpeg(int level);
+
+  /// No description provided for @shiftNoise.
+  ///
+  /// In en, this message translates to:
+  /// **'Noise {level}'**
+  String shiftNoise(int level);
+
+  /// No description provided for @cardLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limitations'**
+  String get cardLimitsTitle;
+
+  /// No description provided for @cardLimit1.
+  ///
+  /// In en, this message translates to:
+  /// **'Trained and tested on one public dataset; never validated clinically.'**
+  String get cardLimit1;
+
+  /// No description provided for @cardLimit2.
+  ///
+  /// In en, this message translates to:
+  /// **'It sees 64×64 pixels only: no context from the surrounding tissue.'**
+  String get cardLimit2;
+
+  /// No description provided for @cardLimit3.
+  ///
+  /// In en, this message translates to:
+  /// **'The threshold was set on validation tiles. On new sources fewer tiles are answered and more answers are wrong (see the shift table).'**
+  String get cardLimit3;
+
+  /// No description provided for @cardLimit4.
+  ///
+  /// In en, this message translates to:
+  /// **'The evidence map shows where the model looked, not why, and not where a lesion is.'**
+  String get cardLimit4;
+
+  /// No description provided for @cardEthicsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ethical notes'**
+  String get cardEthicsTitle;
+
+  /// No description provided for @cardEthics1.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a medical device. Abstaining is intended: the app should say “uncertain” rather than guess.'**
+  String get cardEthics1;
+
+  /// No description provided for @cardEthics2.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything runs on the phone; no image leaves it unless you share it.'**
+  String get cardEthics2;
+
+  /// No description provided for @cardEthics3.
+  ///
+  /// In en, this message translates to:
+  /// **'The tiles come from a public, de-identified dataset; credit goes to its authors (Kather et al. 2019; Yang et al., MedMNIST v2).'**
+  String get cardEthics3;
+
+  /// No description provided for @cardVersionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get cardVersionTitle;
+
+  /// No description provided for @cardSourcesNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json.'**
+  String get cardSourcesNote;
 }
 
 class _AppLocalizationsDelegate

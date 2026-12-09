@@ -73,6 +73,10 @@ flutter:
     - assets/demo/
     - assets/atlas/
     - assets/brand/
+    - assets/model_card/
+    # Measured numbers shown on the model card (read at runtime).
+    - results/export_report.json
+    - results/tta_report.json
     - assets/fonts/OFL.txt
 
   # IBM Plex Sans Arabic (SIL Open Font License 1.1, assets/fonts/OFL.txt):
