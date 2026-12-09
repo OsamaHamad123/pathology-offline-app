@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../domain/entities/prediction.dart';
+import 'class_colors.dart';
 import 'formatters.dart';
 
 /// All class probabilities, highest first, with the abstain threshold drawn
@@ -10,10 +11,14 @@ class ProbabilityBars extends StatelessWidget {
     super.key,
     required this.prediction,
     required this.classes,
+    this.limit,
   });
 
   final Prediction prediction;
   final List<String> classes;
+
+  /// Show only the top [limit] classes; null shows all.
+  final int? limit;
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,7 @@ class ProbabilityBars extends StatelessWidget {
     final top = prediction.topIndex;
     return Column(
       children: [
-        for (final i in prediction.ranking)
+        for (final i in prediction.ranking.take(limit ?? classes.length))
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Semantics(
@@ -35,6 +40,15 @@ class ProbabilityBars extends StatelessWidget {
                 children: [
                   Row(
                     children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: classColor(classes[i]),
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           className(context, classes[i]),

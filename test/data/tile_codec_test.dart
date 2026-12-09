@@ -71,4 +71,69 @@ void main() {
   test('garbage bytes fail with FormatException', () {
     expect(() => TileCodec.normalise(png.sublist(0, 10)), throwsA(anything));
   });
+
+  group('extractGrid', () {
+    // 2 x 2 quadrants: red, green / blue, white; 100 x 100.
+    final quads = img.Image(width: 100, height: 100);
+    final colours = [
+      img.ColorRgb8(255, 0, 0),
+      img.ColorRgb8(0, 255, 0),
+      img.ColorRgb8(0, 0, 255),
+      img.ColorRgb8(255, 255, 255),
+    ];
+    for (var q = 0; q < 4; q++) {
+      img.fillRect(
+        quads,
+        x1: (q % 2) * 50,
+        y1: (q ~/ 2) * 50,
+        x2: (q % 2) * 50 + 49,
+        y2: (q ~/ 2) * 50 + 49,
+        color: colours[q],
+      );
+    }
+    final quadPng = img.encodePng(quads);
+    const all = CropRegion(left: 0, top: 0, width: 1, height: 1);
+
+    test('cells come row by row and each is uniform', () {
+      final tiles = TileCodec.extractGrid(quadPng, all, 2, 16);
+      expect(tiles, hasLength(4));
+      const expected = [
+        [255, 0, 0],
+        [0, 255, 0],
+        [0, 0, 255],
+        [255, 255, 255],
+      ];
+      for (var q = 0; q < 4; q++) {
+        expect(tiles[q].size, 16);
+        for (var i = 0; i < 16 * 16; i++) {
+          expect(tiles[q].rgb.sublist(3 * i, 3 * i + 3), expected[q]);
+        }
+      }
+    });
+
+    test('uneven splits still cover the region without gaps', () {
+      // 100 px into 3 cells: 33/34/33 px. Every cell must be full size.
+      final tiles = TileCodec.extractGrid(quadPng, all, 3, 8);
+      expect(tiles, hasLength(9));
+      expect(tiles.every((t) => t.size == 8), isTrue);
+      // The centre cell straddles all four quadrants: not a single colour.
+      final centre = tiles[4].rgb;
+      expect(
+        centre.sublist(0, 3),
+        isNot(equals(centre.sublist(centre.length - 3))),
+      );
+    });
+
+    test('a region smaller than the grid is rejected', () {
+      expect(
+        () => TileCodec.extractGrid(
+          quadPng,
+          const CropRegion(left: 0, top: 0, width: 0.02, height: 0.02),
+          4,
+          8,
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
 }

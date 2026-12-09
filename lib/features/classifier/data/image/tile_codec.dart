@@ -31,9 +31,49 @@ abstract final class TileCodec {
   /// Crops a normalised region and resizes it to size x size with area
   /// averaging (the right filter for shrinking: it does not alias).
   static RgbTile extract(Uint8List encoded, CropRegion r, int size) {
+    final image = _decodeUpright(encoded);
+    final (:x, :y, :w, :h) = _pixels(image, r);
+    return _cell(image, x, y, w, h, size);
+  }
+
+  /// Splits a normalised region into grid x grid cells, row by row, each
+  /// resized like [extract]. Cell edges are rounded so cells tile the region
+  /// exactly, with no gap or overlap.
+  static List<RgbTile> extractGrid(
+    Uint8List encoded,
+    CropRegion r,
+    int grid,
+    int size,
+  ) {
+    if (grid < 1) throw ArgumentError.value(grid, 'grid');
+    final image = _decodeUpright(encoded);
+    final (:x, :y, :w, :h) = _pixels(image, r);
+    if (w < grid || h < grid) {
+      throw ArgumentError('region of ${w}x$h px is too small for $grid cells');
+    }
+    int edge(int origin, int length, int i) =>
+        origin + (length * i / grid).round();
+    return [
+      for (var row = 0; row < grid; row++)
+        for (var col = 0; col < grid; col++)
+          _cell(
+            image,
+            edge(x, w, col),
+            edge(y, h, row),
+            edge(x, w, col + 1) - edge(x, w, col),
+            edge(y, h, row + 1) - edge(y, h, row),
+            size,
+          ),
+    ];
+  }
+
+  static img.Image _decodeUpright(Uint8List encoded) {
     final decoded = img.decodeImage(encoded);
     if (decoded == null) throw const FormatException('unsupported image');
-    final image = img.bakeOrientation(decoded);
+    return img.bakeOrientation(decoded);
+  }
+
+  static ({int x, int y, int w, int h}) _pixels(img.Image image, CropRegion r) {
     final x = (r.left * image.width).round().clamp(0, image.width - 1);
     final y = (r.top * image.height).round().clamp(0, image.height - 1);
     final w = math
@@ -42,6 +82,10 @@ abstract final class TileCodec {
     final h = math
         .max(1, (r.height * image.height).round())
         .clamp(1, image.height - y);
+    return (x: x, y: y, w: w, h: h);
+  }
+
+  static RgbTile _cell(img.Image image, int x, int y, int w, int h, int size) {
     var tile = img.copyCrop(image, x: x, y: y, width: w, height: h);
     if (tile.width != size || tile.height != size) {
       tile = img.copyResize(

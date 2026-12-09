@@ -12,27 +12,63 @@
   "retry": "Retry",
   "untrainedWarning": "Untrained model (random weights): outputs are meaningless. This build only tests the pipeline.",
   "modelVersion": "Version {version}",
-  "@modelVersion": {"placeholders": {"version": {"type": "String"}}},
+  "@modelVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
   "fromCamera": "Camera",
   "fromGallery": "Gallery",
   "pickHint": "Take or choose a photo of an H&E-stained slide, then frame a region of tissue.",
-  "samplesTitle": "Or try a sample tile",
-  "samplesSubtitle": "64×64 tiles from the PathMNIST test set",
+  "samplesTitle": "Sample tiles",
+  "samplesSubtitle": "64×64 tiles from the PathMNIST test set, true label shown",
   "working": "Running on this device…",
   "cropTitle": "Choose a region",
   "cropHint": "Pinch and drag so the square is filled with tissue. It will be resized to {size}×{size} pixels.",
-  "@cropHint": {"placeholders": {"size": {"type": "int"}}},
+  "@cropHint": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "cropReset": "Reset",
   "cropAnalyse": "Analyse",
   "resultTitle": "Result",
   "verdictConfident": "Most likely",
   "verdictUncertain": "Uncertain — refer to a pathologist",
   "verdictUncertainBody": "The model's confidence ({confidence}) is below the threshold ({threshold}), so it abstains instead of guessing.",
-  "@verdictUncertainBody": {"placeholders": {"confidence": {"type": "String"}, "threshold": {"type": "String"}}},
+  "@verdictUncertainBody": {
+    "placeholders": {
+      "confidence": {
+        "type": "String"
+      },
+      "threshold": {
+        "type": "String"
+      }
+    }
+  },
   "bestGuess": "Best guess if forced: {label} ({confidence})",
-  "@bestGuess": {"placeholders": {"label": {"type": "String"}, "confidence": {"type": "String"}}},
+  "@bestGuess": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "confidence": {
+        "type": "String"
+      }
+    }
+  },
   "confidenceLabel": "Confidence {value}",
-  "@confidenceLabel": {"placeholders": {"value": {"type": "String"}}},
+  "@confidenceLabel": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "probabilities": "Class probabilities",
   "thresholdMarker": "threshold",
   "inputTile": "Model input",
@@ -40,7 +76,13 @@
   "latencyTotal": "Total",
   "variantLabel": "Model",
   "ms": "{value} ms",
-  "@ms": {"placeholders": {"value": {"type": "String"}}},
+  "@ms": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "historyTitle": "History",
   "historyEmpty": "No results yet. Classified tiles are saved here, on this device only.",
   "historyClear": "Clear history",
@@ -65,11 +107,23 @@
   "aboutParameters": "Parameters",
   "aboutInput": "Input",
   "aboutInputValue": "{size}×{size} RGB, NCHW",
-  "@aboutInputValue": {"placeholders": {"size": {"type": "int"}}},
+  "@aboutInputValue": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
   "aboutPreprocessing": "Preprocessing",
   "aboutThreshold": "Abstain threshold",
   "aboutThresholdPlaceholder": "{value} (placeholder, not yet calibrated)",
-  "@aboutThresholdPlaceholder": {"placeholders": {"value": {"type": "String"}}},
+  "@aboutThresholdPlaceholder": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "aboutSource": "Weights",
   "aboutVariantTitle": "Runtime variant",
   "aboutVariantBody": "int8 is the same network with quantised weights and activations: smaller and usually faster, with a tiny numeric difference.",
@@ -92,5 +146,104 @@
   "classSmoothMuscle": "Smooth muscle",
   "classNormalMucosa": "Normal mucosa",
   "classStroma": "Cancer-associated stroma",
-  "classTumour": "Tumour epithelium"
+  "classTumour": "Tumour epithelium",
+  "homeTagline": "On-device tissue classifier",
+  "analyseTitle": "Analyse a photo",
+  "cameraCaption": "Photograph a slide",
+  "galleryCaption": "Use a saved photo",
+  "demoMapTitle": "Tissue map demo",
+  "demoMapBody": "Map a 6×6 mosaic of real test tiles and compare it with the true labels.",
+  "newBadge": "New",
+  "cropModeSingle": "Single tile",
+  "cropModeMap": "Tissue map",
+  "cropMap": "Map tissue",
+  "cropMapHint": "The square is split into {grid}×{grid} tiles; each is resized to {size}×{size} pixels and classified on its own.",
+  "@cropMapHint": {
+    "placeholders": {
+      "grid": {
+        "type": "int"
+      },
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "mapTitle": "Tissue map",
+  "mapRunning": "Classifying tile {done} of {total}…",
+  "@mapRunning": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "mapViewModel": "Model",
+  "mapViewTruth": "True labels",
+  "mapOpacity": "Overlay",
+  "mapTiles": "Tiles",
+  "mapPerTile": "Per tile",
+  "mapAgreement": "Agreement with the true labels on confident tiles: {value}",
+  "@mapAgreement": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "mapAgreementNone": "No confident tiles to compare with the true labels.",
+  "mapMosaicNote": "A mosaic of separate test tiles, not a real slide.",
+  "mapTapHint": "Tap a tile to see its probabilities.",
+  "mapCellTitle": "Row {row}, column {col}",
+  "@mapCellTitle": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "col": {
+        "type": "int"
+      }
+    }
+  },
+  "mapTrueLabel": "True label: {label}",
+  "@mapTrueLabel": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "showAllClasses": "Show all {count} classes",
+  "@showAllClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showFewerClasses": "Show top {count}",
+  "@showFewerClasses": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "gaugeLabel": "confidence",
+  "onboarding1Title": "Tissue classification, on your phone",
+  "onboarding1Body": "A small neural network sorts a tile of colorectal tissue (H&E stain) into one of nine types. It runs entirely on this device: no image is uploaded.",
+  "onboarding2Title": "It says when it is not sure",
+  "onboarding2Body": "When the model's confidence is below a threshold, it does not guess. It shows “Uncertain — refer to a pathologist” instead.",
+  "onboarding3Title": "A research demo, not a diagnosis",
+  "onboardingAccept": "I understand this app must not be used for diagnosis or patient care.",
+  "onboardingNext": "Next",
+  "onboardingStart": "Get started",
+  "aboutAppearance": "Appearance",
+  "aboutTheme": "Theme",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "verdictAbstains": "The model abstains"
 }

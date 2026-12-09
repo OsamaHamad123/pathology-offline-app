@@ -4,21 +4,26 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../features/classifier/presentation/cubit/classify_cubit.dart';
 import '../features/classifier/presentation/cubit/history_cubit.dart';
-import '../features/classifier/presentation/cubit/locale_cubit.dart';
 import '../features/classifier/presentation/cubit/model_cubit.dart';
 import '../features/classifier/presentation/pages/home_shell.dart';
+import '../features/settings/domain/app_settings.dart';
+import '../features/settings/presentation/onboarding_page.dart';
+import '../features/settings/presentation/settings_cubit.dart';
 import '../l10n/app_localizations.dart';
 import 'di.dart';
 import 'theme.dart';
 
 class PathologyApp extends StatelessWidget {
-  const PathologyApp({super.key});
+  const PathologyApp({super.key, this.initialSettings = const AppSettings()});
+
+  final AppSettings initialSettings;
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => ModelCubit(sl())..load()),
+        // Not lazy: the model loads while the introduction is on screen.
+        BlocProvider(lazy: false, create: (_) => ModelCubit(sl())..load()),
         BlocProvider(
           create: (_) => HistoryCubit(
             getHistory: sl(),
@@ -36,15 +41,16 @@ class PathologyApp extends StatelessWidget {
             saveToHistory: sl(),
           ),
         ),
-        BlocProvider(create: (_) => LocaleCubit()),
+        BlocProvider(create: (_) => SettingsCubit(sl(), initialSettings)),
       ],
-      child: BlocBuilder<LocaleCubit, Locale?>(
-        builder: (context, locale) => MaterialApp(
+      child: BlocBuilder<SettingsCubit, AppSettings>(
+        builder: (context, settings) => MaterialApp(
           onGenerateTitle: (c) => AppLocalizations.of(c).appTitle,
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
           darkTheme: AppTheme.dark(),
-          locale: locale,
+          themeMode: context.read<SettingsCubit>().themeMode,
+          locale: context.read<SettingsCubit>().locale,
           localizationsDelegates: const [
             AppLocalizations.delegate,
             GlobalMaterialLocalizations.delegate,
@@ -52,7 +58,12 @@ class PathologyApp extends StatelessWidget {
             GlobalCupertinoLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: HomeShell(samples: sl()),
+          home: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: settings.onboardingDone
+                ? HomeShell(samples: sl(), demo: sl())
+                : const OnboardingPage(),
+          ),
         ),
       ),
     );

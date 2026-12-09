@@ -191,13 +191,13 @@ abstract class AppLocalizations {
   /// No description provided for @samplesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Or try a sample tile'**
+  /// **'Sample tiles'**
   String get samplesTitle;
 
   /// No description provided for @samplesSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'64×64 tiles from the PathMNIST test set'**
+  /// **'64×64 tiles from the PathMNIST test set, true label shown'**
   String get samplesSubtitle;
 
   /// No description provided for @working.
@@ -607,6 +607,252 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tumour epithelium'**
   String get classTumour;
+
+  /// No description provided for @homeTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device tissue classifier'**
+  String get homeTagline;
+
+  /// No description provided for @analyseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse a photo'**
+  String get analyseTitle;
+
+  /// No description provided for @cameraCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph a slide'**
+  String get cameraCaption;
+
+  /// No description provided for @galleryCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a saved photo'**
+  String get galleryCaption;
+
+  /// No description provided for @demoMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tissue map demo'**
+  String get demoMapTitle;
+
+  /// No description provided for @demoMapBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Map a 6×6 mosaic of real test tiles and compare it with the true labels.'**
+  String get demoMapBody;
+
+  /// No description provided for @newBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get newBadge;
+
+  /// No description provided for @cropModeSingle.
+  ///
+  /// In en, this message translates to:
+  /// **'Single tile'**
+  String get cropModeSingle;
+
+  /// No description provided for @cropModeMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Tissue map'**
+  String get cropModeMap;
+
+  /// No description provided for @cropMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Map tissue'**
+  String get cropMap;
+
+  /// No description provided for @cropMapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The square is split into {grid}×{grid} tiles; each is resized to {size}×{size} pixels and classified on its own.'**
+  String cropMapHint(int grid, int size);
+
+  /// No description provided for @mapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tissue map'**
+  String get mapTitle;
+
+  /// No description provided for @mapRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Classifying tile {done} of {total}…'**
+  String mapRunning(int done, int total);
+
+  /// No description provided for @mapViewModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get mapViewModel;
+
+  /// No description provided for @mapViewTruth.
+  ///
+  /// In en, this message translates to:
+  /// **'True labels'**
+  String get mapViewTruth;
+
+  /// No description provided for @mapOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlay'**
+  String get mapOpacity;
+
+  /// No description provided for @mapTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles'**
+  String get mapTiles;
+
+  /// No description provided for @mapPerTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Per tile'**
+  String get mapPerTile;
+
+  /// No description provided for @mapAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'Agreement with the true labels on confident tiles: {value}'**
+  String mapAgreement(String value);
+
+  /// No description provided for @mapAgreementNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No confident tiles to compare with the true labels.'**
+  String get mapAgreementNone;
+
+  /// No description provided for @mapMosaicNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A mosaic of separate test tiles, not a real slide.'**
+  String get mapMosaicNote;
+
+  /// No description provided for @mapTapHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a tile to see its probabilities.'**
+  String get mapTapHint;
+
+  /// No description provided for @mapCellTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {col}'**
+  String mapCellTitle(int row, int col);
+
+  /// No description provided for @mapTrueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'True label: {label}'**
+  String mapTrueLabel(String label);
+
+  /// No description provided for @showAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} classes'**
+  String showAllClasses(int count);
+
+  /// No description provided for @showFewerClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Show top {count}'**
+  String showFewerClasses(int count);
+
+  /// No description provided for @gaugeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'confidence'**
+  String get gaugeLabel;
+
+  /// No description provided for @onboarding1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Tissue classification, on your phone'**
+  String get onboarding1Title;
+
+  /// No description provided for @onboarding1Body.
+  ///
+  /// In en, this message translates to:
+  /// **'A small neural network sorts a tile of colorectal tissue (H&E stain) into one of nine types. It runs entirely on this device: no image is uploaded.'**
+  String get onboarding1Body;
+
+  /// No description provided for @onboarding2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'It says when it is not sure'**
+  String get onboarding2Title;
+
+  /// No description provided for @onboarding2Body.
+  ///
+  /// In en, this message translates to:
+  /// **'When the model\'s confidence is below a threshold, it does not guess. It shows “Uncertain — refer to a pathologist” instead.'**
+  String get onboarding2Body;
+
+  /// No description provided for @onboarding3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'A research demo, not a diagnosis'**
+  String get onboarding3Title;
+
+  /// No description provided for @onboardingAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'I understand this app must not be used for diagnosis or patient care.'**
+  String get onboardingAccept;
+
+  /// No description provided for @onboardingNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get onboardingNext;
+
+  /// No description provided for @onboardingStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get onboardingStart;
+
+  /// No description provided for @aboutAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get aboutAppearance;
+
+  /// No description provided for @aboutTheme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get aboutTheme;
+
+  /// No description provided for @themeSystem.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeSystem;
+
+  /// No description provided for @themeLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeLight;
+
+  /// No description provided for @themeDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeDark;
+
+  /// No description provided for @verdictAbstains.
+  ///
+  /// In en, this message translates to:
+  /// **'The model abstains'**
+  String get verdictAbstains;
 }
 
 class _AppLocalizationsDelegate

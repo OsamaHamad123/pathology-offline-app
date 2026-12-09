@@ -26,3 +26,9 @@ class LoadSampleTile {
       _repo.loadSample(assetKey, size);
   Future<List<String>> keys() => _repo.sampleKeys();
 }
+
+class LoadDemoMosaic {
+  const LoadDemoMosaic(this._repo);
+  final ImageRepository _repo;
+  Future<Result<DemoMosaic>> call() => _repo.loadDemoMosaic();
+}

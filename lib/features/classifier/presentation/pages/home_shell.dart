@@ -10,8 +10,9 @@ import 'classify_page.dart';
 import 'history_page.dart';
 
 class HomeShell extends StatefulWidget {
-  const HomeShell({super.key, required this.samples});
+  const HomeShell({super.key, required this.samples, required this.demo});
   final LoadSampleTile samples;
+  final LoadDemoMosaic demo;
 
   @override
   State<HomeShell> createState() => _HomeShellState();
@@ -31,7 +32,7 @@ class _HomeShellState extends State<HomeShell> {
         body: IndexedStack(
           index: _index,
           children: [
-            ClassifyPage(samples: widget.samples),
+            ClassifyPage(samples: widget.samples, demo: widget.demo),
             const HistoryPage(),
             const AboutPage(),
           ],

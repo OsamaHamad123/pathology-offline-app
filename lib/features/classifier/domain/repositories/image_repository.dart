@@ -34,4 +34,29 @@ abstract interface class ImageRepository {
 
   /// Asset keys of the bundled sample tiles.
   Future<List<String>> sampleKeys();
+
+  /// Splits [region] into [grid] x [grid] cells, each resized to [size] x
+  /// [size] RGB, row by row. The image is decoded once.
+  Future<Result<List<RgbTile>>> extractGrid(
+    SourceImage image,
+    CropRegion region,
+    int grid,
+    int size,
+  );
+
+  /// The bundled demo mosaic of test tiles with its known labels.
+  Future<Result<DemoMosaic>> loadDemoMosaic();
+}
+
+/// A mosaic of real test tiles laid out on a grid, so the tissue map can be
+/// shown next to the ground truth. Not a real slide.
+class DemoMosaic {
+  const DemoMosaic({
+    required this.image,
+    required this.grid,
+    required this.labels,
+  });
+  final SourceImage image;
+  final int grid;
+  final List<int> labels; // class index per cell, row by row
 }

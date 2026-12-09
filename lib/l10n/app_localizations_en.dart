@@ -60,10 +60,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Take or choose a photo of an H&E-stained slide, then frame a region of tissue.';
 
   @override
-  String get samplesTitle => 'Or try a sample tile';
+  String get samplesTitle => 'Sample tiles';
 
   @override
-  String get samplesSubtitle => '64×64 tiles from the PathMNIST test set';
+  String get samplesSubtitle =>
+      '64×64 tiles from the PathMNIST test set, true label shown';
 
   @override
   String get working => 'Running on this device…';
@@ -292,4 +293,147 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classTumour => 'Tumour epithelium';
+
+  @override
+  String get homeTagline => 'On-device tissue classifier';
+
+  @override
+  String get analyseTitle => 'Analyse a photo';
+
+  @override
+  String get cameraCaption => 'Photograph a slide';
+
+  @override
+  String get galleryCaption => 'Use a saved photo';
+
+  @override
+  String get demoMapTitle => 'Tissue map demo';
+
+  @override
+  String get demoMapBody =>
+      'Map a 6×6 mosaic of real test tiles and compare it with the true labels.';
+
+  @override
+  String get newBadge => 'New';
+
+  @override
+  String get cropModeSingle => 'Single tile';
+
+  @override
+  String get cropModeMap => 'Tissue map';
+
+  @override
+  String get cropMap => 'Map tissue';
+
+  @override
+  String cropMapHint(int grid, int size) {
+    return 'The square is split into $grid×$grid tiles; each is resized to $size×$size pixels and classified on its own.';
+  }
+
+  @override
+  String get mapTitle => 'Tissue map';
+
+  @override
+  String mapRunning(int done, int total) {
+    return 'Classifying tile $done of $total…';
+  }
+
+  @override
+  String get mapViewModel => 'Model';
+
+  @override
+  String get mapViewTruth => 'True labels';
+
+  @override
+  String get mapOpacity => 'Overlay';
+
+  @override
+  String get mapTiles => 'Tiles';
+
+  @override
+  String get mapPerTile => 'Per tile';
+
+  @override
+  String mapAgreement(String value) {
+    return 'Agreement with the true labels on confident tiles: $value';
+  }
+
+  @override
+  String get mapAgreementNone =>
+      'No confident tiles to compare with the true labels.';
+
+  @override
+  String get mapMosaicNote =>
+      'A mosaic of separate test tiles, not a real slide.';
+
+  @override
+  String get mapTapHint => 'Tap a tile to see its probabilities.';
+
+  @override
+  String mapCellTitle(int row, int col) {
+    return 'Row $row, column $col';
+  }
+
+  @override
+  String mapTrueLabel(String label) {
+    return 'True label: $label';
+  }
+
+  @override
+  String showAllClasses(int count) {
+    return 'Show all $count classes';
+  }
+
+  @override
+  String showFewerClasses(int count) {
+    return 'Show top $count';
+  }
+
+  @override
+  String get gaugeLabel => 'confidence';
+
+  @override
+  String get onboarding1Title => 'Tissue classification, on your phone';
+
+  @override
+  String get onboarding1Body =>
+      'A small neural network sorts a tile of colorectal tissue (H&E stain) into one of nine types. It runs entirely on this device: no image is uploaded.';
+
+  @override
+  String get onboarding2Title => 'It says when it is not sure';
+
+  @override
+  String get onboarding2Body =>
+      'When the model\'s confidence is below a threshold, it does not guess. It shows “Uncertain — refer to a pathologist” instead.';
+
+  @override
+  String get onboarding3Title => 'A research demo, not a diagnosis';
+
+  @override
+  String get onboardingAccept =>
+      'I understand this app must not be used for diagnosis or patient care.';
+
+  @override
+  String get onboardingNext => 'Next';
+
+  @override
+  String get onboardingStart => 'Get started';
+
+  @override
+  String get aboutAppearance => 'Appearance';
+
+  @override
+  String get aboutTheme => 'Theme';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get verdictAbstains => 'The model abstains';
 }

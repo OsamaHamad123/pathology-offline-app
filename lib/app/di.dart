@@ -16,6 +16,9 @@ import '../features/classifier/domain/usecases/classify_tile.dart';
 import '../features/classifier/domain/usecases/history_usecases.dart';
 import '../features/classifier/domain/usecases/image_usecases.dart';
 import '../features/classifier/domain/usecases/load_model.dart';
+import '../features/classifier/domain/usecases/map_tissue.dart';
+import '../features/settings/data/settings_repository_impl.dart';
+import '../features/settings/domain/settings_repository.dart';
 
 final sl = GetIt.instance;
 
@@ -26,6 +29,7 @@ void configureDependencies({
   InferenceEngine? engine,
   PhotoPicker? picker,
   HistoryRepository? history,
+  SettingsRepository? settings,
 }) {
   final assets = bundle ?? rootBundle;
 
@@ -47,6 +51,10 @@ void configureDependencies({
         ),
   );
 
+  sl.registerLazySingleton<SettingsRepository>(
+    () => settings ?? SettingsRepositoryImpl(getApplicationSupportDirectory),
+  );
+
   // Domain
   sl.registerFactory(() => LoadModel(sl()));
   // Preprocessing comes from the model's own metadata. A stain normaliser
@@ -60,6 +68,8 @@ void configureDependencies({
   sl.registerFactory(() => PickImage(sl()));
   sl.registerFactory(() => ExtractTile(sl()));
   sl.registerFactory(() => LoadSampleTile(sl()));
+  sl.registerFactory(() => LoadDemoMosaic(sl()));
+  sl.registerFactory(() => MapTissue(sl(), sl()));
   sl.registerFactory(() => GetHistory(sl()));
   sl.registerFactory(() => SaveToHistory(sl()));
   sl.registerFactory(() => DeleteHistoryEntry(sl()));

@@ -122,7 +122,7 @@ def main():
                     help="abstain if max softmax < threshold (placeholder until calibrated)")
     ap.add_argument("--version", default="0.1.0-random")
     ap.add_argument("--default-variant", choices=["fp32", "int8"], default="int8",
-                    help="int8 measured 3.3x faster on a phone with identical top-1 (results/device_report.json)")
+                    help="int8 measured 1.6-2.3x faster on a phone with identical top-1 (results/device_report.json)")
     ap.add_argument("--seed", type=int, default=0, help="seed for random weights")
     ap.add_argument("--n-calib", type=int, default=512, help="validation tiles for int8 calibration")
     ap.add_argument("--tolerance", type=float, default=1e-4, help="max |logit diff| ONNX fp32 vs PyTorch")

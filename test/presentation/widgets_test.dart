@@ -112,4 +112,49 @@ void main() {
     expect(find.textContaining('fp32'), findsOneWidget);
     expect(find.textContaining('not a medical device'), findsOneWidget);
   });
+
+  testWidgets('result page shows the top 3 classes and expands to all 9', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      wrap(
+        SizedBox(
+          height: 2400,
+          child: ResultPage(
+            entry: entry('r2', probs: peaked(8, 0.9)),
+            classes: classes,
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    // The top class appears in the verdict and in the bars.
+    expect(find.text('Tumour epithelium'), findsNWidgets(2));
+    expect(find.byType(ProbabilityBars), findsOneWidget);
+    int rows() =>
+        t.widget<ProbabilityBars>(find.byType(ProbabilityBars)).limit ??
+        classes.length;
+    expect(rows(), 3);
+    await t.tap(find.byKey(const Key('toggle-all-classes')));
+    await t.pumpAndSettle();
+    expect(rows(), 9);
+    expect(find.text('Show top 3'), findsOneWidget);
+  });
+
+  testWidgets('verdict gauge reports confidence against the threshold', (
+    t,
+  ) async {
+    final handle = t.ensureSemantics();
+    await t.pumpWidget(
+      wrap(
+        VerdictCard(prediction: prediction(peaked(2, 0.5)), classes: classes),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(
+      find.bySemanticsLabel(RegExp(r'confidence 50\.0%, threshold 70\.0%')),
+      findsOneWidget,
+    );
+    handle.dispose();
+  });
 }

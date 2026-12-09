@@ -4,9 +4,18 @@ import '../../domain/entities/crop_region.dart';
 import '../../domain/repositories/image_repository.dart';
 import '../widgets/formatters.dart';
 
+/// What the user chose: a square region, analysed as one tile ([grid] 1) or
+/// split into a grid x grid tissue map.
+class CropChoice {
+  const CropChoice(this.region, this.grid);
+  final CropRegion region;
+  final int grid;
+  bool get isMap => grid > 1;
+}
+
 /// Lets the user frame a square region of the photo by pinching and
 /// dragging. The default framing is the largest centred square. Returns a
-/// [CropRegion] (normalised), or null if the user goes back.
+/// [CropChoice], or null if the user goes back.
 class CropPage extends StatefulWidget {
   const CropPage({super.key, required this.image, required this.tileSize});
 
@@ -18,8 +27,11 @@ class CropPage extends StatefulWidget {
 }
 
 class _CropPageState extends State<CropPage> {
+  static const mapGrids = [4, 6, 8];
   final _controller = TransformationController();
   double _viewport = 0;
+  int _grid = 1;
+  int _lastMapGrid = 6;
 
   /// Scale that makes the image cover the square viewport ("cover" fit).
   double get _cover => _viewport / _shortSide;
@@ -65,7 +77,12 @@ class _CropPageState extends State<CropPage> {
           padding: const EdgeInsets.all(16),
           child: Column(
             children: [
-              Text(l.cropHint(widget.tileSize), textAlign: TextAlign.center),
+              Text(
+                _grid == 1
+                    ? l.cropHint(widget.tileSize)
+                    : l.cropMapHint(_grid, widget.tileSize),
+                textAlign: TextAlign.center,
+              ),
               const SizedBox(height: 16),
               Expanded(
                 child: Center(
@@ -119,7 +136,8 @@ class _CropPageState extends State<CropPage> {
                                   ),
                                   child: CustomPaint(
                                     painter: _GridPainter(
-                                      Colors.white.withValues(alpha: 0.5),
+                                      Colors.white.withValues(alpha: 0.6),
+                                      _grid == 1 ? 3 : _grid,
                                     ),
                                     size: Size.infinite,
                                   ),
@@ -134,6 +152,47 @@ class _CropPageState extends State<CropPage> {
                 ),
               ),
               const SizedBox(height: 16),
+              SegmentedButton<bool>(
+                key: const Key('crop-mode'),
+                segments: [
+                  ButtonSegment(
+                    value: false,
+                    label: Text(l.cropModeSingle),
+                    icon: const Icon(Icons.center_focus_strong_outlined),
+                  ),
+                  ButtonSegment(
+                    value: true,
+                    label: Text(l.cropModeMap),
+                    icon: const Icon(Icons.grid_on_rounded),
+                  ),
+                ],
+                selected: {_grid > 1},
+                onSelectionChanged: (s) =>
+                    setState(() => _grid = s.first ? _lastMapGrid : 1),
+              ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 200),
+                child: _grid == 1
+                    ? const SizedBox(width: double.infinity)
+                    : Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Wrap(
+                          spacing: 8,
+                          alignment: WrapAlignment.center,
+                          children: [
+                            for (final g in mapGrids)
+                              ChoiceChip(
+                                key: Key('grid-$g'),
+                                label: Text(ltr('$g×$g')),
+                                selected: _grid == g,
+                                onSelected: (_) =>
+                                    setState(() => _grid = _lastMapGrid = g),
+                              ),
+                          ],
+                        ),
+                      ),
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -147,9 +206,15 @@ class _CropPageState extends State<CropPage> {
                   Expanded(
                     child: FilledButton.icon(
                       key: const Key('crop-analyse'),
-                      onPressed: () => Navigator.of(context).pop(_region()),
-                      icon: const Icon(Icons.biotech_outlined),
-                      label: Text(l.cropAnalyse),
+                      onPressed: () =>
+                          Navigator.of(context)
+                              .pop(CropChoice(_region(), _grid)),
+                      icon: Icon(
+                        _grid == 1
+                            ? Icons.biotech_outlined
+                            : Icons.grid_on_rounded,
+                      ),
+                      label: Text(_grid == 1 ? l.cropAnalyse : l.cropMap),
                     ),
                   ),
                 ],
@@ -163,21 +228,24 @@ class _CropPageState extends State<CropPage> {
 }
 
 class _GridPainter extends CustomPainter {
-  _GridPainter(this.color);
+  _GridPainter(this.color, this.divisions);
   final Color color;
+  final int divisions;
 
   @override
   void paint(Canvas canvas, Size size) {
     final p = Paint()
       ..color = color
       ..strokeWidth = 1;
-    for (var i = 1; i < 3; i++) {
-      final dx = size.width * i / 3, dy = size.height * i / 3;
+    for (var i = 1; i < divisions; i++) {
+      final dx = size.width * i / divisions;
+      final dy = size.height * i / divisions;
       canvas.drawLine(Offset(dx, 0), Offset(dx, size.height), p);
       canvas.drawLine(Offset(0, dy), Offset(size.width, dy), p);
     }
   }
 
   @override
-  bool shouldRepaint(_GridPainter old) => old.color != color;
+  bool shouldRepaint(_GridPainter old) =>
+      old.color != color || old.divisions != divisions;
 }

@@ -16,6 +16,12 @@ import 'package:pathology_offline/features/classifier/domain/usecases/load_model
 import 'package:pathology_offline/features/classifier/presentation/cubit/classify_cubit.dart';
 import 'package:pathology_offline/features/classifier/presentation/cubit/history_cubit.dart';
 import 'package:pathology_offline/features/classifier/presentation/cubit/model_cubit.dart';
+import 'package:pathology_offline/features/classifier/presentation/cubit/tissue_map_cubit.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/tissue_map.dart';
+import 'package:pathology_offline/features/classifier/domain/usecases/map_tissue.dart';
+import 'package:pathology_offline/features/settings/domain/app_settings.dart';
+import 'package:pathology_offline/features/settings/domain/settings_repository.dart';
+import 'package:pathology_offline/features/settings/presentation/settings_cubit.dart';
 
 import '../helpers.dart';
 
@@ -36,6 +42,16 @@ class _Get extends Mock implements GetHistory {}
 class _Delete extends Mock implements DeleteHistoryEntry {}
 
 class _Clear extends Mock implements ClearHistory {}
+
+class _Map extends Mock implements MapTissue {}
+
+class _Settings implements SettingsRepository {
+  final saved = <AppSettings>[];
+  @override
+  Future<AppSettings> load() async => const AppSettings();
+  @override
+  Future<void> save(AppSettings s) async => saved.add(s);
+}
 
 final _image = SourceImage(bytes: Uint8List(1), width: 100, height: 50);
 
@@ -220,5 +236,68 @@ void main() {
       act: (c) => c.clear(),
       expect: () => [const HistoryState()],
     );
+  });
+
+  group('TissueMapCubit', () {
+    final mapTissue = _Map();
+    const all = CropRegion(left: 0, top: 0, width: 1, height: 1);
+    final cells = [for (var i = 0; i < 4; i++) prediction(peaked(i, 0.9))];
+    blocTest<TissueMapCubit, TissueMapState>(
+      'fills in cell by cell, then done',
+      setUp: () =>
+          when(
+            () => mapTissue(
+              image: any(named: 'image'),
+              region: any(named: 'region'),
+              grid: any(named: 'grid'),
+              model: any(named: 'model'),
+              groundTruth: any(named: 'groundTruth'),
+              onCell: any(named: 'onCell'),
+              isCancelled: any(named: 'isCancelled'),
+            ),
+          ).thenAnswer((i) async {
+            final onCell = i.namedArguments[#onCell] as Function;
+            for (var k = 0; k < 4; k++) {
+              onCell(cells[k], k + 1, 4);
+            }
+            return Ok(
+              TissueMap(
+                grid: 2,
+                region: all,
+                cells: cells,
+                tiles: [for (var k = 0; k < 4; k++) solidTile(k, k, k)],
+                elapsed: const Duration(milliseconds: 40),
+              ),
+            );
+          }),
+      build: () => TissueMapCubit(mapTissue),
+      act: (c) =>
+          c.run(image: _image, region: all, grid: 2, model: modelInfo()),
+      expect: () => [
+        isA<TissueMapRunning>().having((s) => s.cells.length, 'cells', 0),
+        for (var k = 1; k <= 4; k++)
+          isA<TissueMapRunning>().having((s) => s.cells.length, 'cells', k),
+        isA<TissueMapDone>().having((s) => s.map.grid, 'grid', 2),
+      ],
+    );
+  });
+
+  group('SettingsCubit', () {
+    test('saves each change and maps to Flutter types', () async {
+      final repo = _Settings();
+      final c = SettingsCubit(repo, const AppSettings());
+      expect(c.locale, isNull);
+      await c.setLanguage('ar');
+      await c.setTheme(AppThemeMode.dark);
+      await c.completeOnboarding();
+      await c.completeOnboarding(); // no change, no extra write
+      expect(c.locale?.languageCode, 'ar');
+      expect(c.themeMode.name, 'dark');
+      expect(repo.saved, hasLength(3));
+      expect(repo.saved.last.onboardingDone, isTrue);
+      await c.setLanguage(null);
+      expect(c.locale, isNull);
+      await c.close();
+    });
   });
 }

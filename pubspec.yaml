@@ -69,6 +69,8 @@ flutter:
   assets:
     - assets/model/
     - assets/samples/
+    - assets/demo/
+    - assets/brand/
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

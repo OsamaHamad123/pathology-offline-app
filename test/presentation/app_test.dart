@@ -12,6 +12,8 @@ import 'package:pathology_offline/features/classifier/data/repositories/image_re
 import 'package:pathology_offline/features/classifier/domain/entities/history_entry.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/history_repository.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/image_repository.dart';
+import 'package:pathology_offline/features/settings/domain/app_settings.dart';
+import 'package:pathology_offline/features/settings/domain/settings_repository.dart';
 
 /// Returns fixed logits: class 6 (normal mucosa) strongly ahead.
 class _Engine implements InferenceEngine {
@@ -46,6 +48,14 @@ class _History implements HistoryRepository {
   Future<Result<List<HistoryEntry>>> getAll() async => Ok(List.of(items));
 }
 
+class _Settings implements SettingsRepository {
+  AppSettings? saved;
+  @override
+  Future<AppSettings> load() async => saved ?? const AppSettings();
+  @override
+  Future<void> save(AppSettings s) async => saved = s;
+}
+
 class _DiskBundle extends CachingAssetBundle {
   @override
   Future<ByteData> load(String key) async {
@@ -56,29 +66,56 @@ class _DiskBundle extends CachingAssetBundle {
 
 void main() {
   late _History history;
+  late _Settings settings;
 
   setUp(() async {
     await sl.reset();
     history = _History();
+    settings = _Settings();
     configureDependencies(
       bundle: _DiskBundle(),
       engine: _Engine(),
       picker: _Picker(),
       history: history,
+      settings: settings,
     );
   });
 
-  testWidgets('end to end: sample tile -> result -> history', (t) async {
+  Future<void> start(WidgetTester t, AppSettings initial) async {
     t.view.physicalSize = const Size(1080, 2400);
     t.view.devicePixelRatio = 2.5;
     addTearDown(t.view.reset);
-
     await t.runAsync(() async {
-      await t.pumpWidget(const PathologyApp());
+      await t.pumpWidget(PathologyApp(initialSettings: initial));
       // Let asset loading finish outside fake async.
       await Future<void>.delayed(const Duration(milliseconds: 300));
     });
     await t.pumpAndSettle();
+  }
+
+  testWidgets('end to end: introduction -> sample tile -> result -> history', (
+    t,
+  ) async {
+    await start(t, const AppSettings());
+
+    // The introduction cannot be finished without acknowledging the
+    // disclaimer, and finishing it is remembered.
+    final next = find.byKey(const Key('onboarding-next'));
+    await t.tap(next);
+    await t.pumpAndSettle();
+    await t.tap(next);
+    await t.pumpAndSettle();
+    expect(t.widget<FilledButton>(next).onPressed, isNull);
+    await t.tap(find.byKey(const Key('onboarding-accept')));
+    await t.pumpAndSettle();
+    await t.runAsync(() async {
+      await t.tap(next);
+      // Build the home screen here, so its asset reads can complete.
+      await t.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pumpAndSettle();
+    expect(settings.saved?.onboardingDone, isTrue);
 
     expect(find.text('PathMNIST SmallCNN'), findsOneWidget);
     expect(find.text('Research demo — not for diagnosis.'), findsOneWidget);
@@ -88,6 +125,13 @@ void main() {
       reason: 'shipping random weights must be visible',
     );
 
+    // The sample strip is below the fold: scroll, then let it load.
+    await t.runAsync(() async {
+      await t.drag(find.byType(ListView).first, const Offset(0, -600));
+      await t.pump();
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pumpAndSettle();
     final sample = find.byWidgetPredicate(
       (w) =>
           w.key is ValueKey<String> &&
@@ -110,5 +154,32 @@ void main() {
     await t.tap(find.text('History'));
     await t.pumpAndSettle();
     expect(find.text('Normal mucosa'), findsOneWidget);
+  });
+
+  testWidgets('tissue map demo: 36 tiles, legend and agreement', (t) async {
+    await start(t, const AppSettings(onboardingDone: true));
+    expect(find.byKey(const Key('onboarding-next')), findsNothing);
+
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('open-demo-map')));
+      // Decoding the mosaic and 36 fake inferences, outside fake async.
+      for (var i = 0; i < 40; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        await t.pump();
+        if (find.byKey(const Key('map-legend')).evaluate().isNotEmpty) break;
+      }
+    });
+    await t.pumpAndSettle();
+
+    expect(find.text('Tissue map'), findsOneWidget);
+    expect(find.byKey(const Key('map-legend')), findsOneWidget);
+    // The fake engine says "normal mucosa" with 98% for every tile; the
+    // mosaic has 4 normal-mucosa tiles out of 36, so agreement is 4/36.
+    expect(find.textContaining('Normal mucosa · 36'), findsOneWidget);
+    expect(find.textContaining('11.1%'), findsOneWidget);
+
+    await t.tap(find.text('True labels'));
+    await t.pumpAndSettle();
+    expect(find.textContaining('Normal mucosa · 4'), findsOneWidget);
   });
 }

@@ -60,10 +60,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'التقط أو اختر صورة لشريحة مصبوغة بـ H&E، ثم حدّد منطقة من النسيج.';
 
   @override
-  String get samplesTitle => 'أو جرّب عيّنة جاهزة';
+  String get samplesTitle => 'عيّنات جاهزة';
 
   @override
-  String get samplesSubtitle => 'مربعات 64×64 من مجموعة اختبار PathMNIST';
+  String get samplesSubtitle =>
+      'مربعات 64×64 من مجموعة اختبار PathMNIST، مع التصنيف الصحيح';
 
   @override
   String get working => 'يعمل على هذا الجهاز…';
@@ -291,4 +292,147 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get classTumour => 'ظهارة ورمية';
+
+  @override
+  String get homeTagline => 'مصنّف أنسجة يعمل على جهازك';
+
+  @override
+  String get analyseTitle => 'حلّل صورة';
+
+  @override
+  String get cameraCaption => 'صوّر شريحة';
+
+  @override
+  String get galleryCaption => 'استخدم صورة محفوظة';
+
+  @override
+  String get demoMapTitle => 'تجربة خريطة النسيج';
+
+  @override
+  String get demoMapBody =>
+      'ارسم خريطة لفسيفساء 6×6 من مربعات اختبار حقيقية وقارنها بالتصنيفات الصحيحة.';
+
+  @override
+  String get newBadge => 'جديد';
+
+  @override
+  String get cropModeSingle => 'مربع واحد';
+
+  @override
+  String get cropModeMap => 'خريطة نسيج';
+
+  @override
+  String get cropMap => 'ارسم الخريطة';
+
+  @override
+  String cropMapHint(int grid, int size) {
+    return 'يُقسَّم المربع إلى $grid×$grid مربعات، ويُصغَّر كل منها إلى $size×$size بكسل ويُصنَّف وحده.';
+  }
+
+  @override
+  String get mapTitle => 'خريطة النسيج';
+
+  @override
+  String mapRunning(int done, int total) {
+    return 'تصنيف المربع $done من $total…';
+  }
+
+  @override
+  String get mapViewModel => 'النموذج';
+
+  @override
+  String get mapViewTruth => 'التصنيف الصحيح';
+
+  @override
+  String get mapOpacity => 'الشفافية';
+
+  @override
+  String get mapTiles => 'المربعات';
+
+  @override
+  String get mapPerTile => 'لكل مربع';
+
+  @override
+  String mapAgreement(String value) {
+    return 'التطابق مع التصنيف الصحيح في المربعات الواثقة: $value';
+  }
+
+  @override
+  String get mapAgreementNone =>
+      'لا توجد مربعات واثقة للمقارنة مع التصنيف الصحيح.';
+
+  @override
+  String get mapMosaicNote =>
+      'فسيفساء من مربعات اختبار منفصلة، وليست شريحة حقيقية.';
+
+  @override
+  String get mapTapHint => 'اضغط على مربع لترى احتمالاته.';
+
+  @override
+  String mapCellTitle(int row, int col) {
+    return 'الصف $row، العمود $col';
+  }
+
+  @override
+  String mapTrueLabel(String label) {
+    return 'التصنيف الصحيح: $label';
+  }
+
+  @override
+  String showAllClasses(int count) {
+    return 'اعرض الأصناف الـ $count كلها';
+  }
+
+  @override
+  String showFewerClasses(int count) {
+    return 'اعرض أعلى $count فقط';
+  }
+
+  @override
+  String get gaugeLabel => 'الثقة';
+
+  @override
+  String get onboarding1Title => 'تصنيف الأنسجة على هاتفك';
+
+  @override
+  String get onboarding1Body =>
+      'شبكة عصبية صغيرة تصنّف مربعًا من نسيج القولون والمستقيم (صبغة H&E) إلى واحد من تسعة أنواع. كل شيء يعمل على هذا الجهاز ولا تُرفع أي صورة.';
+
+  @override
+  String get onboarding2Title => 'يخبرك حين لا يكون متأكدًا';
+
+  @override
+  String get onboarding2Body =>
+      'إذا كانت ثقة النموذج أقل من حدّ معيّن فإنه لا يخمّن، بل يعرض «غير متأكد — يُحال إلى أخصائي علم الأمراض».';
+
+  @override
+  String get onboarding3Title => 'عرض بحثي، وليس تشخيصًا';
+
+  @override
+  String get onboardingAccept =>
+      'أفهم أن هذا التطبيق لا يجوز استخدامه للتشخيص أو لرعاية المرضى.';
+
+  @override
+  String get onboardingNext => 'التالي';
+
+  @override
+  String get onboardingStart => 'ابدأ';
+
+  @override
+  String get aboutAppearance => 'المظهر';
+
+  @override
+  String get aboutTheme => 'السمة';
+
+  @override
+  String get themeSystem => 'النظام';
+
+  @override
+  String get themeLight => 'فاتح';
+
+  @override
+  String get themeDark => 'داكن';
+
+  @override
+  String get verdictAbstains => 'النموذج يمتنع عن الإجابة';
 }

@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
+import '../../../settings/domain/app_settings.dart';
+import '../../../settings/presentation/settings_cubit.dart';
 import '../../domain/entities/model_info.dart';
 import '../../domain/entities/model_variant.dart';
-import '../cubit/locale_cubit.dart';
 import '../cubit/model_cubit.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
@@ -197,20 +198,52 @@ class _LanguageSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final current =
-        context.watch<LocaleCubit>().state?.languageCode ?? 'system';
+    final settings = context.watch<SettingsCubit>().state;
     return _Section(
-      title: l.aboutLanguage,
-      child: SegmentedButton<String>(
-        segments: [
-          ButtonSegment(value: 'system', label: Text(l.languageSystem)),
-          const ButtonSegment(value: 'en', label: Text('English')),
-          const ButtonSegment(value: 'ar', label: Text('العربية')),
+      title: l.aboutAppearance,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l.aboutLanguage, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          SegmentedButton<String>(
+            segments: [
+              ButtonSegment(value: 'system', label: Text(l.languageSystem)),
+              const ButtonSegment(value: 'en', label: Text('English')),
+              const ButtonSegment(value: 'ar', label: Text('العربية')),
+            ],
+            selected: {settings.languageCode ?? 'system'},
+            onSelectionChanged: (s) => context
+                .read<SettingsCubit>()
+                .setLanguage(s.first == 'system' ? null : s.first),
+          ),
+          const SizedBox(height: 16),
+          Text(l.aboutTheme, style: Theme.of(context).textTheme.labelLarge),
+          const SizedBox(height: 8),
+          SegmentedButton<AppThemeMode>(
+            key: const Key('theme-toggle'),
+            segments: [
+              ButtonSegment(
+                value: AppThemeMode.system,
+                label: Text(l.themeSystem),
+                icon: const Icon(Icons.brightness_auto_outlined),
+              ),
+              ButtonSegment(
+                value: AppThemeMode.light,
+                label: Text(l.themeLight),
+                icon: const Icon(Icons.light_mode_outlined),
+              ),
+              ButtonSegment(
+                value: AppThemeMode.dark,
+                label: Text(l.themeDark),
+                icon: const Icon(Icons.dark_mode_outlined),
+              ),
+            ],
+            selected: {settings.themeMode},
+            onSelectionChanged: (s) =>
+                context.read<SettingsCubit>().setTheme(s.first),
+          ),
         ],
-        selected: {current},
-        onSelectionChanged: (s) => context.read<LocaleCubit>().set(
-          s.first == 'system' ? null : Locale(s.first),
-        ),
       ),
     );
   }

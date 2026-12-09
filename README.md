@@ -12,14 +12,16 @@
 
 This is the third part of my study of reliable image classification under stain shift. [`stain-shift-pathology`](https://github.com/OsamaHamad123/stain-shift-pathology) trains a small CNN (0.29 M parameters) on 64×64 colorectal H&E tiles (PathMNIST) and measures what stain and scanner changes do to it. This app answers a practical question that follows from it: **can that model run on an ordinary phone, offline, with the same numbers as in PyTorch, and refuse to answer when its confidence is low?**
 
-| | |
-|---|---|
-| ![Home](docs/screenshots/home.png) | ![Uncertain result](docs/screenshots/result_uncertain.png) |
-| **Home**: model status, offline badge, disclaimer, camera/gallery and 12 sample tiles from the PathMNIST test set | **Selective prediction**: max softmax below the threshold, so the app abstains: *"Uncertain — refer to a pathologist"* |
-| ![Choose a region](docs/screenshots/crop.png) | ![History](docs/screenshots/history.png) |
-| **Choose a region**: pinch and drag; the default is the largest centred square, resized to 64×64 | **History**: stored on the device only, swipe to delete with undo |
-| ![About](docs/screenshots/about.png) | ![Arabic, right to left](docs/screenshots/result_ar.png) |
-| **About**: model card, placeholder threshold flagged as uncalibrated, fp32/int8 switch, data and limits | **Arabic** localisation, full right-to-left layout |
+<p align="center"><img src="docs/icon.png" width="96" alt="App icon: a round H&E tissue tile under a 3×3 grid"></p>
+
+| | | |
+|---|---|---|
+| ![Home](docs/screenshots/home.png) | ![Uncertain result](docs/screenshots/result_uncertain.png) | ![Tissue map, true labels](docs/screenshots/map_truth.png) |
+| **Home**: model status, offline badge, disclaimer, camera/gallery, the tissue-map demo and 12 test tiles with their true labels | **Selective prediction**: the confidence gauge sits below the threshold tick, so the app abstains: *"Uncertain — refer to a pathologist"* | **Tissue map, true labels**: the 6×6 demo mosaic of real test tiles, coloured by class, with a legend and counts |
+| ![Tissue map, model](docs/screenshots/map_model.png) | ![Choose a region](docs/screenshots/crop_map.png) | ![One tile of the map](docs/screenshots/map_cell.png) |
+| **Tissue map, model**: the same mosaic as the model sees it. Uncertain tiles are hatched, never coloured like a class | **Choose a region**: one tile, or a 4×4 / 6×6 / 8×8 map of the framed square | **Tap a tile**: its 64×64 input and top three classes |
+| ![Introduction, Arabic](docs/screenshots/onboarding_ar.png) | ![Home, Arabic](docs/screenshots/home_ar.png) | ![Home, light theme](docs/screenshots/home_light.png) |
+| **Introduction** (shown once): it cannot be finished without acknowledging that the app is not for diagnosis | **Arabic**, full right-to-left layout | **Light theme**; language and theme are remembered |
 
 *Screenshots: Xiaomi 23117RA68G (MediaTek MT6789, Android 16), profile build, random-weight model. Every tile is "Uncertain" because an untrained network gives roughly 1/9 to each class.*
 
@@ -42,8 +44,9 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
   | Phone top-1 agreement with PyTorch, 12 tiles | 12/12 | 12/12 |
 
   Phone latency is the time of the full native call (tensor creation, ONNX Runtime CPU on 1 thread, reading the output through the platform channel), after one warm-up run. The spread between launches comes from CPU frequency scaling; the phone was on USB power. *Caveat:* these agreement figures are for **random weights**. They must be measured again with the trained checkpoint, and the export script does this automatically.
+- **Tissue map.** Frame a square and the app splits it into 4×4, 6×6 or 8×8 tiles, classifies each one with exactly the single-tile pipeline, and paints the result over the photo as it goes. On the phone, a 6×6 map took **430–470 ms** in three runs (**12.0–13.1 ms per tile**, including decoding, cropping and the platform channel). The bundled demo is a mosaic of 36 real test tiles with known labels, so the map can be compared with the truth; the app says it is a mosaic, not a slide.
 - **Selective prediction is built in, not bolted on.** The abstain threshold comes from `model_meta.json`, not from code. It is shown on the result, drawn as a line on every probability bar, and marked in the About screen as *placeholder, not yet calibrated* until it is chosen on validation data in part 3 of the study.
-- **Clean architecture, tested.** 56 host tests (domain, data, Bloc, widgets, an end-to-end widget flow) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+- **Clean architecture, tested.** 70 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
 
 ---
 
@@ -91,7 +94,7 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test                             # 56 host tests
+flutter test                             # 70 host tests
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
 ```
 
@@ -116,6 +119,7 @@ One command re-exports both variants, `model_meta.json`, the sample tiles, the p
 - **A phone photo is not a PathMNIST tile.** The network saw 64×64 tiles from whole-slide scans at one magnification. A photo of a glass slide through a microscope eyepiece, or of a screen, differs in colour, blur and scale. Expect the model to be wrong, or confidently wrong, on such inputs.
 - **Confidence is not correctness.** Max-softmax is the simplest abstention score, and under stain shift it can stay high while accuracy drops. Measuring that is the point of part 3 of the companion study.
 - **Phone numbers come from one device.** They cover one mid-range phone (MediaTek MT6789) and 12 tiles for the on-device parity check. The 7,180-tile agreement figures were measured on the desktop with the same ONNX files.
+- **The tissue map is not a slide reading.** Each tile is classified alone, with no context from its neighbours, and the grid scale is whatever the photo gives: the network expects tiles at one magnification (about 112 µm across). Map timings are three runs on one phone; tiles are run one at a time because the exported model has a fixed batch of 1.
 - **Android only.** The code has no Android-specific logic outside the plugin, but iOS has not been built or tested.
 
 ## Project layout
@@ -125,10 +129,14 @@ lib/
   app/            composition root (di.dart), theme, MaterialApp
   core/           Result<T> / Failure
   features/classifier/{domain,data,presentation}/
+  features/settings/    language, theme, introduction (persisted)
   l10n/           English + Arabic ARB files
 assets/model/     pathology_cnn_{fp32,int8}.onnx, model_meta.json
 assets/samples/   12 PathMNIST test tiles (CC BY 4.0)
-tools/            export_model.py (PyTorch -> ONNX, int8, metadata, reports)
+assets/demo/      6x6 mosaic of 36 test tiles + their labels (tissue-map demo)
+assets/brand/     the app's mark (drawn by tools/make_icons.py)
+tools/            export_model.py (PyTorch -> ONNX, int8, metadata, reports),
+                  make_demo_mosaic.py, make_icons.py
 test/             unit + widget tests, preprocessing fixtures from PyTorch
 integration_test/ on-device parity and latency
 results/          export_report.json, device_report.json

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:isolate';
 
 import 'package:flutter/services.dart';
@@ -39,11 +40,15 @@ class ImageRepositoryImpl implements ImageRepository {
     this._picker,
     this._bundle, {
     this.samplePrefix = 'assets/samples/',
+    this.mosaicKey = 'assets/demo/mosaic_6x6',
   });
 
   final PhotoPicker _picker;
   final AssetBundle _bundle;
   final String samplePrefix;
+
+  /// Path without extension: the PNG and JSON share it.
+  final String mosaicKey;
 
   @override
   Future<Result<SourceImage?>> pick(ImageOrigin origin) async {
@@ -93,5 +98,53 @@ class ImageRepositoryImpl implements ImageRepository {
         .where((k) => k.startsWith(samplePrefix))
         .toList()
       ..sort();
+  }
+
+  @override
+  Future<Result<List<RgbTile>>> extractGrid(
+    SourceImage image,
+    CropRegion region,
+    int grid,
+    int size,
+  ) async {
+    try {
+      final bytes = image.bytes;
+      return Ok(
+        await Isolate.run(
+          () => TileCodec.extractGrid(bytes, region, grid, size),
+        ),
+      );
+    } catch (e) {
+      return Err(Failure(FailureKind.imageDecode, e));
+    }
+  }
+
+  @override
+  Future<Result<DemoMosaic>> loadDemoMosaic() async {
+    try {
+      final meta = jsonDecode(
+        await _bundle.loadString('$mosaicKey.json'),
+      ) as Map<String, dynamic>;
+      final data = await _bundle.load('$mosaicKey.png');
+      final bytes = data.buffer.asUint8List(
+        data.offsetInBytes,
+        data.lengthInBytes,
+      );
+      final n = TileCodec.normalise(bytes);
+      final grid = meta['grid'] as int;
+      final labels = (meta['labels'] as List).cast<int>();
+      if (labels.length != grid * grid) {
+        throw FormatException('expected ${grid * grid} labels');
+      }
+      return Ok(
+        DemoMosaic(
+          image: SourceImage(bytes: n.bytes, width: n.width, height: n.height),
+          grid: grid,
+          labels: labels,
+        ),
+      );
+    } catch (e) {
+      return Err(Failure(FailureKind.imageDecode, e));
+    }
   }
 }
