@@ -11,6 +11,7 @@ class LiveCamera {
     required this.source,
     required this.preview,
     required this.previewSize,
+    this.clockMicros,
   });
 
   final LiveFrameSource source;
@@ -20,6 +21,10 @@ class LiveCamera {
 
   /// Portrait size of the preview (width < height), null until it is open.
   final Size? Function() previewSize;
+
+  /// Clock for the frame-rate and latency readouts; a stopwatch when null.
+  /// Tests pass a fake so screenshots do not depend on the machine.
+  final int Function()? clockMicros;
 }
 
 /// Where the classified square of the frame appears on screen when the

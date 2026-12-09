@@ -15,8 +15,11 @@ import 'package:pathology_offline/features/classifier/domain/services/input_gate
 import 'package:pathology_offline/features/classifier/presentation/pages/not_tissue_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/saved_map_page.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/live_camera.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/tile_image.dart';
 
 import '../helpers.dart' show classes;
+import '../live_fakes.dart';
 import 'golden_harness.dart';
 
 Future<void> shot(WidgetTester t, String name, GoldenCase c) => expectLater(
@@ -161,6 +164,38 @@ void main() {
           ),
         );
         await shot(t, 'not_tissue_warn', c);
+      });
+
+      testWidgets('live with a fake frame', (t) async {
+        final source = FakeSource();
+        final extract = FakeExtract(FakeClock())..tile = confidentEntry().tile;
+        await pumpApp(
+          t,
+          c,
+          liveCamera: () => LiveCamera(
+            source: source,
+            preview: (_) =>
+                TileImage(tile: confidentEntry().tile, size: 640, radius: 0),
+            previewSize: () => const Size(480, 640),
+            clockMicros: () => extract.clock.now,
+          ),
+          frameTileExtractor: extract,
+        );
+        await t.scrollUntilVisible(
+          find.byKey(const Key('open-live')),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tapVisible(t, find.byKey(const Key('open-live')));
+        for (var i = 0; i < 6; i++) {
+          await t.runAsync(() async {
+            source.push();
+            await Future<void>.delayed(const Duration(milliseconds: 30));
+          });
+          await t.pump();
+        }
+        await settle(t);
+        await shot(t, 'live', c);
       });
 
       testWidgets('saved map', (t) async {

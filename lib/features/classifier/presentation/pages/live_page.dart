@@ -1,16 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
+import '../../../../app/design/design.dart';
 import '../../../../app/di.dart';
+import '../../../../app/theme.dart';
 import '../../domain/entities/model_info.dart';
 import '../../domain/services/frame_tile_extractor.dart';
 import '../../domain/services/tile_quality.dart';
 import '../cubit/classify_cubit.dart';
 import '../cubit/live_cubit.dart';
-import '../widgets/class_colors.dart';
-import '../widgets/confidence_gauge.dart';
-import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
 import '../widgets/live_camera.dart';
 
@@ -36,6 +35,7 @@ class _LivePageState extends State<LivePage> with WidgetsBindingObserver {
     extract: sl(),
     classifyTile: sl(),
     model: widget.model,
+    clockMicros: _camera.clockMicros,
   );
 
   @override
@@ -85,32 +85,36 @@ class _LivePageState extends State<LivePage> with WidgetsBindingObserver {
         listenWhen: (a, b) => a.torchAvailable && !b.torchAvailable,
         listener: (context, _) => ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text(context.l10n.liveNoTorch))),
-        child: Scaffold(
-          backgroundColor: Colors.black,
-          body: BlocBuilder<LiveCubit, LiveState>(
-            builder: (context, state) => Stack(
-              fit: StackFit.expand,
-              children: [
-                if (state.status == LiveStatus.running ||
-                    state.status == LiveStatus.frozen)
-                  _PreviewWithReticle(camera: _camera),
-                SafeArea(
-                  child: Column(
-                    children: [
-                      _TopBar(state: state),
-                      Expanded(child: _Middle(state: state)),
-                      if (state.status == LiveStatus.running ||
-                          state.status == LiveStatus.frozen)
-                        _BottomPanel(
-                          state: state,
-                          classes: widget.model.classes,
-                          onCapture: _capture,
-                          onResume: _cubit.unfreeze,
-                        ),
-                    ],
+        // Always the dark viewer theme: a camera view on the dark canvas.
+        child: Theme(
+          data: AppTheme.viewer(),
+          child: Scaffold(
+            backgroundColor: ViewerColors.canvas,
+            body: BlocBuilder<LiveCubit, LiveState>(
+              builder: (context, state) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (state.status == LiveStatus.running ||
+                      state.status == LiveStatus.frozen)
+                    _PreviewWithReticle(camera: _camera),
+                  SafeArea(
+                    child: Column(
+                      children: [
+                        _TopBar(state: state),
+                        Expanded(child: _Middle(state: state)),
+                        if (state.status == LiveStatus.running ||
+                            state.status == LiveStatus.frozen)
+                          _BottomPanel(
+                            state: state,
+                            classes: widget.model.classes,
+                            onCapture: _capture,
+                            onResume: _cubit.unfreeze,
+                          ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -168,7 +172,9 @@ class _ReticlePainter extends CustomPainter {
     final outside = Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(Offset.zero & size)
-      ..addRRect(RRect.fromRectAndRadius(rect, const Radius.circular(12)));
+      ..addRRect(
+        RRect.fromRectAndRadius(rect, const Radius.circular(AppRadius.md)),
+      );
     canvas.drawPath(outside, Paint()..color = const Color(0x8C000000));
     final p = Paint()
       ..color = Colors.white
@@ -198,35 +204,57 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
     final live =
         state.status == LiveStatus.running || state.status == LiveStatus.frozen;
     return Padding(
-      padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 8, 0),
-      child: Material(
-        color: cs.surface.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(16),
-        child: Padding(
-          padding: const EdgeInsets.all(6),
-          child: Row(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpace.viewerGutter,
+        AppSpace.x2,
+        AppSpace.viewerGutter,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              const BackButton(),
-              const SizedBox(width: 4),
-              const Expanded(child: DisclaimerBanner()),
-              const SizedBox(width: 4),
-              IconButton(
+              ViewerChip.icon(
+                icon: Directionality.of(context) == TextDirection.rtl
+                    ? Icons.arrow_forward_rounded
+                    : Icons.arrow_back_rounded,
+                label: MaterialLocalizations.of(context).backButtonTooltip,
+                onPressed: () => Navigator.of(context).maybePop(),
+              ),
+              const SizedBox(width: AppSpace.x2),
+              Tooltip(
+                message: l.liveNotVerified,
+                child: StatusPill(
+                  label: l.betaBadge,
+                  semanticLabel: '${l.betaBadge}. ${l.liveNotVerified}',
+                  tone: PillTone.neutral,
+                  icon: Icons.science_outlined,
+                ),
+              ),
+              const Spacer(),
+              ViewerChip.icon(
                 key: const Key('live-torch'),
-                tooltip: state.torchOn ? l.liveTorchOff : l.liveTorchOn,
-                isSelected: state.torchOn,
-                icon: const Icon(Icons.flashlight_off_outlined),
-                selectedIcon: const Icon(Icons.flashlight_on),
+                icon: state.torchOn
+                    ? Icons.flashlight_on_rounded
+                    : Icons.flashlight_off_outlined,
+                label: state.torchOn ? l.liveTorchOff : l.liveTorchOn,
+                selected: state.torchOn,
                 onPressed: live && state.torchAvailable
                     ? context.read<LiveCubit>().toggleTorch
                     : null,
               ),
             ],
           ),
-        ),
+          // While the camera runs, the disclaimer sits in the bottom panel.
+          if (!live) ...[
+            const SizedBox(height: AppSpace.x2),
+            const Center(child: Disclaimer()),
+          ],
+        ],
       ),
     );
   }
@@ -287,46 +315,49 @@ class _Message extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     return Center(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
-        child: Card(
+        padding: const EdgeInsets.all(AppSpace.viewerGutter),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: ViewerColors.sheet,
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            border: Border.all(color: ViewerColors.hairline),
+          ),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(AppSpace.x5),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon == null)
                   const CircularProgressIndicator()
                 else
-                  Icon(icon, size: 40, color: cs.primary),
+                  Icon(icon, size: 40, color: t.textSecondary),
                 const SizedBox(height: 12),
                 Semantics(
                   liveRegion: true,
                   child: Text(
                     title,
                     textAlign: TextAlign.center,
-                    style: tt.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style: tt.titleMedium,
                   ),
                 ),
                 if (body != null) ...[
-                  const SizedBox(height: 6),
+                  const SizedBox(height: AppSpace.x2),
                   Text(
                     body!,
                     textAlign: TextAlign.center,
-                    style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
+                    style: tt.bodyMedium?.copyWith(color: t.textSecondary),
                   ),
                 ],
                 if (retry) ...[
-                  const SizedBox(height: 16),
-                  FilledButton.icon(
-                    key: const Key('live-retry'),
+                  const SizedBox(height: AppSpace.x4),
+                  PrimaryButton(
+                    buttonKey: const Key('live-retry'),
                     onPressed: context.read<LiveCubit>().start,
-                    icon: const Icon(Icons.refresh),
-                    label: Text(context.l10n.retry),
+                    icon: Icons.refresh_rounded,
+                    label: context.l10n.retry,
                   ),
                 ],
               ],
@@ -352,7 +383,7 @@ class _BottomPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final has = state.hasPrediction;
@@ -362,11 +393,9 @@ class _BottomPanel extends StatelessWidget {
         : state.uncertain
         ? l.verdictUncertain
         : className(context, name!);
-    final ringColor = !has || state.uncertain ? cs.outline : classColor(name!);
-    final locale = Localizations.localeOf(context).toLanguageTag();
     final stats = state.fps != null && state.latency != null
         ? l.liveStats(
-            NumberFormat('0.0', locale).format(state.fps),
+            NumberFormat('0.0', 'en').format(state.fps),
             formatMs(context, state.latency!),
           )
         : null;
@@ -374,112 +403,113 @@ class _BottomPanel extends StatelessWidget {
     return ConstrainedBox(
       // At large text sizes the panel scrolls instead of covering the view.
       constraints: BoxConstraints(
-        maxHeight: MediaQuery.sizeOf(context).height * 0.5,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.45,
       ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
-        child: Material(
-          color: cs.surface.withValues(alpha: 0.94),
-          borderRadius: BorderRadius.circular(20),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Row(
-                  children: [
-                    ConfidenceGauge(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: ViewerColors.sheet,
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.sheet),
+          ),
+          border: Border(top: BorderSide(color: ViewerColors.hairline)),
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.viewerGutter,
+            AppSpace.x4,
+            AppSpace.viewerGutter,
+            AppSpace.x4,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: has
+                          ? StatusPill(
+                              label: state.uncertain
+                                  ? l.uncertainShort
+                                  : l.pillConfident,
+                              tone: state.uncertain
+                                  ? PillTone.uncertain
+                                  : PillTone.confident,
+                            )
+                          : StatusPill(
+                              label: l.liveAim,
+                              tone: PillTone.neutral,
+                              icon: Icons.center_focus_weak_rounded,
+                            ),
+                    ),
+                  ),
+                  if (has) ...[
+                    const SizedBox(width: AppSpace.x2),
+                    ConfidenceReadout(
                       value: state.confidence,
                       threshold: state.threshold,
-                      color: ringColor,
-                      size: 84,
-                      duration: reduced
-                          ? Duration.zero
-                          : const Duration(milliseconds: 250),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Semantics(
-                            liveRegion: true,
-                            child: AnimatedSwitcher(
-                              duration: reduced
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 200),
-                              child: Text(
-                                label,
-                                key: ValueKey(label),
-                                style: tt.titleMedium?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  color: has && state.uncertain
-                                      ? cs.error
-                                      : cs.onSurface,
-                                ),
-                              ),
-                            ),
-                          ),
-                          if (state.issues.isNotEmpty) ...[
-                            const SizedBox(height: 6),
-                            _IssueChips(issues: state.issues),
-                          ],
-                          if (stats != null) ...[
-                            const SizedBox(height: 6),
-                            Text(
-                              stats,
-                              key: const Key('live-stats'),
-                              style: tt.labelSmall?.copyWith(
-                                color: cs.onSurfaceVariant,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
+                      size: ReadoutSize.compact,
+                      showLabels: false,
+                      animate: !reduced,
                     ),
                   ],
+                ],
+              ),
+              const SizedBox(height: AppSpace.x2),
+              Semantics(
+                liveRegion: true,
+                child: AnimatedSwitcher(
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [...previous, ?current],
+                  ),
+                  duration: AppMotion.d(context, AppMotion.base),
+                  child: Text(
+                    has ? label : l.liveHint,
+                    key: ValueKey(has ? label : l.liveHint),
+                    style: has ? tt.titleLarge : tt.bodyMedium,
+                  ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  l.liveSmoothingNote,
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-                const SizedBox(height: 10),
-                BlocBuilder<ClassifyCubit, ClassifyState>(
-                  builder: (context, classify) {
-                    final busy = classify is ClassifyBusy;
-                    if (frozen) {
-                      return OutlinedButton.icon(
-                        key: const Key('live-resume'),
-                        onPressed: busy ? null : onResume,
-                        icon: busy
-                            ? const SizedBox.square(
-                                dimension: 18,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                ),
-                              )
-                            : const Icon(Icons.play_arrow_rounded),
-                        label: Text(l.liveResume),
-                      );
-                    }
-                    return Tooltip(
-                      message: l.liveCapture,
-                      child: FilledButton.icon(
-                        key: const Key('live-capture'),
-                        onPressed: has && !busy ? onCapture : null,
-                        icon: const Icon(Icons.camera_rounded),
-                        label: Text(l.liveCaptureShort),
-                      ),
-                    );
-                  },
-                ),
+              ),
+              if (state.issues.isNotEmpty) ...[
+                const SizedBox(height: AppSpace.x2),
+                _IssueChips(issues: state.issues),
               ],
-            ),
+              const SizedBox(height: AppSpace.x2),
+              Text(
+                [?stats, l.liveSmoothingNote].join(' · '),
+                key: stats == null ? null : const Key('live-stats'),
+                style: AppType.monoCaption.copyWith(color: t.textMuted),
+              ),
+              const SizedBox(height: AppSpace.x1),
+              const Disclaimer(),
+              const SizedBox(height: AppSpace.x3),
+              BlocBuilder<ClassifyCubit, ClassifyState>(
+                builder: (context, classify) {
+                  final busy = classify is ClassifyBusy;
+                  if (frozen) {
+                    return SecondaryButton(
+                      buttonKey: const Key('live-resume'),
+                      onPressed: busy ? null : onResume,
+                      loading: busy,
+                      icon: Icons.play_arrow_rounded,
+                      label: l.liveResume,
+                    );
+                  }
+                  return Tooltip(
+                    message: l.liveCapture,
+                    child: PrimaryButton(
+                      buttonKey: const Key('live-capture'),
+                      onPressed: has && !busy ? onCapture : null,
+                      icon: Icons.camera_rounded,
+                      label: l.liveCaptureShort,
+                    ),
+                  );
+                },
+              ),
+            ],
           ),
         ),
       ),
@@ -494,36 +524,23 @@ class _IssueChips extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     return Wrap(
       key: const Key('live-issues'),
-      spacing: 6,
-      runSpacing: 4,
+      spacing: AppSpace.x2,
+      runSpacing: AppSpace.x1,
       children: [
         for (final i in issues)
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-            decoration: BoxDecoration(
-              color: i == QualityIssue.notHe || i == QualityIssue.grayscale
-                  ? cs.errorContainer
-                  : cs.secondaryContainer,
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              switch (i) {
-                QualityIssue.notHe => l.liveIssueNotHe,
-                QualityIssue.grayscale => l.liveIssueGrayscale,
-                QualityIssue.blurry => l.liveIssueBlurry,
-                QualityIssue.tooDark => l.liveIssueDark,
-                QualityIssue.washedOut => l.liveIssueWashedOut,
-              },
-              style: tt.labelSmall?.copyWith(
-                color: i == QualityIssue.notHe || i == QualityIssue.grayscale
-                    ? cs.onErrorContainer
-                    : cs.onSecondaryContainer,
-              ),
-            ),
+          StatusPill(
+            label: switch (i) {
+              QualityIssue.notHe => l.liveIssueNotHe,
+              QualityIssue.grayscale => l.liveIssueGrayscale,
+              QualityIssue.blurry => l.liveIssueBlurry,
+              QualityIssue.tooDark => l.liveIssueDark,
+              QualityIssue.washedOut => l.liveIssueWashedOut,
+            },
+            tone: i == QualityIssue.notHe || i == QualityIssue.grayscale
+                ? PillTone.rejected
+                : PillTone.warning,
           ),
       ],
     );

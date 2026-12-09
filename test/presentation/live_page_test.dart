@@ -13,7 +13,7 @@ import 'package:pathology_offline/features/classifier/domain/usecases/history_us
 import 'package:pathology_offline/features/classifier/domain/usecases/image_usecases.dart';
 import 'package:pathology_offline/features/classifier/presentation/cubit/classify_cubit.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/live_page.dart';
-import 'package:pathology_offline/features/classifier/presentation/widgets/confidence_gauge.dart';
+import 'package:pathology_offline/app/design/design.dart';
 import 'package:pathology_offline/features/classifier/presentation/widgets/live_camera.dart';
 import 'package:pathology_offline/l10n/app_localizations.dart';
 
@@ -130,7 +130,7 @@ void main() {
 
     await frames(t, 2);
     expect(find.text('Normal mucosa'), findsOneWidget);
-    expect(find.byType(ConfidenceGauge), findsOneWidget);
+    expect(find.byType(ConfidenceReadout), findsOneWidget);
     expect(find.byKey(const Key('live-stats')), findsOneWidget);
     expect(t.widget<FilledButton>(capture).onPressed, isNotNull);
     // A grey-pink tile with no texture: the blur warning shows.
@@ -234,8 +234,8 @@ void main() {
     await t.pump();
     await frames(t, 1);
     expect(
-      t.widget<ConfidenceGauge>(find.byType(ConfidenceGauge)).duration,
-      Duration.zero,
+      t.widget<ConfidenceReadout>(find.byType(ConfidenceReadout)).animate,
+      isFalse,
     );
   });
 
