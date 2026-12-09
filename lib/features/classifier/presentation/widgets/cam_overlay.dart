@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/class_activation_map.dart';
 import '../../domain/entities/rgb_tile.dart';
+import '../../../../app/design/design.dart';
 import 'tile_image.dart';
 
 /// A tile with its class activation map for [classIndex] drawn on top.
@@ -17,7 +18,7 @@ class CamTile extends StatelessWidget {
     required this.classIndex,
     required this.showMap,
     this.size = 220,
-    this.radius = 16,
+    this.radius = AppRadius.lg,
     this.semanticLabel,
   });
 
@@ -46,7 +47,7 @@ class CamTile extends StatelessWidget {
               if (cam != null)
                 AnimatedOpacity(
                   opacity: showMap ? 1 : 0,
-                  duration: const Duration(milliseconds: 250),
+                  duration: AppMotion.d(context, AppMotion.base),
                   child: CustomPaint(
                     painter: CamPainter(cam.normalised(classIndex), cam.size),
                   ),

@@ -963,5 +963,121 @@
   "cardEthics2": "Everything runs on the phone; no image leaves it unless you share it.",
   "cardEthics3": "The tiles come from a public, de-identified dataset; credit goes to its authors (Kather et al. 2019; Yang et al., MedMNIST v2).",
   "cardVersionTitle": "Version",
-  "cardSourcesNote": "Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json."
+  "cardSourcesNote": "Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json.",
+  "pillConfident": "Confident",
+  "pillRejected": "Not tissue",
+  "pillCheckPhoto": "Check photo",
+  "modelReady": "Model ready",
+  "betaBadge": "Beta",
+  "liveNotVerified": "Not verified on all phones",
+  "sheetExpand": "Expand result",
+  "sheetCollapse": "Collapse result",
+  "gatePassed": "passed",
+  "gateFailed": "failed",
+  "gateLimit": "limit {value}",
+  "@gateLimit": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectAnnounce": "Not a tissue tile.",
+  "rejectFailed": "Failed: {gates}.",
+  "@rejectFailed": {
+    "placeholders": {
+      "gates": {
+        "type": "String"
+      }
+    }
+  },
+  "rejectWhy": "The model only knows 9 colorectal tissue types; it does not guess on other images.",
+  "rejectTryAnother": "Try another photo",
+  "rejectHowCheck": "How the check works",
+  "gateColour": "Colour check",
+  "gateExposure": "Exposure",
+  "gateBlur": "Sharpness",
+  "gateOod": "Model familiarity",
+  "viewerImage": "Image",
+  "viewerEvidence": "Evidence",
+  "inputTileSemantics": "Input tile, {size} by {size} pixels",
+  "@inputTileSemantics": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      }
+    }
+  },
+  "mapCodesShort": "Codes",
+  "mapCellsCount": "{n} tiles",
+  "@mapCellsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "mapAllCells": "All tiles",
+  "mapAgreementPill": "{value} agreement",
+  "@mapAgreementPill": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "savedMapDelete": "Delete map",
+  "savedMapDeleteConfirm": "Delete this saved map from this device?",
+  "historyEmptyTitle": "No results yet",
+  "historyEmptyBody": "Classified tiles are saved here, on this device only.",
+  "historyAnalyseSample": "Analyse a sample",
+  "historyClearFilters": "Clear filters",
+  "onboardingTick": "Tick the box to continue",
+  "onboardingStepOf": "Step {n} of {total}",
+  "@onboardingStepOf": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "aboutSettings": "Settings",
+  "atlasRecallLabel": "Recall on test tiles",
+  "atlasTestTiles": "Test tiles",
+  "takePhoto": "Take a photo",
+  "chooseFromGallery": "Choose from gallery",
+  "seeAllSamples": "{n} tiles",
+  "@seeAllSamples": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsExcluded": "{n} uncertain results are not counted by class.",
+  "@statsExcluded": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "benchmarkDeviceTitle": "This device",
+  "resultMeta": "{size}×{size} · {source} · {date}",
+  "@resultMeta": {
+    "placeholders": {
+      "size": {
+        "type": "int"
+      },
+      "source": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  }
 }

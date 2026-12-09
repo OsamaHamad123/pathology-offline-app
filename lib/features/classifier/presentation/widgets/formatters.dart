@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../../l10n/app_localizations.dart';
 
@@ -26,18 +26,41 @@ ButtonStyle? segmentStyle(BuildContext context) =>
       )
     : null;
 
-String formatPercent(BuildContext context, double v) =>
-    NumberFormat.decimalPercentPattern(
-      locale: Localizations.localeOf(context).toLanguageTag(),
-      decimalDigits: 1,
-    ).format(v);
+/// "99.2%" with Western digits in both languages; in right-to-left text
+/// the value is isolated so the sign stays after the number.
+String formatPercent(BuildContext context, double v) {
+  final s = NumberFormat.decimalPercentPattern(
+    locale: 'en',
+    decimalDigits: 1,
+  ).format(v);
+  return Directionality.maybeOf(context) == TextDirection.rtl ? ltr(s) : s;
+}
 
-String formatMs(BuildContext context, Duration d) => context.l10n.ms(
-  NumberFormat(
-    '0.0',
-    Localizations.localeOf(context).toLanguageTag(),
-  ).format(d.inMicroseconds / 1000),
-);
+String formatMs(BuildContext context, Duration d) =>
+    context.l10n.ms(NumberFormat('0.0', 'en').format(d.inMicroseconds / 1000));
+
+/// Maps Arabic-Indic and Extended Arabic-Indic digits to 0-9, so dates
+/// use the same digits as every other number in the app.
+String latinDigits(String s) {
+  final out = StringBuffer();
+  for (final r in s.runes) {
+    if (r >= 0x0660 && r <= 0x0669) {
+      out.writeCharCode(0x30 + r - 0x0660);
+    } else if (r >= 0x06F0 && r <= 0x06F9) {
+      out.writeCharCode(0x30 + r - 0x06F0);
+    } else {
+      out.writeCharCode(r);
+    }
+  }
+  return out.toString();
+}
+
+/// "9 Dec 2026 10:42" in the current language, Western digits.
+String formatDateTime(BuildContext context, DateTime d, {bool year = true}) {
+  final locale = Localizations.localeOf(context).toLanguageTag();
+  final f = year ? DateFormat.yMMMd(locale) : DateFormat.MMMd(locale);
+  return latinDigits(f.add_Hm().format(d));
+}
 
 /// Model class names come from model_meta.json in English; translate the
 /// known ones and fall back to the raw name for anything new.

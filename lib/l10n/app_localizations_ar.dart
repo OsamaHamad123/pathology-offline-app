@@ -1287,4 +1287,157 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get cardSourcesNote =>
       'كل رقم في هذه الصفحة مقروء من ملفات مرفقة بالتطبيق: results/export_report.json وresults/tta_report.json وassets/atlas/atlas.json وassets/model_card/risk_coverage.json.';
+
+  @override
+  String get pillConfident => 'واثق';
+
+  @override
+  String get pillRejected => 'ليس نسيجًا';
+
+  @override
+  String get pillCheckPhoto => 'راجِع الصورة';
+
+  @override
+  String get modelReady => 'النموذج جاهز';
+
+  @override
+  String get betaBadge => 'تجريبي';
+
+  @override
+  String get liveNotVerified => 'لم يُختبر على كل الهواتف';
+
+  @override
+  String get sheetExpand => 'توسيع النتيجة';
+
+  @override
+  String get sheetCollapse => 'طيّ النتيجة';
+
+  @override
+  String get gatePassed => 'نجح';
+
+  @override
+  String get gateFailed => 'فشل';
+
+  @override
+  String gateLimit(String value) {
+    return 'الحد $value';
+  }
+
+  @override
+  String get rejectAnnounce => 'ليست صورة نسيج.';
+
+  @override
+  String rejectFailed(String gates) {
+    return 'لم ينجح: $gates.';
+  }
+
+  @override
+  String get rejectWhy =>
+      'لا يعرف النموذج إلا 9 أنواع من نسيج القولون والمستقيم، ولا يخمّن في الصور الأخرى.';
+
+  @override
+  String get rejectTryAnother => 'جرّب صورة أخرى';
+
+  @override
+  String get rejectHowCheck => 'كيف يعمل الفحص';
+
+  @override
+  String get gateColour => 'فحص الألوان';
+
+  @override
+  String get gateExposure => 'الإضاءة';
+
+  @override
+  String get gateBlur => 'الوضوح';
+
+  @override
+  String get gateOod => 'ألفة النموذج بالصورة';
+
+  @override
+  String get viewerImage => 'الصورة';
+
+  @override
+  String get viewerEvidence => 'الدليل';
+
+  @override
+  String inputTileSemantics(int size) {
+    return 'المربع المُدخل، $size في $size بكسل';
+  }
+
+  @override
+  String get mapCodesShort => 'الرموز';
+
+  @override
+  String mapCellsCount(int n) {
+    return '$n مربعات';
+  }
+
+  @override
+  String get mapAllCells => 'كل المربعات';
+
+  @override
+  String mapAgreementPill(String value) {
+    return 'اتفاق $value';
+  }
+
+  @override
+  String get savedMapDelete => 'حذف الخريطة';
+
+  @override
+  String get savedMapDeleteConfirm =>
+      'هل تريد حذف هذه الخريطة المحفوظة من هذا الجهاز؟';
+
+  @override
+  String get historyEmptyTitle => 'لا نتائج بعد';
+
+  @override
+  String get historyEmptyBody =>
+      'تُحفظ المربعات المصنّفة هنا، على هذا الجهاز فقط.';
+
+  @override
+  String get historyAnalyseSample => 'حلّل عيّنة';
+
+  @override
+  String get historyClearFilters => 'مسح عوامل التصفية';
+
+  @override
+  String get onboardingTick => 'ضع علامة في المربع للمتابعة';
+
+  @override
+  String onboardingStepOf(int n, int total) {
+    return 'الخطوة $n من $total';
+  }
+
+  @override
+  String get aboutSettings => 'الإعدادات';
+
+  @override
+  String get atlasRecallLabel => 'الاسترجاع على مربعات الاختبار';
+
+  @override
+  String get atlasTestTiles => 'مربعات الاختبار';
+
+  @override
+  String get takePhoto => 'التقط صورة';
+
+  @override
+  String get chooseFromGallery => 'اختر من المعرض';
+
+  @override
+  String seeAllSamples(int n) {
+    return '$n مربعًا';
+  }
+
+  @override
+  String statsExcluded(int n) {
+    return 'لا تُحسب $n نتائج غير مؤكدة ضمن الأنواع.';
+  }
+
+  @override
+  String get benchmarkDeviceTitle => 'هذا الجهاز';
+
+  @override
+  String resultMeta(int size, String source, String date) {
+    return '$size×$size · $source · $date';
+  }
 }

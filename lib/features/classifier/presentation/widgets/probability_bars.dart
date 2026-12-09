@@ -1,149 +1,82 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/design/design.dart';
 import '../../domain/entities/prediction.dart';
 import 'class_colors.dart';
 import 'formatters.dart';
 
-/// All class probabilities, highest first, with the abstain threshold drawn
-/// as a vertical line so the decision is visible, not just stated.
+/// The ranked class probabilities as one segmented bar (threshold tick in
+/// eosin) for [prediction].
+ProbabilityBar probabilityBarFor(
+  BuildContext context,
+  Prediction prediction,
+  List<String> classes, {
+  bool animate = true,
+}) => ProbabilityBar(
+  animate: animate,
+  threshold: prediction.threshold,
+  thresholdLabel:
+      '${context.l10n.thresholdMarker} '
+      '${formatPercent(context, prediction.threshold)}',
+  segments: [
+    for (final i in prediction.ranking)
+      if (i < classes.length)
+        ProbabilitySegment(
+          value: prediction.probabilities[i],
+          color: classColor(classes[i]),
+          label: className(context, classes[i]),
+          valueText: formatPercent(context, prediction.probabilities[i]),
+        ),
+  ],
+);
+
+/// Class probabilities, highest first: the segmented bar (optional) and one
+/// row per class with its swatch and value.
 class ProbabilityBars extends StatelessWidget {
   const ProbabilityBars({
     super.key,
     required this.prediction,
     required this.classes,
     this.limit,
+    this.skip = 0,
+    this.showBar = true,
+    this.animate = true,
   });
 
   final Prediction prediction;
   final List<String> classes;
 
-  /// Show only the top [limit] classes; null shows all.
+  /// Show only [limit] rows; null shows all.
   final int? limit;
 
+  /// Rows to leave out at the top (already shown elsewhere).
+  final int skip;
+  final bool showBar;
+  final bool animate;
+
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final top = prediction.topIndex;
+    final rows = prediction.ranking
+        .skip(skip)
+        .take(limit ?? classes.length)
+        .where((i) => i < classes.length);
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final i in prediction.ranking.take(limit ?? classes.length))
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Semantics(
-              label:
-                  '${className(context, classes[i])}: '
-                  '${formatPercent(context, prediction.probabilities[i])}',
-              excludeSemantics: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: classColor(classes[i]),
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          className(context, classes[i]),
-                          style: tt.bodyMedium?.copyWith(
-                            fontWeight: i == top
-                                ? FontWeight.w700
-                                : FontWeight.w400,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        formatPercent(context, prediction.probabilities[i]),
-                        style: tt.bodyMedium?.copyWith(
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 4),
-                  _Bar(
-                    value: prediction.probabilities[i],
-                    threshold: prediction.threshold,
-                    color: i == top
-                        ? (prediction.abstained ? cs.tertiary : cs.primary)
-                        : cs.outline,
-                    track: cs.surfaceContainerHighest,
-                    marker: cs.onSurface,
-                  ),
-                ],
-              ),
-            ),
+        if (showBar) ...[
+          probabilityBarFor(context, prediction, classes, animate: animate),
+          const SizedBox(height: AppSpace.x3),
+        ],
+        for (final i in rows)
+          ProbabilityRow(
+            color: classColor(classes[i]),
+            label: className(context, classes[i]),
+            valueText: formatPercent(context, prediction.probabilities[i]),
+            top: i == top,
           ),
       ],
-    );
-  }
-}
-
-class _Bar extends StatelessWidget {
-  const _Bar({
-    required this.value,
-    required this.threshold,
-    required this.color,
-    required this.track,
-    required this.marker,
-  });
-
-  final double value, threshold;
-  final Color color, track, marker;
-
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, c) {
-        final w = c.maxWidth;
-        final rtl = Directionality.of(context) == TextDirection.rtl;
-        final markerPos = w * threshold.clamp(0, 1);
-        return SizedBox(
-          height: 10,
-          child: Stack(
-            children: [
-              Container(
-                decoration: BoxDecoration(
-                  color: track,
-                  borderRadius: BorderRadius.circular(5),
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: value.clamp(0, 1)),
-                  duration: const Duration(milliseconds: 450),
-                  curve: Curves.easeOutCubic,
-                  builder: (_, v, _) => Container(
-                    width: w * v,
-                    decoration: BoxDecoration(
-                      color: color,
-                      borderRadius: BorderRadius.circular(5),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                left: rtl ? null : markerPos - 1,
-                right: rtl ? markerPos - 1 : null,
-                top: 0,
-                bottom: 0,
-                child: Container(
-                  width: 2,
-                  color: marker.withValues(alpha: 0.55),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 }

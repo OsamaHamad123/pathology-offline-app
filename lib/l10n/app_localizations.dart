@@ -2257,6 +2257,270 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json.'**
   String get cardSourcesNote;
+
+  /// No description provided for @pillConfident.
+  ///
+  /// In en, this message translates to:
+  /// **'Confident'**
+  String get pillConfident;
+
+  /// No description provided for @pillRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not tissue'**
+  String get pillRejected;
+
+  /// No description provided for @pillCheckPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Check photo'**
+  String get pillCheckPhoto;
+
+  /// No description provided for @modelReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Model ready'**
+  String get modelReady;
+
+  /// No description provided for @betaBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Beta'**
+  String get betaBadge;
+
+  /// No description provided for @liveNotVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not verified on all phones'**
+  String get liveNotVerified;
+
+  /// No description provided for @sheetExpand.
+  ///
+  /// In en, this message translates to:
+  /// **'Expand result'**
+  String get sheetExpand;
+
+  /// No description provided for @sheetCollapse.
+  ///
+  /// In en, this message translates to:
+  /// **'Collapse result'**
+  String get sheetCollapse;
+
+  /// No description provided for @gatePassed.
+  ///
+  /// In en, this message translates to:
+  /// **'passed'**
+  String get gatePassed;
+
+  /// No description provided for @gateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'failed'**
+  String get gateFailed;
+
+  /// No description provided for @gateLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'limit {value}'**
+  String gateLimit(String value);
+
+  /// No description provided for @rejectAnnounce.
+  ///
+  /// In en, this message translates to:
+  /// **'Not a tissue tile.'**
+  String get rejectAnnounce;
+
+  /// No description provided for @rejectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed: {gates}.'**
+  String rejectFailed(String gates);
+
+  /// No description provided for @rejectWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'The model only knows 9 colorectal tissue types; it does not guess on other images.'**
+  String get rejectWhy;
+
+  /// No description provided for @rejectTryAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another photo'**
+  String get rejectTryAnother;
+
+  /// No description provided for @rejectHowCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'How the check works'**
+  String get rejectHowCheck;
+
+  /// No description provided for @gateColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour check'**
+  String get gateColour;
+
+  /// No description provided for @gateExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Exposure'**
+  String get gateExposure;
+
+  /// No description provided for @gateBlur.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharpness'**
+  String get gateBlur;
+
+  /// No description provided for @gateOod.
+  ///
+  /// In en, this message translates to:
+  /// **'Model familiarity'**
+  String get gateOod;
+
+  /// No description provided for @viewerImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get viewerImage;
+
+  /// No description provided for @viewerEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence'**
+  String get viewerEvidence;
+
+  /// No description provided for @inputTileSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Input tile, {size} by {size} pixels'**
+  String inputTileSemantics(int size);
+
+  /// No description provided for @mapCodesShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Codes'**
+  String get mapCodesShort;
+
+  /// No description provided for @mapCellsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} tiles'**
+  String mapCellsCount(int n);
+
+  /// No description provided for @mapAllCells.
+  ///
+  /// In en, this message translates to:
+  /// **'All tiles'**
+  String get mapAllCells;
+
+  /// No description provided for @mapAgreementPill.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} agreement'**
+  String mapAgreementPill(String value);
+
+  /// No description provided for @savedMapDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete map'**
+  String get savedMapDelete;
+
+  /// No description provided for @savedMapDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this saved map from this device?'**
+  String get savedMapDeleteConfirm;
+
+  /// No description provided for @historyEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No results yet'**
+  String get historyEmptyTitle;
+
+  /// No description provided for @historyEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Classified tiles are saved here, on this device only.'**
+  String get historyEmptyBody;
+
+  /// No description provided for @historyAnalyseSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse a sample'**
+  String get historyAnalyseSample;
+
+  /// No description provided for @historyClearFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear filters'**
+  String get historyClearFilters;
+
+  /// No description provided for @onboardingTick.
+  ///
+  /// In en, this message translates to:
+  /// **'Tick the box to continue'**
+  String get onboardingTick;
+
+  /// No description provided for @onboardingStepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {n} of {total}'**
+  String onboardingStepOf(int n, int total);
+
+  /// No description provided for @aboutSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get aboutSettings;
+
+  /// No description provided for @atlasRecallLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Recall on test tiles'**
+  String get atlasRecallLabel;
+
+  /// No description provided for @atlasTestTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Test tiles'**
+  String get atlasTestTiles;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get takePhoto;
+
+  /// No description provided for @chooseFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get chooseFromGallery;
+
+  /// No description provided for @seeAllSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} tiles'**
+  String seeAllSamples(int n);
+
+  /// No description provided for @statsExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'{n} uncertain results are not counted by class.'**
+  String statsExcluded(int n);
+
+  /// No description provided for @benchmarkDeviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This device'**
+  String get benchmarkDeviceTitle;
+
+  /// No description provided for @resultMeta.
+  ///
+  /// In en, this message translates to:
+  /// **'{size}×{size} · {source} · {date}'**
+  String resultMeta(int size, String source, String date);
 }
 
 class _AppLocalizationsDelegate

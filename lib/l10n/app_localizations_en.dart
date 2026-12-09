@@ -1292,4 +1292,156 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get cardSourcesNote =>
       'Every number on this page is read from files shipped with the app: results/export_report.json, results/tta_report.json, assets/atlas/atlas.json and assets/model_card/risk_coverage.json.';
+
+  @override
+  String get pillConfident => 'Confident';
+
+  @override
+  String get pillRejected => 'Not tissue';
+
+  @override
+  String get pillCheckPhoto => 'Check photo';
+
+  @override
+  String get modelReady => 'Model ready';
+
+  @override
+  String get betaBadge => 'Beta';
+
+  @override
+  String get liveNotVerified => 'Not verified on all phones';
+
+  @override
+  String get sheetExpand => 'Expand result';
+
+  @override
+  String get sheetCollapse => 'Collapse result';
+
+  @override
+  String get gatePassed => 'passed';
+
+  @override
+  String get gateFailed => 'failed';
+
+  @override
+  String gateLimit(String value) {
+    return 'limit $value';
+  }
+
+  @override
+  String get rejectAnnounce => 'Not a tissue tile.';
+
+  @override
+  String rejectFailed(String gates) {
+    return 'Failed: $gates.';
+  }
+
+  @override
+  String get rejectWhy =>
+      'The model only knows 9 colorectal tissue types; it does not guess on other images.';
+
+  @override
+  String get rejectTryAnother => 'Try another photo';
+
+  @override
+  String get rejectHowCheck => 'How the check works';
+
+  @override
+  String get gateColour => 'Colour check';
+
+  @override
+  String get gateExposure => 'Exposure';
+
+  @override
+  String get gateBlur => 'Sharpness';
+
+  @override
+  String get gateOod => 'Model familiarity';
+
+  @override
+  String get viewerImage => 'Image';
+
+  @override
+  String get viewerEvidence => 'Evidence';
+
+  @override
+  String inputTileSemantics(int size) {
+    return 'Input tile, $size by $size pixels';
+  }
+
+  @override
+  String get mapCodesShort => 'Codes';
+
+  @override
+  String mapCellsCount(int n) {
+    return '$n tiles';
+  }
+
+  @override
+  String get mapAllCells => 'All tiles';
+
+  @override
+  String mapAgreementPill(String value) {
+    return '$value agreement';
+  }
+
+  @override
+  String get savedMapDelete => 'Delete map';
+
+  @override
+  String get savedMapDeleteConfirm => 'Delete this saved map from this device?';
+
+  @override
+  String get historyEmptyTitle => 'No results yet';
+
+  @override
+  String get historyEmptyBody =>
+      'Classified tiles are saved here, on this device only.';
+
+  @override
+  String get historyAnalyseSample => 'Analyse a sample';
+
+  @override
+  String get historyClearFilters => 'Clear filters';
+
+  @override
+  String get onboardingTick => 'Tick the box to continue';
+
+  @override
+  String onboardingStepOf(int n, int total) {
+    return 'Step $n of $total';
+  }
+
+  @override
+  String get aboutSettings => 'Settings';
+
+  @override
+  String get atlasRecallLabel => 'Recall on test tiles';
+
+  @override
+  String get atlasTestTiles => 'Test tiles';
+
+  @override
+  String get takePhoto => 'Take a photo';
+
+  @override
+  String get chooseFromGallery => 'Choose from gallery';
+
+  @override
+  String seeAllSamples(int n) {
+    return '$n tiles';
+  }
+
+  @override
+  String statsExcluded(int n) {
+    return '$n uncertain results are not counted by class.';
+  }
+
+  @override
+  String get benchmarkDeviceTitle => 'This device';
+
+  @override
+  String resultMeta(int size, String source, String date) {
+    return '$size×$size · $source · $date';
+  }
 }
