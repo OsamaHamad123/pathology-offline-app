@@ -211,7 +211,11 @@ class ViewerScaffoldState extends State<ViewerScaffold> {
             left: AppSpace.viewerGutter,
             right: AppSpace.viewerGutter,
             bottom: h * extent + AppSpace.x3,
-            child: widget.aboveSheet!,
+            // Fades with the chips as the sheet rises over the image.
+            child: IgnorePointer(
+              ignoring: chipFade < 0.5,
+              child: Opacity(opacity: chipFade, child: widget.aboveSheet!),
+            ),
           ),
         if (widget.fixedSheet)
           Positioned(

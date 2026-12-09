@@ -7,11 +7,14 @@
 library;
 
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/history_entry.dart';
+import 'package:pathology_offline/features/classifier/domain/repositories/image_repository.dart';
 import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
+import 'package:pathology_offline/features/classifier/presentation/pages/crop_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/not_tissue_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
 import 'package:pathology_offline/features/classifier/presentation/pages/saved_map_page.dart';
@@ -196,6 +199,27 @@ void main() {
         }
         await settle(t);
         await shot(t, 'live', c);
+      });
+
+      testWidgets('crop: single tile and map', (t) async {
+        await pumpApp(t, c);
+        final bytes = File('assets/demo/mosaic_6x6.png').readAsBytesSync();
+        final header = ByteData.sublistView(bytes, 16, 24);
+        await push(
+          t,
+          CropPage(
+            image: SourceImage(
+              bytes: bytes,
+              width: header.getUint32(0),
+              height: header.getUint32(4),
+            ),
+            tileSize: 64,
+          ),
+        );
+        await shot(t, 'crop_single', c);
+        await t.tap(find.byKey(const Key('crop-mode')));
+        await settle(t);
+        await shot(t, 'crop_map', c);
       });
 
       testWidgets('saved map', (t) async {

@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/crop_region.dart';
 import '../../domain/repositories/image_repository.dart';
+import '../../../../app/design/design.dart';
+import '../../../../app/theme.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../widgets/formatters.dart';
 
 /// What the user chose: a square region, analysed as one tile ([grid] 1) or
@@ -69,160 +72,142 @@ class _CropPageState extends State<CropPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    return Scaffold(
-      appBar: AppBar(title: Text(l.cropTitle)),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            children: [
-              Text(
-                _grid == 1
-                    ? l.cropHint(widget.tileSize)
-                    : l.cropMapHint(_grid, widget.tileSize),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: Center(
-                  child: LayoutBuilder(
-                    builder: (context, c) {
-                      final side = c.maxWidth < c.maxHeight
-                          ? c.maxWidth
-                          : c.maxHeight;
-                      if (side != _viewport) {
-                        final first = _viewport == 0;
-                        _viewport = side;
-                        // The viewer is not listening yet on the first layout;
-                        // later (rotation) re-centre after the frame.
-                        first
-                            ? _centre()
-                            : WidgetsBinding.instance.addPostFrameCallback(
-                                (_) => _centre(),
-                              );
-                      }
-                      // Image layout is left-to-right regardless of locale.
-                      return Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: SizedBox.square(
-                          dimension: side,
-                          child: Stack(
-                            children: [
-                              ClipRect(
-                                child: InteractiveViewer(
-                                  key: const Key('crop-viewer'),
-                                  transformationController: _controller,
-                                  constrained: false,
-                                  minScale: 1,
-                                  maxScale: 40,
-                                  boundaryMargin: EdgeInsets.zero,
-                                  child: Image.memory(
-                                    widget.image.bytes,
-                                    width: widget.image.width * _cover,
-                                    height: widget.image.height * _cover,
-                                    fit: BoxFit.fill,
-                                    gaplessPlayback: true,
-                                  ),
-                                ),
-                              ),
-                              IgnorePointer(
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    border: Border.all(
-                                      color: cs.primary,
-                                      width: 3,
-                                    ),
-                                  ),
-                                  child: CustomPaint(
-                                    painter: _GridPainter(
-                                      Colors.white.withValues(alpha: 0.6),
-                                      _grid == 1 ? 3 : _grid,
-                                    ),
-                                    size: Size.infinite,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              SegmentedButton<bool>(
-                direction: segmentAxis(context),
-                style: segmentStyle(context),
-                key: const Key('crop-mode'),
-                segments: [
-                  ButtonSegment(
-                    value: false,
-                    label: Text(l.cropModeSingle),
-                    icon: const Icon(Icons.center_focus_strong_outlined),
-                  ),
-                  ButtonSegment(
-                    value: true,
-                    label: Text(l.cropModeMap),
-                    icon: const Icon(Icons.grid_on_rounded),
-                  ),
-                ],
-                selected: {_grid > 1},
-                onSelectionChanged: (s) =>
-                    setState(() => _grid = s.first ? _lastMapGrid : 1),
-              ),
-              AnimatedSize(
-                duration: const Duration(milliseconds: 200),
-                child: _grid == 1
-                    ? const SizedBox(width: double.infinity)
-                    : Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Wrap(
-                          spacing: 8,
-                          alignment: WrapAlignment.center,
-                          children: [
-                            for (final g in mapGrids)
-                              ChoiceChip(
-                                key: Key('grid-$g'),
-                                label: Text(ltr('$g×$g')),
-                                selected: _grid == g,
-                                onSelected: (_) =>
-                                    setState(() => _grid = _lastMapGrid = g),
-                              ),
-                          ],
-                        ),
-                      ),
-              ),
-              const SizedBox(height: 12),
-              Row(
+    return Theme(
+      data: AppTheme.viewer(),
+      child: Builder(builder: (context) => _scaffold(context, l)),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AppLocalizations l) {
+    final t = AppTokens.of(context);
+    final tt = Theme.of(context).textTheme;
+    return ViewerScaffold(
+      fixedSheet: true,
+      sheetLabel: l.cropTitle,
+      chips: [
+        ViewerChip(
+          key: const Key('crop-mode-single'),
+          variant: ViewerChipVariant.toggle,
+          label: l.cropModeSingle,
+          icon: Icons.center_focus_strong_outlined,
+          selected: _grid == 1,
+          onPressed: () => setState(() => _grid = 1),
+        ),
+        ViewerChip(
+          key: const Key('crop-mode'),
+          variant: ViewerChipVariant.toggle,
+          label: l.cropModeMap,
+          icon: Icons.grid_on_rounded,
+          selected: _grid > 1,
+          onPressed: () => setState(() => _grid = _lastMapGrid),
+        ),
+        if (_grid > 1)
+          for (final g in mapGrids)
+            ViewerChip(
+              key: Key('grid-$g'),
+              variant: ViewerChipVariant.toggle,
+              label: ltr('$g×$g'),
+              selected: _grid == g,
+              onPressed: () => setState(() => _grid = _lastMapGrid = g),
+            ),
+      ],
+      image: LayoutBuilder(
+        builder: (context, c) {
+          final side = c.maxWidth < c.maxHeight ? c.maxWidth : c.maxHeight;
+          if (side != _viewport) {
+            final first = _viewport == 0;
+            _viewport = side;
+            // The viewer is not listening yet on the first layout;
+            // later (rotation) re-centre after the frame.
+            first
+                ? _centre()
+                : WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => _centre(),
+                  );
+          }
+          // Image layout is left-to-right regardless of locale.
+          return Directionality(
+            textDirection: TextDirection.ltr,
+            child: SizedBox.square(
+              dimension: side,
+              child: Stack(
                 children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: () => setState(_centre),
-                      icon: const Icon(Icons.center_focus_strong_outlined),
-                      label: Text(l.cropReset),
+                  ClipRect(
+                    child: InteractiveViewer(
+                      key: const Key('crop-viewer'),
+                      transformationController: _controller,
+                      constrained: false,
+                      minScale: 1,
+                      maxScale: 40,
+                      boundaryMargin: EdgeInsets.zero,
+                      child: Image.memory(
+                        widget.image.bytes,
+                        width: widget.image.width * _cover,
+                        height: widget.image.height * _cover,
+                        fit: BoxFit.fill,
+                        gaplessPlayback: true,
+                      ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: FilledButton.icon(
-                      key: const Key('crop-analyse'),
-                      onPressed: () =>
-                          Navigator.of(context)
-                              .pop(CropChoice(_region(), _grid)),
-                      icon: Icon(
-                        _grid == 1
-                            ? Icons.biotech_outlined
-                            : Icons.grid_on_rounded,
+                  IgnorePointer(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        border: Border.all(color: t.signal, width: 2),
                       ),
-                      label: Text(_grid == 1 ? l.cropAnalyse : l.cropMap),
+                      child: CustomPaint(
+                        painter: _GridPainter(
+                          Colors.white.withValues(alpha: 0.6),
+                          _grid == 1 ? 3 : _grid,
+                        ),
+                        size: Size.infinite,
+                      ),
                     ),
                   ),
                 ],
               ),
-            ],
-          ),
+            ),
+          );
+        },
+      ),
+      sheet: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          AppSpace.viewerGutter,
+          AppSpace.x2,
+          AppSpace.viewerGutter,
+          AppSpace.x4,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(l.cropTitle, style: tt.titleLarge),
+            ),
+            const SizedBox(height: AppSpace.x1),
+            Text(
+              _grid == 1
+                  ? l.cropHint(widget.tileSize)
+                  : l.cropMapHint(_grid, widget.tileSize),
+              style: tt.bodyMedium?.copyWith(
+                color: AppTokens.of(context).textSecondary,
+              ),
+            ),
+            const SizedBox(height: AppSpace.x4),
+            PrimaryButton(
+              buttonKey: const Key('crop-analyse'),
+              onPressed: () =>
+                  Navigator.of(context).pop(CropChoice(_region(), _grid)),
+              icon: _grid == 1 ? Icons.biotech_outlined : Icons.grid_on_rounded,
+              label: _grid == 1 ? l.cropAnalyse : l.cropMap,
+            ),
+            const SizedBox(height: AppSpace.x1),
+            TertiaryButton(
+              buttonKey: const Key('crop-reset'),
+              onPressed: () => setState(_centre),
+              icon: Icons.center_focus_strong_outlined,
+              label: l.cropReset,
+            ),
+          ],
         ),
       ),
     );

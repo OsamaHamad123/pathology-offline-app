@@ -230,7 +230,10 @@ class _TissueMapViewState extends State<_TissueMapView> {
                   : (i) => _cellLabel(context, map, i, showTruth),
             ),
           ),
-          sheet: _sheet(context, state, map, gt, showTruth, n),
+          // Built under the viewer theme the scaffold provides.
+          sheet: Builder(
+            builder: (context) => _sheet(context, state, map, gt, showTruth, n),
+          ),
         );
       },
     );

@@ -5,6 +5,7 @@ import '../../domain/entities/saved_map.dart';
 import '../cubit/saved_maps_cubit.dart';
 import '../report/report_share.dart';
 import '../../../../app/design/design.dart';
+import '../../../../l10n/app_localizations.dart';
 import '../widgets/map_legend.dart';
 import '../widgets/formatters.dart';
 import '../widgets/map_canvas.dart';
@@ -28,8 +29,6 @@ class _SavedMapPageState extends State<SavedMapPage> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final t = AppTokens.of(context);
-    final tt = Theme.of(context).textTheme;
     final m = widget.map;
     final classes = widget.classes;
     final n = m.grid * m.grid;
@@ -93,80 +92,93 @@ class _SavedMapPageState extends State<SavedMapPage> {
           ),
         ),
       ),
-      sheet: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpace.viewerGutter),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            MapSheetTitle(
-              title: l.mapTitle,
-              sub: formatDateTime(context, m.createdAt),
-              pill: StatusPill(
-                label: l.mapCellsCount(n),
-                tone: PillTone.neutral,
+      sheet: Builder(
+        builder: (context) => _sheet(context, l, m, classes, n, counts),
+      ),
+    );
+  }
+
+  Widget _sheet(
+    BuildContext context,
+    AppLocalizations l,
+    SavedMap m,
+    List<String> classes,
+    int n,
+    Map<int, int> counts,
+  ) {
+    // Under the viewer theme the scaffold provides.
+    final t = AppTokens.of(context);
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.viewerGutter),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          MapSheetTitle(
+            title: l.mapTitle,
+            sub: formatDateTime(context, m.createdAt),
+            pill: StatusPill(label: l.mapCellsCount(n), tone: PillTone.neutral),
+          ),
+          const SizedBox(height: AppSpace.x4),
+          AreaBar(
+            classes: classes,
+            counts: counts,
+            uncertain: m.uncertainCount,
+            notTissue: m.notTissueCount,
+            total: n,
+          ),
+          const SizedBox(height: AppSpace.x3),
+          MapLegend(
+            classes: classes,
+            counts: {
+              for (final e in counts.entries)
+                if (e.key < classes.length) e.key: e.value,
+            },
+            uncertain: m.uncertainCount,
+            notTissue: m.notTissueCount,
+            total: n,
+            highlight: _highlight,
+            onTap: (c) =>
+                setState(() => _highlight = _highlight == c ? null : c),
+          ),
+          const SizedBox(height: AppSpace.x3),
+          Row(
+            children: [
+              Icon(Icons.opacity_rounded, size: 20, color: t.textSecondary),
+              const SizedBox(width: AppSpace.x2),
+              Text(l.mapOpacity, style: tt.labelLarge),
+              Expanded(
+                child: Slider(
+                  value: _opacity,
+                  max: 0.9,
+                  onChanged: (v) => setState(() => _opacity = v),
+                ),
               ),
-            ),
-            const SizedBox(height: AppSpace.x4),
-            AreaBar(
-              classes: classes,
-              counts: counts,
-              uncertain: m.uncertainCount,
-              notTissue: m.notTissueCount,
-              total: n,
-            ),
-            const SizedBox(height: AppSpace.x3),
-            MapLegend(
-              classes: classes,
-              counts: {
-                for (final e in counts.entries)
-                  if (e.key < classes.length) e.key: e.value,
-              },
-              uncertain: m.uncertainCount,
-              notTissue: m.notTissueCount,
-              total: n,
-              highlight: _highlight,
-              onTap: (c) =>
-                  setState(() => _highlight = _highlight == c ? null : c),
-            ),
-            const SizedBox(height: AppSpace.x3),
-            Row(
-              children: [
-                Icon(Icons.opacity_rounded, size: 20, color: t.textSecondary),
-                const SizedBox(width: AppSpace.x2),
-                Text(l.mapOpacity, style: tt.labelLarge),
-                Expanded(
-                  child: Slider(
-                    value: _opacity,
-                    max: 0.9,
-                    onChanged: (v) => setState(() => _opacity = v),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.x2),
-            MetricGrid(
-              children: [
-                MetricTile(
-                  size: MetricSize.compact,
-                  label: l.mapTiles,
-                  value: ltr('${m.grid}×${m.grid}'),
-                ),
-                MetricTile(
-                  size: MetricSize.compact,
-                  label: l.latencyTotal,
-                  value: formatMs(context, m.elapsed),
-                ),
-              ],
-            ),
-            const SizedBox(height: AppSpace.x3),
-            Text(
-              ltr(m.modelVersion),
-              style: AppType.monoCaption.copyWith(color: t.textMuted),
-            ),
-            const SizedBox(height: AppSpace.x5),
-            const Disclaimer(variant: DisclaimerVariant.inline),
-          ],
-        ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.x2),
+          MetricGrid(
+            children: [
+              MetricTile(
+                size: MetricSize.compact,
+                label: l.mapTiles,
+                value: ltr('${m.grid}×${m.grid}'),
+              ),
+              MetricTile(
+                size: MetricSize.compact,
+                label: l.latencyTotal,
+                value: formatMs(context, m.elapsed),
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpace.x3),
+          Text(
+            ltr(m.modelVersion),
+            style: AppType.monoCaption.copyWith(color: t.textMuted),
+          ),
+          const SizedBox(height: AppSpace.x5),
+          const Disclaimer(variant: DisclaimerVariant.inline),
+        ],
       ),
     );
   }

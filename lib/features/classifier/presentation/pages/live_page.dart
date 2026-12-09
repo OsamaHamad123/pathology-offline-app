@@ -219,9 +219,7 @@ class _TopBar extends StatelessWidget {
           Row(
             children: [
               ViewerChip.icon(
-                icon: Directionality.of(context) == TextDirection.rtl
-                    ? Icons.arrow_forward_rounded
-                    : Icons.arrow_back_rounded,
+                icon: Icons.arrow_back_rounded,
                 label: MaterialLocalizations.of(context).backButtonTooltip,
                 onPressed: () => Navigator.of(context).maybePop(),
               ),
