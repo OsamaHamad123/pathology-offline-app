@@ -1515,4 +1515,7 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mapRefusedNote =>
       'The map was not made. Frame an area that is mostly stained tissue.';
+
+  @override
+  String get gateSkipped => 'not checked';
 }

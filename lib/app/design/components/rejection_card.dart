@@ -18,7 +18,9 @@ class GateCheck {
 
   /// Localised gate name ("Colour check", "Blur").
   final String label;
-  final bool passed;
+
+  /// Null when the check did not run (an earlier one already failed).
+  final bool? passed;
 
   /// Measured value and its limit, formatted ("0.12", "0.30").
   final String? value, limit;
@@ -42,7 +44,11 @@ class CheckList extends StatelessWidget {
         for (final g in gates)
           Semantics(
             label:
-                '${g.label}: ${g.passed ? l.gatePassed : l.gateFailed}'
+                '${g.label}: ${switch (g.passed) {
+                  true => l.gatePassed,
+                  false => l.gateFailed,
+                  null => l.gateSkipped,
+                }}'
                 '${g.value == null ? '' : ', ${g.value}'}',
             excludeSemantics: true,
             child: Padding(
@@ -50,17 +56,23 @@ class CheckList extends StatelessWidget {
               child: Row(
                 children: [
                   Icon(
-                    g.passed ? Icons.check_rounded : Icons.close_rounded,
+                    switch (g.passed) {
+                      true => Icons.check_rounded,
+                      false => Icons.close_rounded,
+                      null => Icons.remove_rounded,
+                    },
                     size: 16,
-                    color: g.passed ? t.textMuted : t.rejected,
+                    color: g.passed != false ? t.textMuted : t.rejected,
                   ),
                   const SizedBox(width: AppSpace.x2),
                   Expanded(
                     child: Text(
                       g.label,
                       style: tt.bodyMedium?.copyWith(
-                        color: g.passed ? t.textSecondary : t.textPrimary,
-                        fontWeight: g.passed
+                        color: g.passed != false
+                            ? t.textSecondary
+                            : t.textPrimary,
+                        fontWeight: g.passed != false
                             ? FontWeight.w400
                             : FontWeight.w600,
                       ),
@@ -73,7 +85,7 @@ class CheckList extends StatelessWidget {
                           : '${g.value} / ${l.gateLimit(g.limit!)}',
                       textDirection: TextDirection.ltr,
                       style: AppType.monoCaption.copyWith(
-                        color: g.passed ? t.textMuted : t.rejected,
+                        color: g.passed != false ? t.textMuted : t.rejected,
                       ),
                     ),
                 ],
@@ -89,68 +101,107 @@ class CheckList extends StatelessWidget {
 /// when the input fails validation. No class name, no probabilities.
 ///
 /// In the viewer sheet ([inSheet]) it has no container (the pill carries
-/// the colour); on D screens it is a card with a 3 px start border.
+/// the colour); on D screens it is a card with a 3 px start border in the
+/// status colour. Title, pill and body default to the rejection wording;
+/// a warning (held back, may be overridden) passes its own.
 class RejectionCard extends StatelessWidget {
   const RejectionCard({
     super.key,
-    required this.gates,
+    this.gates = const [],
+    this.reasons = const [],
+    this.title,
+    this.pillLabel,
+    this.tone = PillTone.rejected,
+    this.body,
+    this.footnote,
     this.onTryAnother,
+    this.tryAnotherLabel,
+    this.tryAnotherKey = const Key('reject-try-another'),
     this.onHowItWorks,
     this.inSheet = false,
+    this.cardKey = const Key('verdict-rejected'),
   });
 
   final List<GateCheck> gates;
+
+  /// One sentence per failed check, shown as bullets.
+  final List<String> reasons;
+  final String? title, pillLabel, body, footnote;
+  final PillTone tone;
   final VoidCallback? onTryAnother;
+  final String? tryAnotherLabel;
+  final Key tryAnotherKey;
   final VoidCallback? onHowItWorks;
   final bool inSheet;
+  final Key cardKey;
 
   @override
   Widget build(BuildContext context) {
     final t = AppTokens.of(context);
     final tt = Theme.of(context).textTheme;
     final l = AppLocalizations.of(context);
-    final failed = [
-      for (final g in gates)
-        if (!g.passed) g.label,
-    ];
+    final edge = tone == PillTone.warning
+        ? t.warning
+        : tone == PillTone.uncertain
+        ? t.uncertain
+        : t.rejected;
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: StatusPill(label: pillLabel ?? l.pillRejected, tone: tone),
+        ),
+        const SizedBox(height: AppSpace.x3),
         Semantics(
+          header: true,
           liveRegion: true,
-          label:
-              '${l.rejectAnnounce}'
-              '${failed.isEmpty ? '' : ' ${l.rejectFailed(failed.join(', '))}'}',
-          excludeSemantics: true,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              StatusPill(label: l.pillRejected, tone: PillTone.rejected),
-              const SizedBox(height: AppSpace.x3),
-              Text(
-                l.qualitySevereTitle,
-                style: inSheet ? tt.headlineSmall : tt.titleLarge,
-              ),
-            ],
+          child: Text(
+            title ?? l.qualitySevereTitle,
+            style: inSheet ? tt.headlineSmall : tt.titleLarge,
           ),
         ),
         const SizedBox(height: AppSpace.x2),
         Text(
-          l.rejectWhy,
+          body ?? l.rejectWhy,
           style: tt.bodyMedium?.copyWith(color: t.textSecondary),
         ),
+        for (final r in reasons)
+          Padding(
+            padding: const EdgeInsets.only(top: AppSpace.x2),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Icon(Icons.close_rounded, size: 16, color: edge),
+                ),
+                const SizedBox(width: AppSpace.x2),
+                Expanded(
+                  child: Text(
+                    r,
+                    style: tt.bodyMedium?.copyWith(color: t.textPrimary),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (gates.isNotEmpty) ...[
           const SizedBox(height: AppSpace.x4),
           CheckList(gates: gates),
         ],
+        if (footnote != null) ...[
+          const SizedBox(height: AppSpace.x3),
+          Text(footnote!, style: tt.bodySmall?.copyWith(color: t.textMuted)),
+        ],
         if (onTryAnother != null) ...[
           const SizedBox(height: AppSpace.x5),
           PrimaryButton(
-            label: l.rejectTryAnother,
+            label: tryAnotherLabel ?? l.rejectTryAnother,
             icon: Icons.add_a_photo_outlined,
             onPressed: onTryAnother,
-            buttonKey: const Key('reject-try-another'),
+            buttonKey: tryAnotherKey,
           ),
         ],
         if (onHowItWorks != null)
@@ -164,11 +215,9 @@ class RejectionCard extends StatelessWidget {
           ),
       ],
     );
-    if (inSheet) {
-      return KeyedSubtree(key: const Key('verdict-rejected'), child: content);
-    }
+    if (inSheet) return KeyedSubtree(key: cardKey, child: content);
     return Container(
-      key: const Key('verdict-rejected'),
+      key: cardKey,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: t.surface,
@@ -178,9 +227,7 @@ class RejectionCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(AppSpace.cardPad),
         decoration: BoxDecoration(
-          border: BorderDirectional(
-            start: BorderSide(color: t.rejected, width: 3),
-          ),
+          border: BorderDirectional(start: BorderSide(color: edge, width: 3)),
         ),
         child: content,
       ),

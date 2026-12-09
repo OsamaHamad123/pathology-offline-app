@@ -2641,6 +2641,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The map was not made. Frame an area that is mostly stained tissue.'**
   String get mapRefusedNote;
+
+  /// No description provided for @gateSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'not checked'**
+  String get gateSkipped;
 }
 
 class _AppLocalizationsDelegate

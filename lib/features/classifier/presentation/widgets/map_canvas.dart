@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../app/design/design.dart';
+
 import 'class_colors.dart';
 
 /// One painted map cell: a class index, uncertain, or not tissue.
@@ -21,7 +23,9 @@ class MapCell {
 }
 
 /// Colour of a "not tissue" cell (map, legend and area bar).
-const notTissueColor = Color(0xFF37474F);
+/// Slate, the design system's "rejected" colour (AppTokens.light.rejected):
+/// the same on both themes because the map always sits on the dark canvas.
+const notTissueColor = Color(0xFF4A5568);
 
 /// Standard short codes of the NCT-CRC-HE classes (used on the map so the
 /// classes can be told apart without colour).
@@ -411,10 +415,10 @@ class AreaBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     return ClipRRect(
       key: const Key('map-area-bar'),
-      borderRadius: BorderRadius.circular(6),
+      borderRadius: BorderRadius.circular(AppRadius.xs),
       child: SizedBox(
         height: 14,
         child: Row(
@@ -430,7 +434,7 @@ class AreaBar extends StatelessWidget {
             if (uncertain > 0)
               Expanded(
                 flex: uncertain,
-                child: ColoredBox(color: cs.onSurface.withValues(alpha: 0.35)),
+                child: ColoredBox(color: t.uncertain),
               ),
             if (notTissue > 0)
               Expanded(

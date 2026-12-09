@@ -1508,4 +1508,7 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get mapRefusedNote =>
       'لم تُصنع الخريطة. اختر منطقة معظمها نسيج مصبوغ.';
+
+  @override
+  String get gateSkipped => 'لم يُفحص';
 }

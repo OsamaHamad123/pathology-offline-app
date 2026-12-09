@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/rgb_tile.dart';
 import '../../domain/services/input_gate.dart';
-import '../widgets/disclaimer_banner.dart';
+import '../../../../app/design/design.dart';
 import '../widgets/formatters.dart';
 import '../widgets/not_tissue_card.dart';
 import '../widgets/tile_image.dart';
@@ -22,12 +22,22 @@ class NotTissuePage extends StatelessWidget {
       appBar: AppBar(title: Text(l.resultTitle)),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.x2,
+            AppSpace.gutter,
+            AppSpace.x6,
+          ),
           children: [
             Center(
-              child: ExcludeSemantics(child: TileImage(tile: tile, size: 120)),
+              child: ExcludeSemantics(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                  child: TileImage(tile: tile, size: 120),
+                ),
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppSpace.x4),
             NotTissueCard(
               decision: decision,
               onChooseAnother: () => Navigator.of(context).pop(false),
@@ -35,8 +45,8 @@ class NotTissuePage extends StatelessWidget {
                   ? () => Navigator.of(context).pop(true)
                   : null,
             ),
-            const SizedBox(height: 12),
-            const DisclaimerBanner(),
+            const SizedBox(height: AppSpace.x4),
+            const Disclaimer(variant: DisclaimerVariant.inline),
           ],
         ),
       ),

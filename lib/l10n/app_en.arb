@@ -1099,5 +1099,6 @@
   "gateChooseAnother": "Choose another image",
   "mapNotTissue": "Not tissue",
   "mapNotTissueCell": "This tile does not look like H&E tissue, so it has no class.",
-  "mapRefusedNote": "The map was not made. Frame an area that is mostly stained tissue."
+  "mapRefusedNote": "The map was not made. Frame an area that is mostly stained tissue.",
+  "gateSkipped": "not checked"
 }
