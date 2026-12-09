@@ -1387,6 +1387,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Live camera'**
   String get sourceLive;
+
+  /// No description provided for @reportSharePdf.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PDF report'**
+  String get reportSharePdf;
+
+  /// No description provided for @reportShareImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share as image'**
+  String get reportShareImage;
+
+  /// No description provided for @reportPdfTileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile classification report'**
+  String get reportPdfTileTitle;
+
+  /// No description provided for @reportPdfMapTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tissue map report'**
+  String get reportPdfMapTitle;
+
+  /// No description provided for @reportPdfDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Date: {date}'**
+  String reportPdfDate(String date);
+
+  /// No description provided for @reportPdfTile.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile'**
+  String get reportPdfTile;
+
+  /// No description provided for @reportPdfEvidence.
+  ///
+  /// In en, this message translates to:
+  /// **'Evidence map'**
+  String get reportPdfEvidence;
+
+  /// No description provided for @reportPdfTopThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Top three classes'**
+  String get reportPdfTopThree;
+
+  /// No description provided for @reportPdfAllClasses.
+  ///
+  /// In en, this message translates to:
+  /// **'Probability of every class'**
+  String get reportPdfAllClasses;
+
+  /// No description provided for @reportPdfQualityNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No image-quality problems were detected.'**
+  String get reportPdfQualityNone;
+
+  /// No description provided for @reportPdfDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'How to read this report'**
+  String get reportPdfDetailsTitle;
+
+  /// No description provided for @reportPdfPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Page {page} of {total}'**
+  String reportPdfPage(int page, int total);
+
+  /// No description provided for @reportPdfClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Class'**
+  String get reportPdfClass;
+
+  /// No description provided for @reportPdfTiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Tiles'**
+  String get reportPdfTiles;
+
+  /// No description provided for @reportPdfShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get reportPdfShare;
+
+  /// No description provided for @reportPdfMapNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Each tile was classified on its own. Hatched grey tiles are uncertain: the model abstained there.'**
+  String get reportPdfMapNote;
+
+  /// No description provided for @reportPdfLimitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Limits'**
+  String get reportPdfLimitsTitle;
+
+  /// No description provided for @reportShareMap.
+  ///
+  /// In en, this message translates to:
+  /// **'Share map'**
+  String get reportShareMap;
+
+  /// No description provided for @reportMapImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Share map image'**
+  String get reportMapImage;
+
+  /// No description provided for @reportBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing…'**
+  String get reportBusy;
+
+  /// No description provided for @aboutBenchmark.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark this phone'**
+  String get aboutBenchmark;
+
+  /// No description provided for @aboutBenchmarkSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Time the model on the bundled sample tiles'**
+  String get aboutBenchmarkSubtitle;
+
+  /// No description provided for @benchmarkTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark this phone'**
+  String get benchmarkTitle;
+
+  /// No description provided for @benchmarkIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs the {count} bundled sample tiles through the real on-device pipeline (preprocessing, inference and softmax) for each model variant, after a warm-up. Nothing leaves the phone.'**
+  String benchmarkIntro(int count);
+
+  /// No description provided for @benchmarkRuns.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs per variant'**
+  String get benchmarkRuns;
+
+  /// No description provided for @benchmarkStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start benchmark'**
+  String get benchmarkStart;
+
+  /// No description provided for @benchmarkCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get benchmarkCancel;
+
+  /// No description provided for @benchmarkAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Run again'**
+  String get benchmarkAgain;
+
+  /// No description provided for @benchmarkWarmup.
+  ///
+  /// In en, this message translates to:
+  /// **'Warming up {variant}…'**
+  String benchmarkWarmup(String variant);
+
+  /// No description provided for @benchmarkProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{variant}: run {done} of {total}'**
+  String benchmarkProgress(String variant, int done, int total);
+
+  /// No description provided for @benchmarkMeasured.
+  ///
+  /// In en, this message translates to:
+  /// **'Measured just now on this phone'**
+  String get benchmarkMeasured;
+
+  /// No description provided for @benchmarkMedian.
+  ///
+  /// In en, this message translates to:
+  /// **'Median'**
+  String get benchmarkMedian;
+
+  /// No description provided for @benchmarkP90.
+  ///
+  /// In en, this message translates to:
+  /// **'90th percentile'**
+  String get benchmarkP90;
+
+  /// No description provided for @benchmarkMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Fastest'**
+  String get benchmarkMin;
+
+  /// No description provided for @benchmarkRunsDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} runs'**
+  String benchmarkRunsDone(int count);
+
+  /// No description provided for @benchmarkSpeedup.
+  ///
+  /// In en, this message translates to:
+  /// **'int8 vs fp32 (median): {value}× as fast'**
+  String benchmarkSpeedup(String value);
+
+  /// No description provided for @benchmarkDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'{os} · {cores} CPU cores'**
+  String benchmarkDevice(String os, int cores);
+
+  /// No description provided for @benchmarkChartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Distribution of run times'**
+  String get benchmarkChartTitle;
+
+  /// No description provided for @benchmarkChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Histogram of run times for {variants}'**
+  String benchmarkChartSemantics(String variants);
+
+  /// No description provided for @benchmarkCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Benchmark cancelled.'**
+  String get benchmarkCancelled;
+
+  /// No description provided for @benchmarkFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The benchmark could not run on this phone.'**
+  String get benchmarkFailed;
+
+  /// No description provided for @benchmarkNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Times vary with temperature, battery saver and other apps. Each value is one tile, not a whole map.'**
+  String get benchmarkNote;
+
+  /// No description provided for @reportPdfLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Classes on the map'**
+  String get reportPdfLegend;
 }
 
 class _AppLocalizationsDelegate

@@ -2,7 +2,22 @@ import 'package:flutter/material.dart';
 
 import '../../domain/entities/rgb_tile.dart';
 import '../../domain/services/tile_quality.dart';
+import '../../../../l10n/app_localizations.dart';
 import 'formatters.dart';
+
+/// One sentence per problem, for the banner and the PDF report.
+String qualityText(AppLocalizations l, QualityIssue i) => switch (i) {
+  QualityIssue.notHe => l.qualityNotHe,
+  QualityIssue.grayscale => l.qualityGrayscale,
+  QualityIssue.blurry => l.qualityBlurry,
+  QualityIssue.tooDark => l.qualityDark,
+  QualityIssue.washedOut => l.qualityWashedOut,
+};
+
+/// Severe issues mean the picture is probably not H&E tissue at all.
+bool isSevereQuality(List<QualityIssue> issues) =>
+    issues.contains(QualityIssue.notHe) ||
+    issues.contains(QualityIssue.grayscale);
 
 /// Shown above a result when the tile itself looks wrong. It warns; it never
 /// hides the result.
@@ -22,16 +37,8 @@ class QualityBanner extends StatelessWidget {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final severe =
-        issues.contains(QualityIssue.notHe) ||
-        issues.contains(QualityIssue.grayscale);
-    String text(QualityIssue i) => switch (i) {
-      QualityIssue.notHe => l.qualityNotHe,
-      QualityIssue.grayscale => l.qualityGrayscale,
-      QualityIssue.blurry => l.qualityBlurry,
-      QualityIssue.tooDark => l.qualityDark,
-      QualityIssue.washedOut => l.qualityWashedOut,
-    };
+    final severe = isSevereQuality(issues);
+    String text(QualityIssue i) => qualityText(l, i);
     final bg = severe ? cs.errorContainer : cs.secondaryContainer;
     final fg = severe ? cs.onErrorContainer : cs.onSecondaryContainer;
     return Padding(

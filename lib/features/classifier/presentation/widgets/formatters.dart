@@ -41,8 +41,11 @@ String formatMs(BuildContext context, Duration d) => context.l10n.ms(
 
 /// Model class names come from model_meta.json in English; translate the
 /// known ones and fall back to the raw name for anything new.
-String className(BuildContext context, String name) {
-  final l = context.l10n;
+String className(BuildContext context, String name) =>
+    classNameOf(context.l10n, name);
+
+/// [className] without a [BuildContext] (used by the PDF report).
+String classNameOf(AppLocalizations l, String name) {
   return switch (name) {
     'adipose' => l.classAdipose,
     'background' => l.classBackground,

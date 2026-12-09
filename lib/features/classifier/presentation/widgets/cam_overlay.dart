@@ -68,20 +68,6 @@ class CamPainter extends CustomPainter {
 
   static const _sub = 6; // sub-cells per map cell, for a smooth look
 
-  double _at(double r, double c) {
-    // Bilinear sample at continuous map coordinates (cell centres at i+0.5).
-    final y = (r - 0.5).clamp(0.0, n - 1.0);
-    final x = (c - 0.5).clamp(0.0, n - 1.0);
-    final y0 = y.floor(), x0 = x.floor();
-    final y1 = math.min(y0 + 1, n - 1), x1 = math.min(x0 + 1, n - 1);
-    final fy = y - y0, fx = x - x0;
-    double v(int yy, int xx) => values[yy * n + xx];
-    return v(y0, x0) * (1 - fy) * (1 - fx) +
-        v(y0, x1) * (1 - fy) * fx +
-        v(y1, x0) * fy * (1 - fx) +
-        v(y1, x1) * fy * fx;
-  }
-
   @override
   void paint(Canvas canvas, Size size) {
     final steps = n * _sub;
@@ -89,7 +75,7 @@ class CamPainter extends CustomPainter {
     final paint = Paint()..isAntiAlias = false;
     for (var i = 0; i < steps; i++) {
       for (var j = 0; j < steps; j++) {
-        final v = _at((i + 0.5) / _sub, (j + 0.5) / _sub);
+        final v = camSample(values, n, (i + 0.5) / _sub, (j + 0.5) / _sub);
         // Weak areas fade out, so the strongest evidence stands out.
         if (v < 0.15) continue;
         paint.color = heatColor(v).withValues(alpha: heatAlpha(v));
@@ -105,6 +91,21 @@ class CamPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CamPainter old) => old.values != values || old.n != n;
+}
+
+/// Bilinear sample of a normalised [n]×[n] map at continuous map coordinates
+/// (row [r], column [c]; cell centres at i + 0.5).
+double camSample(List<double> values, int n, double r, double c) {
+  final y = (r - 0.5).clamp(0.0, n - 1.0);
+  final x = (c - 0.5).clamp(0.0, n - 1.0);
+  final y0 = y.floor(), x0 = x.floor();
+  final y1 = math.min(y0 + 1, n - 1), x1 = math.min(x0 + 1, n - 1);
+  final fy = y - y0, fx = x - x0;
+  double v(int yy, int xx) => values[yy * n + xx];
+  return v(y0, x0) * (1 - fy) * (1 - fx) +
+      v(y0, x1) * (1 - fy) * fx +
+      v(y1, x0) * fy * (1 - fx) +
+      v(y1, x1) * fy * fx;
 }
 
 /// Blue -> teal -> green -> yellow (viridis-like). None of these colours

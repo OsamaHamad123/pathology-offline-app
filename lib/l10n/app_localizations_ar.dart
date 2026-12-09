@@ -753,4 +753,154 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sourceLive => 'الكاميرا المباشرة';
+
+  @override
+  String get reportSharePdf => 'مشاركة التقرير بصيغة PDF';
+
+  @override
+  String get reportShareImage => 'مشاركة كصورة';
+
+  @override
+  String get reportPdfTileTitle => 'تقرير تصنيف رقعة نسيجية';
+
+  @override
+  String get reportPdfMapTitle => 'تقرير خريطة النسيج';
+
+  @override
+  String reportPdfDate(String date) {
+    return 'التاريخ: $date';
+  }
+
+  @override
+  String get reportPdfTile => 'الرقعة';
+
+  @override
+  String get reportPdfEvidence => 'خريطة الدلائل';
+
+  @override
+  String get reportPdfTopThree => 'أعلى ثلاث فئات';
+
+  @override
+  String get reportPdfAllClasses => 'احتمال كل فئة';
+
+  @override
+  String get reportPdfQualityNone => 'لم تُرصد مشكلات في جودة الصورة.';
+
+  @override
+  String get reportPdfDetailsTitle => 'كيف تقرأ هذا التقرير';
+
+  @override
+  String reportPdfPage(int page, int total) {
+    return 'صفحة $page من $total';
+  }
+
+  @override
+  String get reportPdfClass => 'الفئة';
+
+  @override
+  String get reportPdfTiles => 'الرقع';
+
+  @override
+  String get reportPdfShare => 'النسبة';
+
+  @override
+  String get reportPdfMapNote =>
+      'صُنّفت كل رقعة على حدة. الرقع الرمادية المخطّطة غير مؤكدة: امتنع النموذج عن الحكم فيها.';
+
+  @override
+  String get reportPdfLimitsTitle => 'الحدود';
+
+  @override
+  String get reportShareMap => 'مشاركة الخريطة';
+
+  @override
+  String get reportMapImage => 'مشاركة صورة الخريطة';
+
+  @override
+  String get reportBusy => 'جارٍ التحضير…';
+
+  @override
+  String get aboutBenchmark => 'اختبر سرعة هذا الهاتف';
+
+  @override
+  String get aboutBenchmarkSubtitle =>
+      'قِس زمن النموذج على رقع العيّنات المرفقة';
+
+  @override
+  String get benchmarkTitle => 'اختبار سرعة هذا الهاتف';
+
+  @override
+  String benchmarkIntro(int count) {
+    return 'يمرّر رقع العيّنات المرفقة ($count) عبر مسار المعالجة الفعلي على الجهاز (المعالجة المسبقة والاستدلال وsoftmax) لكل نسخة من النموذج، بعد جولة إحماء. لا يغادر شيء الهاتف.';
+  }
+
+  @override
+  String get benchmarkRuns => 'عدد التشغيلات لكل نسخة';
+
+  @override
+  String get benchmarkStart => 'ابدأ الاختبار';
+
+  @override
+  String get benchmarkCancel => 'إلغاء';
+
+  @override
+  String get benchmarkAgain => 'أعد الاختبار';
+
+  @override
+  String benchmarkWarmup(String variant) {
+    return 'إحماء $variant…';
+  }
+
+  @override
+  String benchmarkProgress(String variant, int done, int total) {
+    return '$variant: التشغيل $done من $total';
+  }
+
+  @override
+  String get benchmarkMeasured => 'قيست الآن على هذا الهاتف';
+
+  @override
+  String get benchmarkMedian => 'الوسيط';
+
+  @override
+  String get benchmarkP90 => 'المئين التسعون';
+
+  @override
+  String get benchmarkMin => 'الأسرع';
+
+  @override
+  String benchmarkRunsDone(int count) {
+    return '$count تشغيل';
+  }
+
+  @override
+  String benchmarkSpeedup(String value) {
+    return 'int8 مقارنةً بـ fp32 (الوسيط): أسرع بمقدار $value×';
+  }
+
+  @override
+  String benchmarkDevice(String os, int cores) {
+    return '$os · $cores أنوية معالج';
+  }
+
+  @override
+  String get benchmarkChartTitle => 'توزيع أزمنة التشغيل';
+
+  @override
+  String benchmarkChartSemantics(String variants) {
+    return 'مدرّج تكراري لأزمنة التشغيل لـ $variants';
+  }
+
+  @override
+  String get benchmarkCancelled => 'أُلغي الاختبار.';
+
+  @override
+  String get benchmarkFailed => 'تعذّر تشغيل الاختبار على هذا الهاتف.';
+
+  @override
+  String get benchmarkNote =>
+      'تتغير الأزمنة بحسب حرارة الجهاز ووضع توفير البطارية والتطبيقات الأخرى. كل قيمة لرقعة واحدة لا لخريطة كاملة.';
+
+  @override
+  String get reportPdfLegend => 'الفئات على الخريطة';
 }
