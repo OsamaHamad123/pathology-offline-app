@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 
+import '../../../../app/design/design.dart';
 import '../cubit/history_cubit.dart';
 import '../cubit/model_cubit.dart';
 import '../widgets/formatters.dart';
@@ -22,11 +22,18 @@ class HistoryPage extends StatefulWidget {
 class _HistoryPageState extends State<HistoryPage> {
   _Filter _filter = _Filter.all;
   String _query = '';
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     return Scaffold(
       appBar: AppBar(
         title: Text(l.historyTitle),
@@ -63,28 +70,19 @@ class _HistoryPageState extends State<HistoryPage> {
                 .showSnackBar(SnackBar(content: Text(l.errorStorage))),
         builder: (context, s) {
           if (s.loading && s.entries.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            return EmptyState(title: l.working, variant: EmptyVariant.loading);
           }
           if (s.entries.isEmpty) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.history_rounded, size: 56, color: cs.outline),
-                    const SizedBox(height: 12),
-                    Text(l.historyEmpty, textAlign: TextAlign.center),
-                  ],
-                ),
-              ),
+            return EmptyState(
+              icon: Icons.history_rounded,
+              title: l.historyEmptyTitle,
+              body: l.historyEmptyBody,
             );
           }
           final model = context.watch<ModelCubit>().state;
           final classes = model is ModelReady
               ? model.info.classes
               : const <String>[];
-          final locale = Localizations.localeOf(context).toLanguageTag();
           final q = _query.trim().toLowerCase();
           final shown = [
             for (final e in s.entries)
@@ -98,25 +96,29 @@ class _HistoryPageState extends State<HistoryPage> {
                 e,
           ];
           final search = Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpace.gutter,
+              AppSpace.x1,
+              AppSpace.gutter,
+              AppSpace.x2,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 TextField(
                   key: const Key('history-search'),
+                  controller: _search,
                   decoration: InputDecoration(
                     prefixIcon: const Icon(Icons.search_rounded),
                     hintText: l.historySearch,
                     isDense: true,
-                    border: const OutlineInputBorder(
-                      borderRadius: BorderRadius.all(Radius.circular(28)),
-                    ),
                   ),
                   onChanged: (v) => setState(() => _query = v),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: AppSpace.x3),
                 Wrap(
-                  spacing: 8,
+                  spacing: AppSpace.x2,
+                  runSpacing: AppSpace.x2,
                   children: [
                     for (final f in _Filter.values)
                       ChoiceChip(
@@ -142,20 +144,32 @@ class _HistoryPageState extends State<HistoryPage> {
             ],
           );
           return ListView.separated(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.only(bottom: AppSpace.x8),
             itemCount: shown.length + 1,
             separatorBuilder: (_, i) => i == 0
                 ? const SizedBox.shrink()
-                : const Divider(height: 1, indent: 88),
+                : Divider(
+                    height: 1,
+                    indent: AppSpace.gutter + 48 + AppSpace.x3,
+                    color: t.hairline,
+                  ),
             itemBuilder: (context, i) {
               if (i == 0) {
                 return shown.isEmpty
                     ? Column(
                         children: [
                           header,
-                          Padding(
-                            padding: const EdgeInsets.all(32),
-                            child: Text(l.historyNoMatch),
+                          EmptyState(
+                            variant: EmptyVariant.noMatch,
+                            icon: Icons.search_off_rounded,
+                            title: l.historyNoMatch,
+                            tertiaryLabel: l.historyClearFilters,
+                            tertiaryKey: const Key('history-clear-filters'),
+                            onTertiary: () => setState(() {
+                              _filter = _Filter.all;
+                              _query = '';
+                              _search.clear();
+                            }),
                           ),
                         ],
                       )
@@ -173,10 +187,10 @@ class _HistoryPageState extends State<HistoryPage> {
                 key: ValueKey(e.id),
                 direction: DismissDirection.endToStart,
                 background: Container(
-                  color: cs.errorContainer,
+                  color: t.warningContainer,
                   alignment: AlignmentDirectional.centerEnd,
-                  padding: const EdgeInsetsDirectional.only(end: 24),
-                  child: Icon(Icons.delete_outline, color: cs.onErrorContainer),
+                  padding: const EdgeInsetsDirectional.only(end: AppSpace.x6),
+                  child: Icon(Icons.delete_outline, color: t.warning),
                 ),
                 onDismissed: (_) async {
                   final cubit = context.read<HistoryCubit>();
@@ -193,30 +207,24 @@ class _HistoryPageState extends State<HistoryPage> {
                     ),
                   );
                 },
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 4,
-                  ),
+                child: _HistoryRow(
                   leading: Hero(
                     tag: 'tile-${e.id}',
-                    child: TileImage(tile: e.tile, size: 56),
-                  ),
-                  title: Text(
-                    title,
-                    style: TextStyle(
-                      fontWeight: FontWeight.w600,
-                      color: p.abstained ? cs.tertiary : null,
+                    child: TileImage(
+                      tile: e.tile,
+                      size: 48,
+                      radius: AppRadius.sm,
                     ),
                   ),
-                  subtitle: Text(
-                    '${formatPercent(context, p.confidence)} · '
-                    '${sourceName(context, e.sourceLabel)} · '
-                    '${DateFormat.MMMd(locale).add_Hm().format(e.createdAt)}',
+                  title: title,
+                  subtitle:
+                      '${sourceName(context, e.sourceLabel)} · '
+                      '${formatDateTime(context, e.createdAt, year: false)}',
+                  pill: StatusPill(
+                    label: p.abstained ? l.uncertainShort : l.pillConfident,
+                    tone: p.abstained ? PillTone.uncertain : PillTone.confident,
                   ),
-                  trailing: p.abstained
-                      ? Icon(Icons.help_outline_rounded, color: cs.tertiary)
-                      : const Icon(Icons.chevron_right_rounded),
+                  value: formatPercent(context, p.confidence),
                   onTap: classes.isEmpty
                       ? null
                       : () => Navigator.of(context).push(
@@ -264,13 +272,80 @@ class _HistoryPageState extends State<HistoryPage> {
             onPressed: () => Navigator.pop(ctx, false),
             child: Text(l.cancel),
           ),
-          FilledButton(
+          TextButton(
             onPressed: () => Navigator.pop(ctx, true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppTokens.of(ctx).warning,
+            ),
             child: Text(l.delete),
           ),
         ],
       ),
     );
     if (ok == true) await cubit.clear();
+  }
+}
+
+/// One saved result: tile, class (or "Uncertain"), source and date, then
+/// the status pill and the confidence.
+class _HistoryRow extends StatelessWidget {
+  const _HistoryRow({
+    required this.leading,
+    required this.title,
+    required this.subtitle,
+    required this.pill,
+    required this.value,
+    this.onTap,
+  });
+  final Widget leading, pill;
+  final String title, subtitle, value;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppTokens.of(context);
+    final tt = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpace.gutter,
+            vertical: AppSpace.x3,
+          ),
+          child: Row(
+            children: [
+              leading,
+              const SizedBox(width: AppSpace.x3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: tt.titleMedium),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: tt.bodySmall?.copyWith(color: t.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: AppSpace.x2),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  pill,
+                  const SizedBox(height: AppSpace.x1),
+                  Text(
+                    value,
+                    style: AppType.monoBody.copyWith(color: t.textSecondary),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }

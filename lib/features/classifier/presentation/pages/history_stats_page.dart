@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/design/design.dart';
 import '../cubit/history_cubit.dart';
 import '../cubit/model_cubit.dart';
 import '../widgets/class_colors.dart';
@@ -16,7 +17,7 @@ class HistoryStatsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = context.l10n;
     final tt = Theme.of(context).textTheme;
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     final entries = context.watch<HistoryCubit>().state.entries;
     final model = context.watch<ModelCubit>().state;
     final classes = model is ModelReady ? model.info.classes : const <String>[];
@@ -34,89 +35,118 @@ class HistoryStatsPage extends StatelessWidget {
     final sorted = counts.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
-    Widget stat(String label, String value) => Expanded(
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                value,
-                style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-              ),
-              Text(label, style: tt.bodySmall),
-            ],
-          ),
-        ),
-      ),
-    );
-
     return Scaffold(
       appBar: AppBar(title: Text(l.statsTitle)),
       body: SafeArea(
         child: ListView(
           key: const Key('stats-list'),
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpace.gutter,
+            AppSpace.x2,
+            AppSpace.gutter,
+            AppSpace.x8,
+          ),
           children: [
-            Row(
+            MetricGrid(
               children: [
-                stat(l.statsTotal, '$total'),
-                stat(
-                  l.statsAnswered,
-                  formatPercent(
+                MetricTile(label: l.statsTotal, value: '$total'),
+                MetricTile(
+                  label: l.statsAnswered,
+                  value: formatPercent(
                     context,
                     total == 0 ? 0 : 1 - uncertain / total,
                   ),
                 ),
-                stat(
-                  l.statsMeanConfidence,
-                  formatPercent(context, total == 0 ? 0 : confSum / total),
+                MetricTile(
+                  label: l.statsMeanConfidence,
+                  value: formatPercent(
+                    context,
+                    total == 0 ? 0 : confSum / total,
+                  ),
                 ),
               ],
             ),
-            const SizedBox(height: 16),
-            Text(l.statsByClass, style: tt.titleMedium),
-            const SizedBox(height: 8),
-            for (final MapEntry(key: c, value: n) in sorted)
-              if (c < classes.length)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 130,
-                        child: Text(className(context, classes[c])),
-                      ),
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: n / maxCount,
-                            minHeight: 12,
-                            color: classColor(classes[c]),
-                            backgroundColor: cs.surfaceContainerHighest,
-                          ),
+            const SizedBox(height: AppSpace.x4),
+            SectionCard(
+              title: l.statsByClass,
+              child: Column(
+                children: [
+                  for (final MapEntry(key: c, value: n) in sorted)
+                    if (c < classes.length)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppSpace.x2,
+                        ),
+                        child: Row(
+                          children: [
+                            ClassSwatch(color: classColor(classes[c])),
+                            const SizedBox(width: AppSpace.x2),
+                            Expanded(
+                              flex: 5,
+                              child: Text(
+                                className(context, classes[c]),
+                                style: tt.bodyMedium,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.x2),
+                            Expanded(
+                              flex: 4,
+                              child: _Bar(
+                                value: n / maxCount,
+                                color: classColor(classes[c]),
+                                track: t.surfaceSunken,
+                              ),
+                            ),
+                            const SizedBox(width: AppSpace.x3),
+                            Text('$n', style: AppType.monoBody),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Text('$n'),
-                    ],
-                  ),
-                ),
-            if (uncertain > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Text(l.statsUncertain(uncertain)),
+                ],
               ),
-            const SizedBox(height: 16),
+            ),
+            if (uncertain > 0) ...[
+              const SizedBox(height: AppSpace.x4),
+              StatusNote(
+                title: l.statsUncertain(uncertain),
+                verdict: Verdict.uncertain,
+              ),
+            ],
+            const SizedBox(height: AppSpace.x4),
             Text(
               l.statsNote,
-              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+              style: tt.bodySmall?.copyWith(color: t.textMuted),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// A 6 px class-colour bar on a sunken track.
+class _Bar extends StatelessWidget {
+  const _Bar({required this.value, required this.color, required this.track});
+  final double value;
+  final Color color, track;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(AppRadius.pill),
+    child: SizedBox(
+      height: 6,
+      child: Stack(
+        children: [
+          Positioned.fill(child: ColoredBox(color: track)),
+          Positioned.fill(
+            child: FractionallySizedBox(
+              alignment: AlignmentDirectional.centerStart,
+              widthFactor: value.clamp(0.0, 1.0),
+              child: ColoredBox(color: color),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

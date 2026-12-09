@@ -43,32 +43,36 @@ class AppNavBar extends StatelessWidget {
       padding: EdgeInsets.only(bottom: bottom),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSize.navBar),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (var i = 0; i < items.length; i++)
-              Expanded(
-                child: Semantics(
-                  selected: i == index,
-                  button: true,
-                  label: items[i].label,
-                  hint: ml.tabLabel(tabIndex: i + 1, tabCount: items.length),
-                  excludeSemantics: true,
-                  child: InkWell(
-                    onTap: () => onSelect(i),
-                    overlayColor: WidgetStatePropertyAll(
-                      t.textPrimary.withValues(alpha: 0.06),
-                    ),
-                    child: _Item(
-                      item: items[i],
-                      selected: i == index,
-                      tokens: t,
-                      style: tt.labelMedium!,
+        // Only as tall as the tallest item (the Scaffold allows the whole
+        // screen), so every item fills the same height.
+        child: IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (var i = 0; i < items.length; i++)
+                Expanded(
+                  child: Semantics(
+                    selected: i == index,
+                    button: true,
+                    label: items[i].label,
+                    hint: ml.tabLabel(tabIndex: i + 1, tabCount: items.length),
+                    excludeSemantics: true,
+                    child: InkWell(
+                      onTap: () => onSelect(i),
+                      overlayColor: WidgetStatePropertyAll(
+                        t.textPrimary.withValues(alpha: 0.06),
+                      ),
+                      child: _Item(
+                        item: items[i],
+                        selected: i == index,
+                        tokens: t,
+                        style: tt.labelMedium!,
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

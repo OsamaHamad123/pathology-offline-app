@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/design/design.dart';
 import '../../domain/usecases/image_usecases.dart';
 import '../cubit/classify_cubit.dart';
 import '../cubit/history_cubit.dart';
@@ -39,28 +40,28 @@ class _HomeShellState extends State<HomeShell> {
             const AboutPage(),
           ],
         ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: [
-            NavigationDestination(
-              icon: const Icon(Icons.biotech_outlined),
-              selectedIcon: const Icon(Icons.biotech),
+        bottomNavigationBar: AppNavBar(
+          index: _index,
+          onSelect: (i) => setState(() => _index = i),
+          items: [
+            AppNavItem(
+              icon: Icons.biotech_outlined,
+              selectedIcon: Icons.biotech,
               label: l.navClassify,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.history_outlined),
-              selectedIcon: const Icon(Icons.history),
+            AppNavItem(
+              icon: Icons.history_outlined,
+              selectedIcon: Icons.history,
               label: l.navHistory,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined),
-              selectedIcon: const Icon(Icons.menu_book),
+            AppNavItem(
+              icon: Icons.menu_book_outlined,
+              selectedIcon: Icons.menu_book,
               label: l.navAtlas,
             ),
-            NavigationDestination(
-              icon: const Icon(Icons.info_outline),
-              selectedIcon: const Icon(Icons.info),
+            AppNavItem(
+              icon: Icons.info_outline,
+              selectedIcon: Icons.info,
               label: l.navAbout,
             ),
           ],

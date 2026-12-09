@@ -117,7 +117,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         foregroundColor: t.textPrimary,
         toolbarHeight: AppSize.appBar,
-        titleSpacing: 0,
+        titleSpacing: AppSpace.x4,
         titleTextStyle: text.titleLarge,
         systemOverlayStyle: light
             ? SystemUiOverlayStyle.dark

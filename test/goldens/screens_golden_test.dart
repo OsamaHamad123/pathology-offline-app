@@ -264,6 +264,9 @@ void main() {
         await openTab(t, Icons.history_outlined);
         await shot(t, 'history', c);
         await scrollThrough(t, 'history', c);
+        await t.tap(find.byKey(const Key('history-stats')));
+        await settle(t);
+        await shot(t, 'history_stats', c);
       });
 
       testWidgets('about', (t) async {

@@ -1,8 +1,7 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../../app/design/design.dart';
 import '../../../../core/result.dart';
 import '../../domain/entities/crop_region.dart';
 import '../../domain/repositories/image_repository.dart';
@@ -44,57 +43,69 @@ class ClassifyPage extends StatelessWidget {
                   return Stack(
                     children: [
                       ListView(
-                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpace.gutter,
+                          AppSpace.x4,
+                          AppSpace.gutter,
+                          AppSpace.x8,
+                        ),
                         children: [
                           const ModelStatusCard(),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: AppSpace.x4),
                           const DisclaimerBanner(),
-                          _SectionTitle(l.analyseTitle, subtitle: l.pickHint),
-                          // Equal heights even when one caption wraps
-                          // to more lines (large text, Arabic).
-                          IntrinsicHeight(
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                Expanded(
-                                  child: _SourceButton(
-                                    key: const Key('pick-camera'),
-                                    icon: Icons.photo_camera_outlined,
-                                    label: l.fromCamera,
-                                    caption: l.cameraCaption,
-                                    onTap: enabled
-                                        ? () => context
-                                              .read<ClassifyCubit>()
-                                              .pick(ImageOrigin.camera)
-                                        : null,
-                                  ),
+                          SectionHeader(l.analyseTitle, subtitle: l.pickHint),
+                          PrimaryButton(
+                            buttonKey: const Key('pick-camera'),
+                            icon: Icons.photo_camera_outlined,
+                            label: l.takePhoto,
+                            onPressed: enabled
+                                ? () => context.read<ClassifyCubit>().pick(
+                                    ImageOrigin.camera,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpace.x2),
+                          SecondaryButton(
+                            buttonKey: const Key('pick-gallery'),
+                            icon: Icons.photo_library_outlined,
+                            label: l.chooseFromGallery,
+                            onPressed: enabled
+                                ? () => context.read<ClassifyCubit>().pick(
+                                    ImageOrigin.gallery,
+                                  )
+                                : null,
+                          ),
+                          const SizedBox(height: AppSpace.x6),
+                          SectionCard.list(
+                            children: [
+                              ListRow(
+                                key: const Key('open-live'),
+                                leading: ListRow.icon(
+                                  context,
+                                  Icons.center_focus_strong_outlined,
                                 ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: _SourceButton(
-                                    key: const Key('pick-gallery'),
-                                    icon: Icons.photo_library_outlined,
-                                    label: l.fromGallery,
-                                    caption: l.galleryCaption,
-                                    onTap: enabled
-                                        ? () => context
-                                              .read<ClassifyCubit>()
-                                              .pick(ImageOrigin.gallery)
-                                        : null,
-                                  ),
+                                title: l.liveTitle,
+                                subtitle: l.liveCaption,
+                                trailing: StatusPill(
+                                  label: l.betaBadge,
+                                  tone: PillTone.neutral,
                                 ),
-                              ],
-                            ),
+                                chevron: true,
+                                disabled: !enabled,
+                                onTap: () => _openLive(context),
+                              ),
+                              ListRow(
+                                key: const Key('open-demo-map'),
+                                leading: const _DemoThumb(),
+                                title: l.demoMapTitle,
+                                subtitle: l.demoMapBody,
+                                chevron: true,
+                                disabled: !enabled,
+                                onTap: () => _openDemo(context),
+                              ),
+                            ],
                           ),
-                          const SizedBox(height: 12),
-                          _LiveCard(
-                            onTap: enabled ? () => _openLive(context) : null,
-                          ),
-                          const SizedBox(height: 12),
-                          _DemoMapCard(
-                            onTap: enabled ? () => _openDemo(context) : null,
-                          ),
-                          _SectionTitle(
+                          SectionHeader(
                             l.samplesTitle,
                             subtitle: l.samplesSubtitle,
                           ),
@@ -213,240 +224,24 @@ class ClassifyPage extends StatelessWidget {
   }
 }
 
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.title, {this.subtitle});
-  final String title;
-  final String? subtitle;
+/// The demo mosaic with a hint of the map overlay, in a ListRow's slot.
+class _DemoThumb extends StatelessWidget {
+  const _DemoThumb();
 
   @override
-  Widget build(BuildContext context) {
-    final tt = Theme.of(context).textTheme;
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(AppRadius.sm),
+    child: SizedBox.square(
+      dimension: 40,
+      child: Stack(
+        fit: StackFit.expand,
         children: [
-          Text(
-            title,
-            style: tt.titleMedium?.copyWith(fontWeight: FontWeight.w700),
-          ),
-          if (subtitle != null) ...[
-            const SizedBox(height: 2),
-            Text(
-              subtitle!,
-              style: tt.bodySmall?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
+          Image.asset(ClassifyPage.demoThumbnail, fit: BoxFit.cover),
+          CustomPaint(painter: _MiniMapPainter()),
         ],
       ),
-    );
-  }
-}
-
-class _SourceButton extends StatelessWidget {
-  const _SourceButton({
-    super.key,
-    required this.icon,
-    required this.label,
-    required this.caption,
-    this.onTap,
-  });
-  final IconData icon;
-  final String label, caption;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Opacity(
-          opacity: onTap == null ? 0.5 : 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(icon, color: cs.onPrimaryContainer),
-                ),
-                const SizedBox(height: 14),
-                Text(
-                  label,
-                  style: tt.titleSmall?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  caption,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Entry to live mode, next to the camera and gallery buttons.
-class _LiveCard extends StatelessWidget {
-  const _LiveCard({this.onTap});
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final l = context.l10n;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('open-live'),
-        onTap: onTap,
-        child: Opacity(
-          opacity: onTap == null ? 0.5 : 1,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: cs.primaryContainer,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Icon(
-                    Icons.center_focus_strong_outlined,
-                    color: cs.onPrimaryContainer,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l.liveTitle,
-                        style: tt.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      Text(
-                        l.liveCaption,
-                        style: tt.bodySmall?.copyWith(
-                          color: cs.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _DemoMapCard extends StatelessWidget {
-  const _DemoMapCard({this.onTap});
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
-    final l = context.l10n;
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        key: const Key('open-demo-map'),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Row(
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: SizedBox.square(
-                  dimension: 72,
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Image.asset(
-                        ClassifyPage.demoThumbnail,
-                        fit: BoxFit.cover,
-                      ),
-                      CustomPaint(painter: _MiniMapPainter()),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Flexible(
-                          child: Text(
-                            l.demoMapTitle,
-                            style: tt.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: cs.tertiaryContainer,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            l.newBadge,
-                            style: tt.labelSmall?.copyWith(
-                              color: cs.onTertiaryContainer,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      l.demoMapBody,
-                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
+    ),
+  );
 }
 
 /// A hint of the map overlay on the demo thumbnail.
@@ -491,7 +286,7 @@ class _SampleStripState extends State<_SampleStrip> {
     final label = MediaQuery.textScalerOf(context)
         .scale(Theme.of(context).textTheme.labelSmall?.fontSize ?? 11);
     return SizedBox(
-      height: 92 + 6 + label * 1.6 + 4,
+      height: 96 + AppSpace.x2 + label * 1.6 + 4,
       child: FutureBuilder<List<String>>(
         future: _keys,
         builder: (context, snap) {
@@ -499,7 +294,7 @@ class _SampleStripState extends State<_SampleStrip> {
           return ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: keys.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            separatorBuilder: (_, _) => const SizedBox(width: AppSpace.x3),
             itemBuilder: (context, i) => _SampleTile(
               assetKey: keys[i],
               onTap: widget.enabled
@@ -540,13 +335,14 @@ class _SampleTile extends StatelessWidget {
       label: className(context, label),
       excludeSemantics: true,
       child: SizedBox(
-        width: 92,
+        width: 96,
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
               child: SizedBox.square(
-                dimension: 92,
+                dimension: 96,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -566,25 +362,19 @@ class _SampleTile extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: AppSpace.x2),
             Row(
-              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  width: 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: classColor(label),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 4),
+                ClassSwatch(color: classColor(label), size: 8),
+                const SizedBox(width: AppSpace.x1 + 2),
                 Flexible(
                   child: Text(
                     className(context, label),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: tt.labelSmall,
+                    style: tt.labelSmall?.copyWith(
+                      color: AppTokens.of(context).textSecondary,
+                    ),
                   ),
                 ),
               ],
@@ -596,35 +386,33 @@ class _SampleTile extends StatelessWidget {
   }
 }
 
+/// While a tile is classified: the page dims and a thin progress line runs
+/// along the top; the status is announced.
 class _BusyOverlay extends StatelessWidget {
   const _BusyOverlay();
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
+    final t = AppTokens.of(context);
     return Positioned.fill(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-        child: ColoredBox(
-          color: cs.surface.withValues(alpha: 0.5),
-          child: Center(
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 28,
-                  vertical: 22,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const CircularProgressIndicator(),
-                    const SizedBox(height: 14),
-                    Text(context.l10n.working),
-                  ],
+      child: ColoredBox(
+        color: t.canvas.withValues(alpha: 0.6),
+        child: Column(
+          children: [
+            const LinearProgressIndicator(minHeight: 2),
+            Expanded(
+              child: Center(
+                child: Semantics(
+                  liveRegion: true,
+                  child: StatusPill(
+                    label: context.l10n.working,
+                    tone: PillTone.neutral,
+                    icon: Icons.memory_rounded,
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
