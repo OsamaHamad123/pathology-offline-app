@@ -21,6 +21,7 @@ import '../features/classifier/domain/repositories/image_repository.dart';
 import '../features/classifier/domain/repositories/model_card_repository.dart';
 import '../features/classifier/domain/repositories/saved_map_repository.dart';
 import '../features/classifier/domain/services/frame_tile_extractor.dart';
+import '../features/classifier/domain/services/input_gate.dart';
 import '../features/classifier/domain/usecases/classify_tile.dart';
 import '../features/classifier/domain/usecases/history_usecases.dart';
 import '../features/classifier/domain/usecases/image_usecases.dart';
@@ -44,6 +45,7 @@ void configureDependencies({
   SavedMapRepository? savedMaps,
   LiveCamera Function()? liveCamera,
   FrameTileExtractor? frameTileExtractor,
+  InputGate? gate,
 }) {
   final assets = bundle ?? rootBundle;
 
@@ -99,6 +101,9 @@ void configureDependencies({
   );
 
   // Domain
+  // Refuses non-H&E images before any class is shown (thresholds from
+  // tools/calibrate_ood_gate.py).
+  sl.registerLazySingleton<InputGate>(() => gate ?? const InputGate());
   sl.registerFactory(() => LoadModel(sl()));
   // Preprocessing comes from the model's own metadata. A stain normaliser
   // would be added here as a TileTransform, without touching anything else.
@@ -112,7 +117,7 @@ void configureDependencies({
   sl.registerFactory(() => ExtractTile(sl()));
   sl.registerFactory(() => LoadSampleTile(sl()));
   sl.registerFactory(() => LoadDemoMosaic(sl()));
-  sl.registerFactory(() => MapTissue(sl(), sl()));
+  sl.registerFactory(() => MapTissue(sl(), sl(), gate: sl()));
   sl.registerFactory(() => LoadAtlas(sl()));
   sl.registerFactory(() => LoadModelCard(sl()));
   // Same preprocessing as ClassifyTile, for the "How it works" walkthrough.

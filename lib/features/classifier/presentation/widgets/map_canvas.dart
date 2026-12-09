@@ -2,12 +2,26 @@ import 'package:flutter/material.dart';
 
 import 'class_colors.dart';
 
-/// One painted map cell: a class index, or uncertain.
+/// One painted map cell: a class index, uncertain, or not tissue.
 class MapCell {
-  const MapCell(this.classIndex, {this.uncertain = false});
+  const MapCell(
+    this.classIndex, {
+    this.uncertain = false,
+    this.notTissue = false,
+  });
+
+  /// A cell the input gate refused: drawn as "not tissue", never as a class.
+  const MapCell.notTissue()
+    : classIndex = -1,
+      uncertain = false,
+      notTissue = true;
   final int classIndex;
   final bool uncertain;
+  final bool notTissue;
 }
+
+/// Colour of a "not tissue" cell (map, legend and area bar).
+const notTissueColor = Color(0xFF37474F);
 
 /// Standard short codes of the NCT-CRC-HE classes (used on the map so the
 /// classes can be told apart without colour).
@@ -293,9 +307,24 @@ class MapPainter extends CustomPainter {
         height: ch * (0.6 + 0.4 * t),
       );
       final dim =
-          highlight != null && (cell.uncertain || cell.classIndex != highlight);
+          highlight != null &&
+          (cell.uncertain || cell.notTissue || cell.classIndex != highlight);
       final a = opacity * t * (dim ? 0.25 : 1);
-      if (cell.uncertain) {
+      if (cell.notTissue) {
+        // Not tissue: a solid slate tile crossed out, unlike the hatching of
+        // an uncertain cell, so it never reads as a class or as a doubt.
+        canvas.drawRect(
+          r,
+          fill
+            ..color = notTissueColor.withValues(alpha: (a + 0.25).clamp(0, 1)),
+        );
+        final cross = Paint()
+          ..color = Colors.white.withValues(alpha: (opacity + 0.2).clamp(0, 1))
+          ..strokeWidth = 1.5;
+        final d = r.deflate(r.width * 0.3);
+        canvas.drawLine(d.topLeft, d.bottomRight, cross);
+        canvas.drawLine(d.topRight, d.bottomLeft, cross);
+      } else if (cell.uncertain) {
         // Uncertain: darkened and hatched, so it never looks like a class.
         canvas.drawRect(
           r,
@@ -326,7 +355,9 @@ class MapPainter extends CustomPainter {
         }
       }
       if (showCodes && t == 1) {
-        final code = cell.uncertain
+        final code = cell.notTissue
+            ? ''
+            : cell.uncertain
             ? '?'
             : classCodes[classes[cell.classIndex]] ?? '';
         final tp = TextPainter(
@@ -361,7 +392,7 @@ class MapPainter extends CustomPainter {
   bool shouldRepaint(MapPainter o) => true;
 }
 
-/// Stacked bar: share of the area per class (and uncertain).
+/// Stacked bar: share of the area per class (and uncertain, not tissue).
 class AreaBar extends StatelessWidget {
   const AreaBar({
     super.key,
@@ -369,12 +400,14 @@ class AreaBar extends StatelessWidget {
     required this.counts,
     required this.uncertain,
     required this.total,
+    this.notTissue = 0,
   });
 
   final List<String> classes;
   final Map<int, int> counts;
   final int uncertain;
   final int total;
+  final int notTissue;
 
   @override
   Widget build(BuildContext context) {
@@ -398,6 +431,12 @@ class AreaBar extends StatelessWidget {
               Expanded(
                 flex: uncertain,
                 child: ColoredBox(color: cs.onSurface.withValues(alpha: 0.35)),
+              ),
+            if (notTissue > 0)
+              Expanded(
+                key: const Key('area-not-tissue'),
+                flex: notTissue,
+                child: const ColoredBox(color: notTissueColor),
               ),
             if (total == 0) const Expanded(child: SizedBox()),
           ],

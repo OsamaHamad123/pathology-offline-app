@@ -1444,4 +1444,75 @@ class AppLocalizationsEn extends AppLocalizations {
   String resultMeta(int size, String source, String date) {
     return '$size×$size · $source · $date';
   }
+
+  @override
+  String get gateRejectTitle => 'This doesn\'t look like an H&E tissue image';
+
+  @override
+  String get gateWarnTitle => 'This may not be an H&E tissue image';
+
+  @override
+  String get gateReasonColours =>
+      'Its colours are not the pink and purple of an H&E stain.';
+
+  @override
+  String get gateReasonMostlyDark => 'Most of the picture is nearly black.';
+
+  @override
+  String get gateReasonTooDark => 'The image is too dark.';
+
+  @override
+  String get gateReasonTooBright => 'The image is washed out (too bright).';
+
+  @override
+  String get gateReasonBlurred =>
+      'The image is blurred or has too little detail.';
+
+  @override
+  String get gateReasonUnfamiliar =>
+      'The model finds it unlike the tiles it was trained on.';
+
+  @override
+  String get gateMostlyNotTissue =>
+      'Most of the selected area does not look like tissue.';
+
+  @override
+  String get gateNoResult =>
+      'No class is shown, and nothing is saved to the history.';
+
+  @override
+  String get gateTipsTitle => 'For a usable picture';
+
+  @override
+  String get gateTipStain =>
+      'Photograph a glass slide stained with H&E (pink and purple), not other objects or a screen.';
+
+  @override
+  String get gateTipFill =>
+      'Fill the frame with tissue; leave out the slide\'s edges and the background.';
+
+  @override
+  String get gateTipFocus =>
+      'Hold the phone steady, tap to focus and use even light.';
+
+  @override
+  String get gateClassifyAnyway => 'Classify anyway (research)';
+
+  @override
+  String get gateClassifyAnywayNote =>
+      'The result may mean nothing: the model was trained only on H&E tiles.';
+
+  @override
+  String get gateChooseAnother => 'Choose another image';
+
+  @override
+  String get mapNotTissue => 'Not tissue';
+
+  @override
+  String get mapNotTissueCell =>
+      'This tile does not look like H&E tissue, so it has no class.';
+
+  @override
+  String get mapRefusedNote =>
+      'The map was not made. Frame an area that is mostly stained tissue.';
 }

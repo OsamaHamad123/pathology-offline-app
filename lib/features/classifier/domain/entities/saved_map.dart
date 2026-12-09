@@ -19,6 +19,7 @@ class SavedMap extends Equatable {
     required this.elapsed,
     required this.modelVersion,
     this.groundTruth,
+    this.notTissue,
   });
 
   factory SavedMap.of(TissueMap map, {required String id, DateTime? at}) {
@@ -47,6 +48,9 @@ class SavedMap extends Equatable {
       elapsed: map.elapsed,
       modelVersion: map.cells.first.modelVersion,
       groundTruth: map.groundTruth,
+      notTissue: map.notTissueCount == 0
+          ? null
+          : [for (var i = 0; i < map.cells.length; i++) map.notTissue(i)],
     );
   }
 
@@ -60,6 +64,13 @@ class SavedMap extends Equatable {
   final String modelVersion;
   final List<int>? groundTruth;
 
+  /// Cells the input gate did not accept (null = all were tissue).
+  final List<bool>? notTissue;
+
+  bool isNotTissue(int i) => notTissue?[i] ?? false;
+
+  int get notTissueCount => notTissue?.where((b) => b).length ?? 0;
+
   int top(int i) {
     final p = probabilities[i];
     var best = 0;
@@ -69,7 +80,9 @@ class SavedMap extends Equatable {
     return best;
   }
 
-  bool abstained(int i) => probabilities[i].reduce(math.max) < threshold;
+  /// A tissue cell the model would not call (never a not-tissue cell).
+  bool abstained(int i) =>
+      !isNotTissue(i) && probabilities[i].reduce(math.max) < threshold;
 
   int get uncertainCount =>
       [for (var i = 0; i < probabilities.length; i++) i]
@@ -79,7 +92,9 @@ class SavedMap extends Equatable {
   Map<int, int> get confidentCounts {
     final m = <int, int>{};
     for (var i = 0; i < probabilities.length; i++) {
-      if (!abstained(i)) m.update(top(i), (n) => n + 1, ifAbsent: () => 1);
+      if (!abstained(i) && !isNotTissue(i)) {
+        m.update(top(i), (n) => n + 1, ifAbsent: () => 1);
+      }
     }
     return m;
   }

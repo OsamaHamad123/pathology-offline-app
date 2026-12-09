@@ -71,7 +71,9 @@ class _SavedMapPageState extends State<SavedMapPage> {
               classes: classes,
               cells: [
                 for (var i = 0; i < n; i++)
-                  MapCell(m.top(i), uncertain: m.abstained(i)),
+                  m.isNotTissue(i)
+                      ? const MapCell.notTissue()
+                      : MapCell(m.top(i), uncertain: m.abstained(i)),
               ],
               highlight: _highlight,
               showCodes: _codes,
@@ -79,7 +81,9 @@ class _SavedMapPageState extends State<SavedMapPage> {
               cellLabel: (i) => l.mapCellSemantics(
                 i ~/ m.grid + 1,
                 i % m.grid + 1,
-                m.abstained(i)
+                m.isNotTissue(i)
+                    ? l.mapNotTissue
+                    : m.abstained(i)
                     ? l.uncertainShort
                     : className(context, classes[m.top(i)]),
               ),
@@ -107,6 +111,7 @@ class _SavedMapPageState extends State<SavedMapPage> {
               classes: classes,
               counts: counts,
               uncertain: m.uncertainCount,
+              notTissue: m.notTissueCount,
               total: n,
             ),
             const SizedBox(height: 10),
@@ -131,6 +136,14 @@ class _SavedMapPageState extends State<SavedMapPage> {
                 if (m.uncertainCount > 0)
                   Chip(
                     label: Text('${l.uncertainShort} · ${m.uncertainCount}'),
+                  ),
+                if (m.notTissueCount > 0)
+                  Chip(
+                    avatar: const CircleAvatar(
+                      backgroundColor: notTissueColor,
+                      radius: 6,
+                    ),
+                    label: Text('${l.mapNotTissue} · ${m.notTissueCount}'),
                   ),
               ],
             ),
@@ -203,7 +216,9 @@ class SavedMapsStrip extends StatelessWidget {
                       zoomable: false,
                       cells: [
                         for (var k = 0; k < m.grid * m.grid; k++)
-                          MapCell(m.top(k), uncertain: m.abstained(k)),
+                          m.isNotTissue(k)
+                              ? const MapCell.notTissue()
+                              : MapCell(m.top(k), uncertain: m.abstained(k)),
                       ],
                     ),
                   ),

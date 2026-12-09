@@ -25,6 +25,11 @@ class SavedMapRepositoryImpl implements SavedMapRepository {
     'elapsed_us': m.elapsed.inMicroseconds,
     'model_version': m.modelVersion,
     'ground_truth': ?m.groundTruth,
+    if (m.notTissue case final nt?)
+      'not_tissue': [
+        for (var i = 0; i < nt.length; i++)
+          if (nt[i]) i,
+      ],
   };
 
   static SavedMap fromJson(Map<String, dynamic> j) {
@@ -36,6 +41,7 @@ class SavedMapRepositoryImpl implements SavedMapRepository {
         [for (final v in p as List) (v as num).toDouble()],
     ];
     if (probs.length != grid * grid) throw const FormatException('cells');
+    final nt = (j['not_tissue'] as List?)?.cast<int>().toSet();
     return SavedMap(
       id: j['id'] as String,
       createdAt: DateTime.parse(j['created_at'] as String).toLocal(),
@@ -46,6 +52,9 @@ class SavedMapRepositoryImpl implements SavedMapRepository {
       elapsed: Duration(microseconds: j['elapsed_us'] as int),
       modelVersion: j['model_version'] as String,
       groundTruth: (j['ground_truth'] as List?)?.cast<int>(),
+      notTissue: nt == null
+          ? null
+          : [for (var i = 0; i < grid * grid; i++) nt.contains(i)],
     );
   }
 

@@ -36,6 +36,7 @@ class ClassifyTile {
             variant: model.variant,
             modelVersion: model.version,
             cam: value.cam,
+            logits: value.logits,
           ),
         );
       }(),

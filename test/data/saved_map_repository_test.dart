@@ -9,6 +9,7 @@ import 'package:pathology_offline/features/classifier/domain/entities/crop_regio
 import 'package:pathology_offline/features/classifier/domain/entities/rgb_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/saved_map.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/tissue_map.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
 
 import '../helpers.dart';
 
@@ -67,4 +68,38 @@ void main() {
     await repo.delete('a');
     expect(((await repo.getAll()) as Ok<List<SavedMap>>).value, isEmpty);
   });
+
+  test(
+    'not-tissue cells survive the maps file and are never counted',
+    () async {
+      final dir = Directory.systemTemp.createTempSync('maps_test');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final repo = SavedMapRepositoryImpl(
+        HistoryLocalSource(() async => dir, fileName: 'maps.json'),
+      );
+      final base = _map();
+      final map = TissueMap(
+        grid: 2,
+        region: base.region,
+        cells: base.cells,
+        tiles: base.tiles,
+        elapsed: base.elapsed,
+        gates: const [
+          GateDecision.accepted,
+          GateDecision(GateLevel.reject, [GateReason.notHeColours]),
+          GateDecision.accepted,
+          GateDecision.accepted,
+        ],
+      );
+      await repo.add(SavedMap.of(map, id: 'b', at: DateTime(2026, 12, 9)));
+      final got = ((await repo.getAll()) as Ok<List<SavedMap>>).value.single;
+      expect(
+        [for (var i = 0; i < 4; i++) got.isNotTissue(i)],
+        [false, true, false, false],
+      );
+      expect(got.notTissueCount, 1);
+      expect(got.confidentCounts, {0: 1, 6: 1});
+      expect(got.uncertainCount, 1);
+    },
+  );
 }

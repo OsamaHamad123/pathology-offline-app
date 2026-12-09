@@ -48,6 +48,7 @@ class PathologyApp extends StatelessWidget {
             loadSample: sl(),
             classifyTile: sl(),
             saveToHistory: sl(),
+            gate: sl(),
           ),
         ),
         BlocProvider(create: (_) => SettingsCubit(sl(), initialSettings)),

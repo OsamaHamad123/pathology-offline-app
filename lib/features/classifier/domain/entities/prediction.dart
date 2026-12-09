@@ -13,6 +13,7 @@ class Prediction extends Equatable {
     required this.variant,
     required this.modelVersion,
     this.cam,
+    this.logits,
   });
 
   /// Softmax probabilities, in model class order.
@@ -31,6 +32,10 @@ class Prediction extends Equatable {
 
   /// Where the evidence for each class came from (null for old entries).
   final ClassActivationMap? cam;
+
+  /// The raw network outputs, kept for the input gate's out-of-distribution
+  /// score. Not stored in the history (null for saved entries).
+  final List<double>? logits;
 
   int get topIndex {
     var best = 0;
@@ -65,5 +70,6 @@ class Prediction extends Equatable {
     variant,
     modelVersion,
     cam,
+    logits,
   ];
 }

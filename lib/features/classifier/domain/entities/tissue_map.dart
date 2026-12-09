@@ -1,3 +1,4 @@
+import '../services/input_gate.dart';
 import 'crop_region.dart';
 import 'prediction.dart';
 import 'rgb_tile.dart';
@@ -12,8 +13,11 @@ class TissueMap {
     required this.tiles,
     required this.elapsed,
     this.groundTruth,
-  }) : assert(cells.length == grid * grid),
+    List<GateDecision>? gates,
+  }) : gates = gates ?? List.filled(cells.length, GateDecision.accepted),
+       assert(cells.length == grid * grid),
        assert(tiles.length == cells.length),
+       assert(gates == null || gates.length == cells.length),
        assert(groundTruth == null || groundTruth.length == grid * grid);
 
   final int grid;
@@ -29,27 +33,45 @@ class TissueMap {
   /// Known class per cell, only for the bundled demo mosaic.
   final List<int>? groundTruth;
 
+  /// The input gate's verdict per cell. A cell that is not accepted is
+  /// "not tissue": its class is never shown or counted.
+  final List<GateDecision> gates;
+
   Prediction cell(int row, int col) => cells[row * grid + col];
 
-  int get abstained => cells.where((c) => c.abstained).length;
+  bool notTissue(int i) => !gates[i].isAccepted;
 
-  /// Confident cells per class index (abstentions are not counted).
+  int get notTissueCount => [
+    for (var i = 0; i < cells.length; i++)
+      if (notTissue(i)) i,
+  ].length;
+
+  /// Tissue cells the model would not call (not-tissue cells excluded).
+  int get abstained => [
+    for (var i = 0; i < cells.length; i++)
+      if (!notTissue(i) && cells[i].abstained) i,
+  ].length;
+
+  /// Confident tissue cells per class index (abstentions and not-tissue
+  /// cells are not counted).
   Map<int, int> get confidentCounts {
     final counts = <int, int>{};
-    for (final c in cells.where((c) => !c.abstained)) {
+    for (var i = 0; i < cells.length; i++) {
+      final c = cells[i];
+      if (notTissue(i) || c.abstained) continue;
       counts.update(c.topIndex, (n) => n + 1, ifAbsent: () => 1);
     }
     return counts;
   }
 
-  /// Share of confident cells that match the ground truth, or null when
-  /// there is no ground truth or no confident cell.
+  /// Share of confident tissue cells that match the ground truth, or null
+  /// when there is no ground truth or no confident cell.
   double? get confidentAccuracy {
     final gt = groundTruth;
     if (gt == null) return null;
     var n = 0, right = 0;
     for (var i = 0; i < cells.length; i++) {
-      if (cells[i].abstained) continue;
+      if (notTissue(i) || cells[i].abstained) continue;
       n++;
       if (cells[i].topIndex == gt[i]) right++;
     }

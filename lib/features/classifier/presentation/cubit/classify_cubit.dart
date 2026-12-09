@@ -9,6 +9,7 @@ import '../../domain/entities/history_entry.dart';
 import '../../domain/entities/model_info.dart';
 import '../../domain/entities/rgb_tile.dart';
 import '../../domain/repositories/image_repository.dart';
+import '../../domain/services/input_gate.dart';
 import '../../domain/usecases/classify_tile.dart';
 import '../../domain/usecases/history_usecases.dart';
 import '../../domain/usecases/image_usecases.dart';
@@ -43,6 +44,19 @@ final class ClassifyDone extends ClassifyState {
   List<Object?> get props => [entry];
 }
 
+/// The input gate did not accept the image, so no class is shown.
+/// For a warning, [pending] holds the result the user may still ask for
+/// ("Classify anyway"); it is saved to the history only then. A reject has
+/// no [pending] result and is never saved.
+final class ClassifyRefused extends ClassifyState {
+  const ClassifyRefused(this.tile, this.decision, {this.pending});
+  final RgbTile tile;
+  final GateDecision decision;
+  final HistoryEntry? pending;
+  @override
+  List<Object?> get props => [tile, decision, pending];
+}
+
 final class ClassifyFailed extends ClassifyState {
   const ClassifyFailed(this.failure);
   final Failure failure;
@@ -58,6 +72,7 @@ class ClassifyCubit extends Cubit<ClassifyState> {
     required this._loadSample,
     required this._classifyTile,
     required SaveToHistory saveToHistory,
+    this._gate = const InputGate(),
     DateTime Function()? clock,
     Random? random,
   }) : _save = saveToHistory,
@@ -70,6 +85,7 @@ class ClassifyCubit extends Cubit<ClassifyState> {
   final LoadSampleTile _loadSample;
   final ClassifyTile _classifyTile;
   final SaveToHistory _save;
+  final InputGate _gate;
   final DateTime Function() _clock;
   final Random _random;
 
@@ -117,6 +133,17 @@ class ClassifyCubit extends Cubit<ClassifyState> {
     await _classify(Ok(tile), source, model);
   }
 
+  /// The user saw the warning and still wants the class (research use).
+  /// Only a warning can be overridden; a reject cannot.
+  Future<void> classifyAnyway() async {
+    final s = state;
+    if (s is! ClassifyRefused || !s.decision.canOverride) return;
+    final entry = s.pending;
+    if (entry == null) return;
+    await _save(entry);
+    if (!isClosed) emit(ClassifyDone(entry));
+  }
+
   void reset() {
     if (!isClosed) emit(const ClassifyIdle());
   }
@@ -128,6 +155,9 @@ class ClassifyCubit extends Cubit<ClassifyState> {
   ) async {
     if (tile case Err(:final failure)) return emit(ClassifyFailed(failure));
     final t = (tile as Ok<RgbTile>).value;
+    // Cheapest first: the colour check needs no model run.
+    final before = _gate.check(t);
+    if (before.isRejected) return emit(ClassifyRefused(t, before));
     final p = await _classifyTile(t, model);
     switch (p) {
       case Err(:final failure):
@@ -141,6 +171,12 @@ class ClassifyCubit extends Cubit<ClassifyState> {
           prediction: prediction,
           sourceLabel: source,
         );
+        final gate = _gate.check(t, logits: prediction.logits);
+        if (!gate.isAccepted) {
+          return emit(
+            ClassifyRefused(t, gate, pending: gate.canOverride ? entry : null),
+          );
+        }
         // Saving is best effort: a full disk must not hide the result.
         await _save(entry);
         emit(ClassifyDone(entry));
