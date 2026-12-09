@@ -67,6 +67,24 @@ abstract final class TileCodec {
     ];
   }
 
+  /// Resizes a raw RGB buffer (HWC, 3 bytes per pixel, no padding) to
+  /// size x size with exactly the filter [extract] uses, so a live camera
+  /// frame is shrunk the same way as a framed photo.
+  static RgbTile fromRgb(Uint8List rgb, int width, int height, int size) {
+    if (rgb.length != width * height * 3) {
+      throw ArgumentError('expected ${width * height * 3} bytes');
+    }
+    final image = img.Image.fromBytes(
+      width: width,
+      height: height,
+      bytes: rgb.buffer,
+      bytesOffset: rgb.offsetInBytes,
+      numChannels: 3,
+      order: img.ChannelOrder.rgb,
+    );
+    return _cell(image, 0, 0, width, height, size);
+  }
+
   static img.Image _decodeUpright(Uint8List encoded) {
     final decoded = img.decodeImage(encoded);
     if (decoded == null) throw const FormatException('unsupported image');

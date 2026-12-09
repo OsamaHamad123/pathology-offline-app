@@ -14,6 +14,13 @@ import 'package:pathology_offline/features/classifier/domain/repositories/histor
 import 'package:pathology_offline/features/classifier/domain/repositories/image_repository.dart';
 import 'package:pathology_offline/features/settings/domain/app_settings.dart';
 import 'package:pathology_offline/features/settings/domain/settings_repository.dart';
+import 'package:pathology_offline/features/classifier/data/image/frame_converter.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/camera_frame.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/rgb_tile.dart';
+import 'package:pathology_offline/features/classifier/domain/services/frame_tile_extractor.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/live_camera.dart';
+
+import '../live_fakes.dart';
 
 /// Returns fixed logits: class 6 (normal mucosa) strongly ahead.
 class _Engine implements InferenceEngine {
@@ -185,4 +192,93 @@ void main() {
     await t.pumpAndSettle();
     expect(find.textContaining('Normal mucosa · 4'), findsOneWidget);
   });
+
+  testWidgets('live mode: home card -> live label -> capture -> result', (
+    t,
+  ) async {
+    // A real YUV frame through the real conversion and preprocessing; only
+    // the camera and the network (fixed logits) are fakes.
+    final camera = FakeSource();
+    await sl.reset();
+    configureDependencies(
+      bundle: _DiskBundle(),
+      engine: _Engine(),
+      picker: _Picker(),
+      history: history,
+      settings: settings,
+      liveCamera: () => LiveCamera(
+        source: camera,
+        preview: (_) => const ColoredBox(color: Colors.black),
+        previewSize: () => const Size(480, 640),
+      ),
+      frameTileExtractor: _SyncExtractor(),
+    );
+    await start(t, const AppSettings(onboardingDone: true));
+
+    await t.tap(find.byKey(const Key('open-live')));
+    await t.pumpAndSettle();
+    expect(camera.starts, 1);
+    expect(find.text('Aim at the tissue…'), findsOneWidget);
+
+    await t.runAsync(() async {
+      camera.onFrame!(pinkFrame());
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    });
+    await t.pump();
+    expect(find.text('Normal mucosa'), findsOneWidget);
+
+    await t.runAsync(() async {
+      await t.tap(find.byKey(const Key('live-capture')));
+      await Future<void>.delayed(const Duration(milliseconds: 300));
+    });
+    await t.pumpAndSettle();
+    expect(find.text('Result'), findsOneWidget);
+    await t.scrollUntilVisible(
+      find.textContaining('Live camera'),
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.textContaining('Live camera'), findsOneWidget);
+    expect(history.items.single.sourceLabel, 'live');
+    expect(history.items.single.tile.size, 64);
+
+    // Back to the frozen live page, then home: the camera is released.
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('live-resume')), findsOneWidget);
+    await t.pageBack();
+    await t.pumpAndSettle();
+    expect(camera.stops, greaterThanOrEqualTo(1));
+  });
+}
+
+class _SyncExtractor implements FrameTileExtractor {
+  @override
+  Future<Result<RgbTile>> call(CameraFrame frame, int size) async => Ok(
+    FrameConverter.tileFromFrame(frame, size, fraction: liveSquareFraction),
+  );
+}
+
+/// 160 x 120 YUV420 with an H&E-like pink-purple tint and some texture.
+CameraFrame pinkFrame() {
+  const w = 160, h = 120;
+  final y = Uint8List(w * h);
+  for (var i = 0; i < y.length; i++) {
+    y[i] = 110 + (i * 37 % 60);
+  }
+  final u = Uint8List((w ~/ 2) * (h ~/ 2))
+    ..fillRange(0, (w ~/ 2) * (h ~/ 2), 140);
+  final v = Uint8List((w ~/ 2) * (h ~/ 2))
+    ..fillRange(0, (w ~/ 2) * (h ~/ 2), 160);
+  return CameraFrame(
+    width: w,
+    height: h,
+    format: FramePixelFormat.yuv420,
+    rotationDegrees: 90,
+    planes: [
+      FramePlane(bytes: y, rowStride: w, pixelStride: 1),
+      FramePlane(bytes: u, rowStride: w ~/ 2, pixelStride: 1),
+      FramePlane(bytes: v, rowStride: w ~/ 2, pixelStride: 1),
+    ],
+  );
 }

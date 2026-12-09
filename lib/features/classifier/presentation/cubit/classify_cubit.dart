@@ -107,6 +107,16 @@ class ClassifyCubit extends Cubit<ClassifyState> {
     await _classify(tile, 'sample:${assetKey.split('/').last}', model);
   }
 
+  /// A tile that is already model-sized, e.g. a frame captured in live mode.
+  Future<void> classifyReadyTile(
+    RgbTile tile,
+    String source,
+    ModelInfo model,
+  ) async {
+    emit(const ClassifyBusy());
+    await _classify(Ok(tile), source, model);
+  }
+
   void reset() {
     if (!isClosed) emit(const ClassifyIdle());
   }

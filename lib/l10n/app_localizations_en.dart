@@ -667,4 +667,91 @@ class AppLocalizationsEn extends AppLocalizations {
   String savedMapSemantics(int rows, int cols) {
     return 'Saved $rows×$cols tissue map';
   }
+
+  @override
+  String get liveTitle => 'Live';
+
+  @override
+  String get liveCaption => 'Classify what the camera sees, as it sees it';
+
+  @override
+  String get liveHint =>
+      'Hold the phone over the microscope eyepiece or a slide on a screen, and keep tissue inside the square.';
+
+  @override
+  String get liveStarting => 'Starting the camera…';
+
+  @override
+  String get livePermissionTitle => 'Camera access is off';
+
+  @override
+  String get livePermissionBody =>
+      'Live mode needs the camera. Allow camera access for this app in the system settings, then try again.';
+
+  @override
+  String get liveNoCameraTitle => 'No camera found';
+
+  @override
+  String get liveNoCameraBody => 'This device has no camera the app can use.';
+
+  @override
+  String get liveFailedTitle => 'The camera stopped';
+
+  @override
+  String get liveFailedBody =>
+      'The camera could not be opened, or it stopped sending frames. Another app may be using it.';
+
+  @override
+  String get livePaused => 'Paused while the app is in the background';
+
+  @override
+  String get liveAim => 'Aim at the tissue…';
+
+  @override
+  String get liveCapture => 'Freeze this frame and open the full result';
+
+  @override
+  String get liveCaptureShort => 'Capture';
+
+  @override
+  String get liveResume => 'Back to live';
+
+  @override
+  String get liveTorchOn => 'Turn the light on';
+
+  @override
+  String get liveTorchOff => 'Turn the light off';
+
+  @override
+  String get liveNoTorch => 'This camera has no light.';
+
+  @override
+  String liveStats(String fps, String latency) {
+    return '$fps frames/s · $latency';
+  }
+
+  @override
+  String get liveSmoothingNote =>
+      'The label is averaged over the last few frames. Capture a frame to see the full result.';
+
+  @override
+  String get liveIssueNotHe => 'Not H&E colours';
+
+  @override
+  String get liveIssueGrayscale => 'No colour';
+
+  @override
+  String get liveIssueBlurry => 'Blurry';
+
+  @override
+  String get liveIssueDark => 'Too dark';
+
+  @override
+  String get liveIssueWashedOut => 'Too pale';
+
+  @override
+  String get liveReticle => 'Square the model classifies';
+
+  @override
+  String get sourceLive => 'Live camera';
 }

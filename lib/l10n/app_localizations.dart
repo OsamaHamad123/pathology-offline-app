@@ -1225,6 +1225,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved {rows}×{cols} tissue map'**
   String savedMapSemantics(int rows, int cols);
+
+  /// No description provided for @liveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get liveTitle;
+
+  /// No description provided for @liveCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Classify what the camera sees, as it sees it'**
+  String get liveCaption;
+
+  /// No description provided for @liveHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold the phone over the microscope eyepiece or a slide on a screen, and keep tissue inside the square.'**
+  String get liveHint;
+
+  /// No description provided for @liveStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting the camera…'**
+  String get liveStarting;
+
+  /// No description provided for @livePermissionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera access is off'**
+  String get livePermissionTitle;
+
+  /// No description provided for @livePermissionBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Live mode needs the camera. Allow camera access for this app in the system settings, then try again.'**
+  String get livePermissionBody;
+
+  /// No description provided for @liveNoCameraTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found'**
+  String get liveNoCameraTitle;
+
+  /// No description provided for @liveNoCameraBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This device has no camera the app can use.'**
+  String get liveNoCameraBody;
+
+  /// No description provided for @liveFailedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera stopped'**
+  String get liveFailedTitle;
+
+  /// No description provided for @liveFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera could not be opened, or it stopped sending frames. Another app may be using it.'**
+  String get liveFailedBody;
+
+  /// No description provided for @livePaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused while the app is in the background'**
+  String get livePaused;
+
+  /// No description provided for @liveAim.
+  ///
+  /// In en, this message translates to:
+  /// **'Aim at the tissue…'**
+  String get liveAim;
+
+  /// No description provided for @liveCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Freeze this frame and open the full result'**
+  String get liveCapture;
+
+  /// No description provided for @liveCaptureShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Capture'**
+  String get liveCaptureShort;
+
+  /// No description provided for @liveResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to live'**
+  String get liveResume;
+
+  /// No description provided for @liveTorchOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the light on'**
+  String get liveTorchOn;
+
+  /// No description provided for @liveTorchOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the light off'**
+  String get liveTorchOff;
+
+  /// No description provided for @liveNoTorch.
+  ///
+  /// In en, this message translates to:
+  /// **'This camera has no light.'**
+  String get liveNoTorch;
+
+  /// No description provided for @liveStats.
+  ///
+  /// In en, this message translates to:
+  /// **'{fps} frames/s · {latency}'**
+  String liveStats(String fps, String latency);
+
+  /// No description provided for @liveSmoothingNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The label is averaged over the last few frames. Capture a frame to see the full result.'**
+  String get liveSmoothingNote;
+
+  /// No description provided for @liveIssueNotHe.
+  ///
+  /// In en, this message translates to:
+  /// **'Not H&E colours'**
+  String get liveIssueNotHe;
+
+  /// No description provided for @liveIssueGrayscale.
+  ///
+  /// In en, this message translates to:
+  /// **'No colour'**
+  String get liveIssueGrayscale;
+
+  /// No description provided for @liveIssueBlurry.
+  ///
+  /// In en, this message translates to:
+  /// **'Blurry'**
+  String get liveIssueBlurry;
+
+  /// No description provided for @liveIssueDark.
+  ///
+  /// In en, this message translates to:
+  /// **'Too dark'**
+  String get liveIssueDark;
+
+  /// No description provided for @liveIssueWashedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Too pale'**
+  String get liveIssueWashedOut;
+
+  /// No description provided for @liveReticle.
+  ///
+  /// In en, this message translates to:
+  /// **'Square the model classifies'**
+  String get liveReticle;
+
+  /// No description provided for @sourceLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live camera'**
+  String get sourceLive;
 }
 
 class _AppLocalizationsDelegate
