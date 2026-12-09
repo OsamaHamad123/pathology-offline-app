@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="splash_background">#FF151218</color>
+    <!-- Design tokens: canvas (dark) and the icon's ink plate. -->
+    <color name="splash_background">#FF0F0E12</color>
+    <color name="icon_background">#FF14121A</color>
 </resources>

@@ -1,9 +1,11 @@
 """Draws the app icon, the in-app brand mark and the Android launcher assets.
 
-The mark is a round tissue tile in H&E colours (eosin-pink cytoplasm,
-haematoxylin-purple nuclei) under a 3x3 grid with one highlighted cell: one
-tile classified, and the tissue map. Everything is drawn here, so the icon has
-no third-party artwork. Run from the repository root:
+Design system section 5.1: a flat eosin tile (rounded square) with five
+haematoxylin nuclei, and the live camera's white corner brackets around the
+centre nucleus: "tissue under a viewfinder". Three flat colours, no
+gradients, no text, so it survives small sizes. The adaptive icon puts the
+tile on a solid ink plate (#14121A). Everything is drawn here, so the icon
+has no third-party artwork. Run from the repository root:
 
     python tools/make_icons.py
 """
@@ -11,117 +13,89 @@ from __future__ import annotations
 
 from pathlib import Path
 
-import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 APP = Path(__file__).resolve().parents[1]
 RES = APP / "android" / "app" / "src" / "main" / "res"
 SS = 4  # supersampling factor
-PURPLE, MAGENTA = (74, 47, 122), (176, 72, 127)
-NUCLEUS = (59, 31, 102)
+
+INK = (0x14, 0x12, 0x1A)       # adaptive background, dark-theme ink
+EOSIN = (0xF2, 0x7A, 0xA6)     # tile
+NUCLEUS = (0x3B, 0x2A, 0x7A)   # haematoxylin
+WHITE = (255, 255, 255)
+
+# Nuclei in tile coordinates (0..1): centre, then four around it.
+# (x, y, rx, ry): different sizes and a slight tilt of shape, no stroke.
+NUCLEI = [
+    (0.50, 0.50, 0.085, 0.070),
+    (0.19, 0.20, 0.070, 0.055),
+    (0.82, 0.21, 0.055, 0.070),
+    (0.20, 0.81, 0.060, 0.050),
+    (0.80, 0.80, 0.075, 0.060),
+]
+RETICLE = 0.40    # side of the bracket square, fraction of the tile side
+BRACKET = 0.13    # length of each bracket arm
+STROKE = 0.06     # stroke weight, fraction of the tile side
 
 
-def gradient(size: int) -> Image.Image:
-    t = np.linspace(0, 1, size)
-    tt = (t[None, :] + t[:, None]) / 2
-    rgb = [(a + (b - a) * tt) for a, b in zip(PURPLE, MAGENTA)]
-    return Image.fromarray(np.dstack(rgb).astype(np.uint8), "RGB")
+def tile(side: int, mono: bool = False) -> Image.Image:
+    """The tile with nuclei and brackets on transparency, side x side.
 
-
-def mark(size: int, mono: bool = False) -> Image.Image:
-    """The round tile on a transparent background, size x size."""
-    S = size * SS
+    With [mono], a single white silhouette (Android 13 themed icons): the
+    tile is left out, nuclei and brackets remain.
+    """
+    S = side * SS
     im = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    disk = Image.new("L", (S, S), 0)
-    m = S * 0.04
-    ImageDraw.Draw(disk).ellipse([m, m, S - m, S - m], fill=255)
-
-    # Cytoplasm: soft radial pink.
-    yy, xx = np.mgrid[0:S, 0:S] / S - 0.5
-    r = np.sqrt(xx ** 2 + yy ** 2) / 0.5
-    a = np.array([250, 214, 230]); b = np.array([229, 136, 182])
-    tissue = (a + (b - a) * np.clip(r, 0, 1)[..., None]).astype(np.uint8)
-    fill = Image.fromarray(tissue, "RGB").convert("RGBA")
-    if mono:
-        fill = Image.new("RGBA", (S, S), (255, 255, 255, 255))
-    im.paste(fill, (0, 0), disk)
-
     d = ImageDraw.Draw(im)
-    rng = np.random.default_rng(3)
-    nuclei = []
-    while len(nuclei) < 16:
-        x, y = rng.uniform(0.16, 0.84, 2)
-        if (x - 0.5) ** 2 + (y - 0.5) ** 2 > 0.33 ** 2:
-            continue
-        if any((x - u) ** 2 + (y - v) ** 2 < 0.135 ** 2 for u, v in nuclei):
-            continue
-        nuclei.append((x, y))
-    for x, y in nuclei:
-        rx, ry = rng.uniform(0.035, 0.05), rng.uniform(0.026, 0.04)
-        box = [(x - rx) * S, (y - ry) * S, (x + rx) * S, (y + ry) * S]
-        d.ellipse(box, fill=(0, 0, 0, 0) if mono else NUCLEUS + (255,))
-
-    # Grid and the highlighted cell.
-    lines = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    ld = ImageDraw.Draw(lines)
-    w = int(S * 0.014)
-    line = (255, 255, 255, 170) if not mono else (0, 0, 0, 0)
-    for k in (1, 2):
-        p = m + (S - 2 * m) * k / 3
-        ld.line([(p, 0), (p, S)], fill=line, width=w)
-        ld.line([(0, p), (S, p)], fill=line, width=w)
-    c0 = m + (S - 2 * m) / 3
-    c1 = m + 2 * (S - 2 * m) / 3
-    ld.rounded_rectangle([c0, c0, c1, c1], radius=S * 0.03,
-                         outline=(255, 255, 255, 255) if not mono else (0, 0, 0, 0),
-                         width=int(S * 0.03))
-    lines.putalpha(Image.fromarray(np.minimum(np.array(lines.getchannel("A")), np.array(disk))))
-    if mono:
-        # In monochrome, cut the grid out of the white silhouette instead.
-        cut = Image.new("L", (S, S), 0)
-        cd = ImageDraw.Draw(cut)
-        for k in (1, 2):
-            p = m + (S - 2 * m) * k / 3
-            cd.line([(p, 0), (p, S)], fill=255, width=w)
-            cd.line([(0, p), (S, p)], fill=255, width=w)
-        alpha = np.array(im.getchannel("A")).astype(int) - np.array(cut)
-        im.putalpha(Image.fromarray(np.clip(alpha, 0, 255).astype(np.uint8)))
-    else:
-        im = Image.alpha_composite(im, lines)
-    return im.resize((size, size), Image.LANCZOS)
-
-
-def legacy(size: int) -> Image.Image:
-    S = size * SS
-    bg = gradient(S).convert("RGBA")
-    mask = Image.new("L", (S, S), 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, S - 1, S - 1], radius=S * 0.22, fill=255)
-    out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    out.paste(bg, (0, 0), mask)
-    mk = mark(int(S * 0.72))
-    shadow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
-    sh = Image.new("RGBA", mk.size, (20, 8, 40, 110))
-    sh.putalpha(Image.fromarray((np.array(mk.getchannel("A")) * 0.45).astype(np.uint8)))
-    o = (S - mk.width) // 2
-    shadow.paste(sh, (o, o + S // 40), sh)
-    out = Image.alpha_composite(out, shadow.filter(ImageFilter.GaussianBlur(S / 60)))
-    out.alpha_composite(mk, (o, o))
-    return out.resize((size, size), Image.LANCZOS)
+    if not mono:
+        d.rounded_rectangle([0, 0, S - 1, S - 1], radius=S * 0.18, fill=EOSIN)
+    for x, y, rx, ry in NUCLEI:
+        d.ellipse(
+            [(x - rx) * S, (y - ry) * S, (x + rx) * S, (y + ry) * S],
+            fill=WHITE if mono else NUCLEUS,
+        )
+    w = max(1, round(S * STROKE))
+    lo, hi = (0.5 - RETICLE / 2) * S, (0.5 + RETICLE / 2) * S
+    arm = BRACKET * S
+    for cx, sx in ((lo, 1), (hi, -1)):
+        for cy, sy in ((lo, 1), (hi, -1)):
+            d.line([(cx, cy), (cx + sx * arm, cy)], fill=WHITE, width=w)
+            d.line([(cx, cy), (cx, cy + sy * arm)], fill=WHITE, width=w)
+            # Round the joint.
+            r = w / 2
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=WHITE)
+    return im.resize((side, side), Image.LANCZOS)
 
 
 def foreground(size: int, mono: bool = False) -> Image.Image:
-    """Adaptive-icon layer: 108dp canvas, mark inside the 66dp safe circle."""
+    """Adaptive-icon layer: 108 dp canvas; the tile's corners stay inside
+    the 66 dp safe circle (side 48 % of the canvas)."""
     out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    mk = mark(int(size * 0.60), mono)
-    o = (size - mk.width) // 2
-    out.alpha_composite(mk, (o, o))
+    t = tile(round(size * 0.48), mono)
+    o = (size - t.width) // 2
+    out.alpha_composite(t, (o, o))
     return out
+
+
+def legacy(size: int, radius: float = 0.22) -> Image.Image:
+    """Pre-adaptive launcher icon and store art: the tile on an ink plate."""
+    S = size * SS
+    out = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+    ImageDraw.Draw(out).rounded_rectangle(
+        [0, 0, S - 1, S - 1], radius=S * radius, fill=INK
+    )
+    t = tile(round(S * 0.62))
+    o = (S - t.width) // 2
+    out.alpha_composite(t, (o, o))
+    return out.resize((size, size), Image.LANCZOS)
 
 
 def main():
     (APP / "assets" / "brand").mkdir(parents=True, exist_ok=True)
-    mark(512).save(APP / "assets" / "brand" / "mark.png", optimize=True)
+    tile(512).save(APP / "assets" / "brand" / "mark.png", optimize=True)
     legacy(512).save(APP / "docs" / "icon.png", optimize=True)
+    # Play store art: full square, the store applies its own mask.
+    legacy(512, radius=0).save(APP / "docs" / "icon_store_512.png", optimize=True)
     for dens, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         d = RES / f"mipmap-{dens}"
         d.mkdir(exist_ok=True)
