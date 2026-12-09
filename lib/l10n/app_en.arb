@@ -434,5 +434,42 @@
         "type": "int"
       }
     }
-  }
+  },
+  "liveTitle": "Live",
+  "liveCaption": "Classify what the camera sees, as it sees it",
+  "liveHint": "Hold the phone over the microscope eyepiece or a slide on a screen, and keep tissue inside the square.",
+  "liveStarting": "Starting the camera…",
+  "livePermissionTitle": "Camera access is off",
+  "livePermissionBody": "Live mode needs the camera. Allow camera access for this app in the system settings, then try again.",
+  "liveNoCameraTitle": "No camera found",
+  "liveNoCameraBody": "This device has no camera the app can use.",
+  "liveFailedTitle": "The camera stopped",
+  "liveFailedBody": "The camera could not be opened, or it stopped sending frames. Another app may be using it.",
+  "livePaused": "Paused while the app is in the background",
+  "liveAim": "Aim at the tissue…",
+  "liveCapture": "Freeze this frame and open the full result",
+  "liveCaptureShort": "Capture",
+  "liveResume": "Back to live",
+  "liveTorchOn": "Turn the light on",
+  "liveTorchOff": "Turn the light off",
+  "liveNoTorch": "This camera has no light.",
+  "liveStats": "{fps} frames/s · {latency}",
+  "@liveStats": {
+    "placeholders": {
+      "fps": {
+        "type": "String"
+      },
+      "latency": {
+        "type": "String"
+      }
+    }
+  },
+  "liveSmoothingNote": "The label is averaged over the last few frames. Capture a frame to see the full result.",
+  "liveIssueNotHe": "Not H&E colours",
+  "liveIssueGrayscale": "No colour",
+  "liveIssueBlurry": "Blurry",
+  "liveIssueDark": "Too dark",
+  "liveIssueWashedOut": "Too pale",
+  "liveReticle": "Square the model classifies",
+  "sourceLive": "Live camera"
 }

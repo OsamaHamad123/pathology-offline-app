@@ -13,11 +13,15 @@ class ConfidenceGauge extends StatelessWidget {
     required this.threshold,
     required this.color,
     this.size = 112,
+    this.duration = const Duration(milliseconds: 700),
   });
 
   final double value, threshold;
   final Color color;
   final double size;
+
+  /// How long the ring takes to reach a new value (zero: no animation).
+  final Duration duration;
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +34,7 @@ class ConfidenceGauge extends StatelessWidget {
       excludeSemantics: true,
       child: TweenAnimationBuilder<double>(
         tween: Tween(begin: 0, end: value.clamp(0, 1)),
-        duration: const Duration(milliseconds: 700),
+        duration: duration,
         curve: Curves.easeOutCubic,
         builder: (context, v, _) => SizedBox.square(
           dimension: size,

@@ -18,7 +18,8 @@ class HistoryEntry extends Equatable {
   final RgbTile tile;
   final Prediction prediction;
 
-  /// Where the tile came from: 'camera', 'gallery' or a sample asset name.
+  /// Where the tile came from: 'camera', 'gallery', 'live' or a sample asset
+  /// name.
   final String sourceLabel;
 
   @override

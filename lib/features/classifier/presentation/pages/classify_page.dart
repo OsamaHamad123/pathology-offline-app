@@ -14,6 +14,7 @@ import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
 import '../widgets/model_status_card.dart';
 import 'crop_page.dart';
+import 'live_page.dart';
 import 'result_page.dart';
 import 'tissue_map_page.dart';
 
@@ -85,6 +86,10 @@ class ClassifyPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 12),
+                          _LiveCard(
+                            onTap: enabled ? () => _openLive(context) : null,
+                          ),
+                          const SizedBox(height: 12),
                           _DemoMapCard(
                             onTap: enabled ? () => _openDemo(context) : null,
                           ),
@@ -104,6 +109,14 @@ class ClassifyPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _openLive(BuildContext context) async {
+    final model = context.read<ModelCubit>().state;
+    if (model is! ModelReady) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => LivePage(model: model.info)),
     );
   }
 
@@ -265,6 +278,69 @@ class _SourceButton extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                 ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Entry to live mode, next to the camera and gallery buttons.
+class _LiveCard extends StatelessWidget {
+  const _LiveCard({this.onTap});
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        key: const Key('open-live'),
+        onTap: onTap,
+        child: Opacity(
+          opacity: onTap == null ? 0.5 : 1,
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: cs.primaryContainer,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Icon(
+                    Icons.center_focus_strong_outlined,
+                    color: cs.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l.liveTitle,
+                        style: tt.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        l.liveCaption,
+                        style: tt.bodySmall?.copyWith(
+                          color: cs.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: cs.onSurfaceVariant),
               ],
             ),
           ),

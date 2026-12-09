@@ -78,6 +78,7 @@ String sourceName(BuildContext context, String source) {
   final l = context.l10n;
   if (source == 'camera') return l.sourceCamera;
   if (source == 'gallery') return l.sourceGallery;
+  if (source == 'live') return l.sourceLive;
   return l.sourceSample;
 }
 

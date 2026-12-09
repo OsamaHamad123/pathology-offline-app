@@ -665,4 +665,92 @@ class AppLocalizationsAr extends AppLocalizations {
   String savedMapSemantics(int rows, int cols) {
     return 'خريطة أنسجة محفوظة $rows×$cols';
   }
+
+  @override
+  String get liveTitle => 'مباشر';
+
+  @override
+  String get liveCaption => 'صنّف ما تراه الكاميرا لحظة بلحظة';
+
+  @override
+  String get liveHint =>
+      'ضع الهاتف فوق عدسة المجهر أو أمام شريحة معروضة على شاشة، وأبقِ النسيج داخل المربع.';
+
+  @override
+  String get liveStarting => 'جارٍ تشغيل الكاميرا…';
+
+  @override
+  String get livePermissionTitle => 'الوصول إلى الكاميرا غير مسموح';
+
+  @override
+  String get livePermissionBody =>
+      'يحتاج الوضع المباشر إلى الكاميرا. اسمح لهذا التطبيق باستخدام الكاميرا من إعدادات النظام، ثم أعد المحاولة.';
+
+  @override
+  String get liveNoCameraTitle => 'لم يُعثر على كاميرا';
+
+  @override
+  String get liveNoCameraBody =>
+      'لا توجد في هذا الجهاز كاميرا يستطيع التطبيق استخدامها.';
+
+  @override
+  String get liveFailedTitle => 'توقفت الكاميرا';
+
+  @override
+  String get liveFailedBody =>
+      'تعذّر فتح الكاميرا، أو توقفت عن إرسال الصور. ربما يستخدمها تطبيق آخر.';
+
+  @override
+  String get livePaused => 'متوقف مؤقتًا ما دام التطبيق في الخلفية';
+
+  @override
+  String get liveAim => 'وجّه الكاميرا نحو النسيج…';
+
+  @override
+  String get liveCapture => 'ثبّت هذه اللقطة وافتح النتيجة الكاملة';
+
+  @override
+  String get liveCaptureShort => 'التقاط';
+
+  @override
+  String get liveResume => 'العودة إلى البث المباشر';
+
+  @override
+  String get liveTorchOn => 'تشغيل الضوء';
+
+  @override
+  String get liveTorchOff => 'إطفاء الضوء';
+
+  @override
+  String get liveNoTorch => 'لا يوجد ضوء في هذه الكاميرا.';
+
+  @override
+  String liveStats(String fps, String latency) {
+    return '$fps لقطة/ث · $latency';
+  }
+
+  @override
+  String get liveSmoothingNote =>
+      'التصنيف متوسط آخر بضع لقطات. التقط لقطة لترى النتيجة الكاملة.';
+
+  @override
+  String get liveIssueNotHe => 'ألوان ليست ألوان H&E';
+
+  @override
+  String get liveIssueGrayscale => 'بلا ألوان';
+
+  @override
+  String get liveIssueBlurry => 'ضبابية';
+
+  @override
+  String get liveIssueDark => 'معتمة جدًا';
+
+  @override
+  String get liveIssueWashedOut => 'باهتة جدًا';
+
+  @override
+  String get liveReticle => 'المربع الذي يصنّفه النموذج';
+
+  @override
+  String get sourceLive => 'الكاميرا المباشرة';
 }
