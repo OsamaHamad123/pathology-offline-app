@@ -67,7 +67,17 @@ Future<void> openTab(WidgetTester t, IconData icon) async {
 }
 
 Future<void> openDemoMap(WidgetTester t) => waitFor(t, () async {
-  await t.ensureVisible(find.byKey(const Key('open-demo-map')));
+  // The home list is lazy, so build the card first, then centre it: at 200%
+  // text it can sit under the navigation bar.
+  await t.scrollUntilVisible(
+    find.byKey(const Key('open-demo-map')),
+    200,
+    scrollable: find.byType(Scrollable).first,
+  );
+  await Scrollable.ensureVisible(
+    t.element(find.byKey(const Key('open-demo-map'))),
+    alignment: 0.5,
+  );
   await t.pump();
   await t.tap(find.byKey(const Key('open-demo-map')));
 }, () => find.byKey(const Key('map-legend')).evaluate().isNotEmpty);
