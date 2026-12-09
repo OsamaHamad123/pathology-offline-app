@@ -1,0 +1,92 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pathology_offline/core/result.dart';
+import 'package:pathology_offline/features/classifier/data/datasources/inference_engine.dart';
+import 'package:pathology_offline/features/classifier/data/datasources/model_meta_source.dart';
+import 'package:pathology_offline/features/classifier/data/repositories/classifier_repository_impl.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/model_variant.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/model_info.dart';
+
+class FakeEngine implements InferenceEngine {
+  String? opened;
+  int runs = 0;
+  bool failOpen = false;
+  List<double> logits = List.filled(9, 0);
+
+  @override
+  Future<void> open(String assetKey) async {
+    if (failOpen) throw StateError('boom');
+    opened = assetKey;
+  }
+
+  @override
+  Future<List<double>> run(
+    Float32List input,
+    List<int> shape, {
+    required String inputName,
+    required String outputName,
+  }) async {
+    expect(input.length, shape.reduce((a, b) => a * b));
+    expect(inputName, 'tile');
+    expect(outputName, 'logits');
+    runs++;
+    return logits;
+  }
+
+  @override
+  Future<void> close() async => opened = null;
+}
+
+class DiskBundle extends CachingAssetBundle {
+  @override
+  Future<ByteData> load(String key) async =>
+      ByteData.sublistView(await File(key).readAsBytes());
+}
+
+void main() {
+  late FakeEngine engine;
+  late ClassifierRepositoryImpl repo;
+  final meta = jsonDecode(
+    File('assets/model/model_meta.json').readAsStringSync(),
+  );
+
+  setUp(() {
+    engine = FakeEngine();
+    repo = ClassifierRepositoryImpl(ModelMetaSource(DiskBundle()), engine);
+  });
+
+  test('loads the default variant and warms up once', () async {
+    final r = await repo.load();
+    final info = (r as Ok<ModelInfo>).value;
+    expect(info.variant.name, meta['default_variant']);
+    expect(engine.opened, meta['variants'][meta['default_variant']]['file']);
+    expect(engine.runs, 1, reason: 'warm-up run');
+  });
+
+  test('switches to int8 on request', () async {
+    await repo.load(variant: ModelVariant.int8);
+    expect(engine.opened, 'assets/model/pathology_cnn_int8.onnx');
+  });
+
+  test('infer before load is an error, not a crash', () async {
+    final r = await repo.infer(Float32List(12288));
+    expect((r as Err).failure.kind, FailureKind.inference);
+  });
+
+  test('wrong number of logits is reported', () async {
+    await repo.load();
+    engine.logits = [1, 2, 3];
+    final r = await repo.infer(Float32List(12288));
+    expect(r, isA<Err>());
+  });
+
+  test('engine failure on load becomes a modelLoad failure', () async {
+    engine.failOpen = true;
+    final r = await repo.load();
+    expect((r as Err).failure.kind, FailureKind.modelLoad);
+  });
+}

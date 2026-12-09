@@ -1,0 +1,83 @@
+﻿{
+    "platform":  "android",
+    "os_version":  "BP2A.250605.031.A3",
+    "cases":  12,
+    "fp32":  {
+                 "max_abs_logit_diff_vs_pytorch":  6.5720462821827752E-09,
+                 "top1_agreement_vs_pytorch":  1
+             },
+    "int8":  {
+                 "max_abs_logit_diff_vs_pytorch":  0.00027421671671867126,
+                 "top1_agreement_vs_pytorch":  1
+             },
+    "device":  {
+                   "manufacturer":  "Xiaomi",
+                   "model":  "23117RA68G",
+                   "soc":  "MT6789",
+                   "abi":  "arm64-v8a",
+                   "android":  "16"
+               },
+    "build":  "flutter profile (AOT), onnxruntime-android 1.28.0 via flutter_onnxruntime 1.10.0, 1 intra-op thread, CPU EP",
+    "measured_at":  "2026-12-09",
+    "latency_note":  "Each launch: 1 warm-up, then 100 single-tile runs per variant; time covers tensor creation + ORT run + reading output through the platform channel. Phone on USB power, battery 90%, 30.7 C. Spread between launches comes from CPU frequency scaling.",
+    "latency_runs":  {
+                         "value":  [
+                                       {
+                                           "run":  1,
+                                           "fp32_med":  16.629,
+                                           "fp32_p90":  22.753,
+                                           "int8_med":  7.543,
+                                           "int8_p90":  9.51,
+                                           "fp32_diff":  6.5720462821827752E-09,
+                                           "int8_top1":  1.0
+                                       },
+                                       {
+                                           "run":  2,
+                                           "fp32_med":  17.429,
+                                           "fp32_p90":  20.272,
+                                           "int8_med":  10.496,
+                                           "int8_p90":  13.065,
+                                           "fp32_diff":  6.5720462821827752E-09,
+                                           "int8_top1":  1.0
+                                       },
+                                       {
+                                           "run":  3,
+                                           "fp32_med":  16.849,
+                                           "fp32_p90":  22.442,
+                                           "int8_med":  7.65,
+                                           "int8_p90":  8.826,
+                                           "fp32_diff":  6.5720462821827752E-09,
+                                           "int8_top1":  1.0
+                                       },
+                                       {
+                                           "run":  4,
+                                           "fp32_med":  17.507,
+                                           "fp32_p90":  20.23,
+                                           "int8_med":  9.962,
+                                           "int8_p90":  12.547,
+                                           "fp32_diff":  6.5720462821827752E-09,
+                                           "int8_top1":  1.0
+                                       },
+                                       {
+                                           "run":  5,
+                                           "fp32_med":  17.43,
+                                           "fp32_p90":  20.642,
+                                           "int8_med":  10.37,
+                                           "int8_p90":  12.419,
+                                           "fp32_diff":  6.5720462821827752E-09,
+                                           "int8_top1":  1.0
+                                       }
+                                   ],
+                         "Count":  5
+                     },
+    "latency_summary_ms":  {
+                               "fp32_median_range":  [
+                                                         16.629,
+                                                         17.507
+                                                     ],
+                               "int8_median_range":  [
+                                                         7.543,
+                                                         10.496
+                                                     ]
+                           }
+}

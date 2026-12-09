@@ -1,0 +1,67 @@
+import 'package:flutter/services.dart';
+import 'package:get_it/get_it.dart';
+import 'package:path_provider/path_provider.dart';
+
+import '../features/classifier/data/datasources/history_local_source.dart';
+import '../features/classifier/data/datasources/inference_engine.dart';
+import '../features/classifier/data/datasources/model_meta_source.dart';
+import '../features/classifier/data/preprocessing/scale_shift_preprocessor.dart';
+import '../features/classifier/data/repositories/classifier_repository_impl.dart';
+import '../features/classifier/data/repositories/history_repository_impl.dart';
+import '../features/classifier/data/repositories/image_repository_impl.dart';
+import '../features/classifier/domain/repositories/classifier_repository.dart';
+import '../features/classifier/domain/repositories/history_repository.dart';
+import '../features/classifier/domain/repositories/image_repository.dart';
+import '../features/classifier/domain/usecases/classify_tile.dart';
+import '../features/classifier/domain/usecases/history_usecases.dart';
+import '../features/classifier/domain/usecases/image_usecases.dart';
+import '../features/classifier/domain/usecases/load_model.dart';
+
+final sl = GetIt.instance;
+
+/// The composition root: the only place that knows concrete classes.
+/// Tests call this with fakes for the platform-facing pieces.
+void configureDependencies({
+  AssetBundle? bundle,
+  InferenceEngine? engine,
+  PhotoPicker? picker,
+  HistoryRepository? history,
+}) {
+  final assets = bundle ?? rootBundle;
+
+  // Data
+  sl.registerLazySingleton<ClassifierRepository>(
+    () => ClassifierRepositoryImpl(
+      ModelMetaSource(assets),
+      engine ?? OrtInferenceEngine(),
+    ),
+  );
+  sl.registerLazySingleton<ImageRepository>(
+    () => ImageRepositoryImpl(picker ?? ImagePickerPhotoPicker(), assets),
+  );
+  sl.registerLazySingleton<HistoryRepository>(
+    () =>
+        history ??
+        HistoryRepositoryImpl(
+          HistoryLocalSource(getApplicationSupportDirectory),
+        ),
+  );
+
+  // Domain
+  sl.registerFactory(() => LoadModel(sl()));
+  // Preprocessing comes from the model's own metadata. A stain normaliser
+  // would be added here as a TileTransform, without touching anything else.
+  sl.registerFactory(
+    () => ClassifyTile(
+      sl(),
+      (info) => ScaleShiftPreprocessor(scale: info.scale, offset: info.offset),
+    ),
+  );
+  sl.registerFactory(() => PickImage(sl()));
+  sl.registerFactory(() => ExtractTile(sl()));
+  sl.registerFactory(() => LoadSampleTile(sl()));
+  sl.registerFactory(() => GetHistory(sl()));
+  sl.registerFactory(() => SaveToHistory(sl()));
+  sl.registerFactory(() => DeleteHistoryEntry(sl()));
+  sl.registerFactory(() => ClearHistory(sl()));
+}

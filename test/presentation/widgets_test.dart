@@ -1,0 +1,115 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pathology_offline/features/classifier/presentation/pages/result_page.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/probability_bars.dart';
+import 'package:pathology_offline/features/classifier/presentation/widgets/verdict_card.dart';
+import 'package:pathology_offline/l10n/app_localizations.dart';
+
+import '../helpers.dart';
+
+Widget wrap(Widget child, {Locale locale = const Locale('en')}) => MaterialApp(
+  locale: locale,
+  localizationsDelegates: const [
+    AppLocalizations.delegate,
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: SingleChildScrollView(child: child)),
+);
+
+void main() {
+  testWidgets('confident verdict names the class and confidence', (t) async {
+    await t.pumpWidget(
+      wrap(
+        VerdictCard(prediction: prediction(peaked(8, 0.92)), classes: classes),
+      ),
+    );
+    expect(find.byKey(const Key('verdict-confident')), findsOneWidget);
+    expect(find.text('Tumour epithelium'), findsOneWidget);
+    expect(find.textContaining('92.0%'), findsOneWidget);
+  });
+
+  testWidgets('below threshold the app abstains and refers to a pathologist', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      wrap(
+        VerdictCard(
+          prediction: prediction(peaked(3, 0.41), threshold: 0.7),
+          classes: classes,
+        ),
+      ),
+    );
+    expect(find.byKey(const Key('verdict-uncertain')), findsOneWidget);
+    expect(find.text('Uncertain — refer to a pathologist'), findsOneWidget);
+    expect(
+      find.textContaining('Lymphocytes'),
+      findsOneWidget,
+      reason: 'best guess shown',
+    );
+    expect(find.byKey(const Key('verdict-confident')), findsNothing);
+  });
+
+  testWidgets('Arabic locale is right-to-left and translated', (t) async {
+    await t.pumpWidget(
+      wrap(
+        VerdictCard(prediction: prediction(peaked(3, 0.41)), classes: classes),
+        locale: const Locale('ar'),
+      ),
+    );
+    final ctx = t.element(find.byType(VerdictCard));
+    expect(Directionality.of(ctx), TextDirection.rtl);
+    expect(
+      find.text('غير متأكد — يُحال إلى أخصائي علم الأمراض'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('probability bars list every class, highest first', (t) async {
+    await t.pumpWidget(
+      wrap(
+        ProbabilityBars(
+          prediction: prediction([
+            0.02,
+            0.6,
+            0.05,
+            0.1,
+            0.03,
+            0.05,
+            0.05,
+            0.05,
+            0.05,
+          ]),
+          classes: classes,
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    for (final name in ['Background', 'Lymphocytes', 'Adipose']) {
+      expect(find.text(name), findsOneWidget);
+    }
+    double y(String s) => t.getTopLeft(find.text(s)).dy;
+    expect(y('Background'), lessThan(y('Lymphocytes')));
+    expect(y('Lymphocytes'), lessThan(y('Adipose')));
+  });
+
+  testWidgets('result page shows latency, model variant and the disclaimer', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      wrap(
+        SizedBox(
+          height: 1600,
+          child: ResultPage(entry: entry('r1'), classes: classes),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.textContaining('4.2 ms'), findsOneWidget);
+    expect(find.textContaining('fp32'), findsOneWidget);
+    expect(find.textContaining('not a medical device'), findsOneWidget);
+  });
+}

@@ -1,0 +1,44 @@
+{
+  "source_checkpoint": "random-init(seed=0)",
+  "test_tiles": 7180,
+  "parameters": 288617,
+  "size_bytes": {
+    "fp32": 1156062,
+    "int8": 313542
+  },
+  "max_abs_logit_diff_vs_pytorch": {
+    "onnx_fp32": 7.450580596923828e-09,
+    "onnx_int8": 0.00029389094561338425
+  },
+  "max_abs_prob_diff_vs_pytorch": {
+    "onnx_fp32": 2.2351741790771484e-08,
+    "onnx_int8": 4.6469271183013916e-05
+  },
+  "top1_agreement_int8_vs_fp32": 1.0,
+  "accuracy_vs_labels": {
+    "fp32": 0.1032033426183844,
+    "int8": 0.1032033426183844
+  },
+  "abstain_rate_at_threshold": {
+    "threshold": 0.7,
+    "fp32": 1.0,
+    "int8": 1.0
+  },
+  "desktop_latency_ms_batch1_1thread": {
+    "fp32": {
+      "median": 3.366,
+      "p90": 3.826
+    },
+    "int8": {
+      "median": 1.245,
+      "p90": 1.488
+    }
+  },
+  "machine": {
+    "cpu": "Intel64 Family 6 Model 154 Stepping 3, GenuineIntel",
+    "python": "3.14.0",
+    "torch": "2.9.1+cpu",
+    "onnxruntime": "1.27.0"
+  },
+  "tolerance": 0.0001
+}

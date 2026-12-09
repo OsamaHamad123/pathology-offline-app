@@ -1,0 +1,7 @@
+# For tools/export_model.py (desktop only; the app does not need Python).
+torch>=2.9
+onnx>=1.23
+onnxscript>=0.5
+onnxruntime>=1.27
+numpy>=2.0
+pillow>=11

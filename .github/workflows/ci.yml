@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.47.2
+          cache: true
+      - run: flutter pub get
+      # Generated files (l10n, parity fixtures) are excluded from the format check.
+      - run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -e 'l10n/app_localizations' -e '\.g\.dart$')
+      - run: flutter analyze
+      - run: flutter test --reporter expanded
