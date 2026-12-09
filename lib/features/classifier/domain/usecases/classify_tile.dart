@@ -35,6 +35,7 @@ class ClassifyTile {
             totalTime: total.elapsed,
             variant: model.variant,
             modelVersion: model.version,
+            cam: value.cam,
           ),
         );
       }(),

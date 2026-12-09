@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 import '../../../../app/di.dart';
 import '../../domain/entities/crop_region.dart';
@@ -11,8 +12,9 @@ import '../cubit/tissue_map_cubit.dart';
 import '../widgets/class_colors.dart';
 import '../widgets/disclaimer_banner.dart';
 import '../widgets/formatters.dart';
+import '../widgets/cam_overlay.dart';
+import '../widgets/map_canvas.dart';
 import '../widgets/probability_bars.dart';
-import '../widgets/tile_image.dart';
 import 'result_page.dart' show MetricChip;
 
 /// Splits the chosen square into grid x grid tiles, classifies each tile on
@@ -60,8 +62,11 @@ class _TissueMapView extends StatefulWidget {
 }
 
 class _TissueMapViewState extends State<_TissueMapView> {
-  bool _truth = false;
+  _View _view = _View.model;
   double _opacity = 0.55;
+  double _split = 0.5;
+  int? _highlight;
+  bool _codes = false;
 
   TissueMapPage get page => widget.page;
   List<String> get classes => page.model.classes;
@@ -83,30 +88,47 @@ class _TissueMapViewState extends State<_TissueMapView> {
             };
             final map = state is TissueMapDone ? state.map : null;
             final gt = page.groundTruth;
-            final showTruth = _truth && gt != null;
+            final showTruth = _view == _View.truth && gt != null;
+            final compare = _view == _View.compare && gt != null && map != null;
+            final n = page.grid * page.grid;
+            final modelCells = <MapCell?>[
+              for (var i = 0; i < n; i++)
+                i < cells.length
+                    ? MapCell(cells[i].topIndex, uncertain: cells[i].abstained)
+                    : null,
+            ];
+            final truthCells = gt == null
+                ? null
+                : [for (final c in gt) MapCell(c)];
             return ListView(
               padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
               children: [
-                _MapCanvas(
-                  image: page.image,
-                  region: page.region,
+                MapCanvas(
+                  background: _RegionImage(
+                    image: page.image,
+                    region: page.region,
+                  ),
                   grid: page.grid,
-                  cells: [
-                    for (var i = 0; i < page.grid * page.grid; i++)
-                      if (showTruth)
-                        _Cell(classColor(classes[gt[i]]), false)
-                      else if (i < cells.length)
-                        _Cell(
-                          classColor(classes[cells[i].topIndex]),
-                          cells[i].abstained,
-                        )
-                      else
-                        null,
-                  ],
-                  active: state is TissueMapRunning ? cells.length : null,
+                  classes: classes,
+                  cells: showTruth ? truthCells! : modelCells,
+                  compare: compare ? truthCells : null,
+                  split: _split,
+                  highlight: _highlight,
+                  showCodes: _codes,
                   opacity: _opacity,
+                  active: state is TissueMapRunning ? cells.length : null,
                   onTap: map == null ? null : (i) => _showCell(map, i),
+                  cellLabel: map == null
+                      ? null
+                      : (i) => _cellLabel(context, map, i, showTruth),
                 ),
+                if (compare)
+                  Slider(
+                    key: const Key('map-compare-split'),
+                    value: _split,
+                    label: l.mapCompareSplit,
+                    onChanged: (v) => setState(() => _split = v),
+                  ),
                 const SizedBox(height: 12),
                 if (state is TissueMapRunning)
                   _Progress(done: cells.length, total: state.total)
@@ -117,23 +139,29 @@ class _TissueMapViewState extends State<_TissueMapView> {
                   )
                 else ...[
                   if (gt != null) ...[
-                    SegmentedButton<bool>(
+                    SegmentedButton<_View>(
                       key: const Key('map-view-toggle'),
+                      showSelectedIcon: false,
                       segments: [
                         ButtonSegment(
-                          value: false,
+                          value: _View.model,
                           label: Text(l.mapViewModel),
                           icon: const Icon(Icons.memory_rounded),
                         ),
                         ButtonSegment(
-                          value: true,
+                          value: _View.truth,
                           label: Text(l.mapViewTruth),
                           icon: const Icon(Icons.fact_check_outlined),
                         ),
+                        ButtonSegment(
+                          value: _View.compare,
+                          label: Text(l.mapViewCompare),
+                          icon: const Icon(Icons.compare_rounded),
+                        ),
                       ],
-                      selected: {_truth},
+                      selected: {_view},
                       onSelectionChanged: (s) =>
-                          setState(() => _truth = s.first),
+                          setState(() => _view = s.first),
                     ),
                     const SizedBox(height: 8),
                   ],
@@ -144,6 +172,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
                       Text(l.mapOpacity, style: tt.labelLarge),
                       Expanded(
                         child: Slider(
+                          key: const Key('map-opacity'),
                           value: _opacity,
                           min: 0,
                           max: 0.9,
@@ -152,12 +181,31 @@ class _TissueMapViewState extends State<_TissueMapView> {
                       ),
                     ],
                   ),
+                  SwitchListTile(
+                    key: const Key('map-codes'),
+                    contentPadding: EdgeInsets.zero,
+                    value: _codes,
+                    onChanged: (v) => setState(() => _codes = v),
+                    secondary: const Icon(Icons.abc_rounded),
+                    title: Text(l.mapShowCodes),
+                  ),
                 ],
                 if (map != null) ...[
+                  AreaBar(
+                    classes: classes,
+                    counts: showTruth ? _truthCounts(gt) : map.confidentCounts,
+                    uncertain: showTruth ? 0 : map.abstained,
+                    total: n,
+                  ),
+                  const SizedBox(height: 10),
                   _Legend(
                     classes: classes,
                     counts: showTruth ? _truthCounts(gt) : map.confidentCounts,
                     uncertain: showTruth ? 0 : map.abstained,
+                    total: n,
+                    highlight: _highlight,
+                    onTap: (c) =>
+                        setState(() => _highlight = _highlight == c ? null : c),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -200,7 +248,7 @@ class _TissueMapViewState extends State<_TissueMapView> {
                   ],
                   const SizedBox(height: 8),
                   Text(
-                    l.mapTapHint,
+                    '${l.mapTapHint} ${l.mapLegendHint}',
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ],
@@ -222,6 +270,18 @@ class _TissueMapViewState extends State<_TissueMapView> {
     return m;
   }
 
+  String _cellLabel(BuildContext context, TissueMap map, int i, bool truth) {
+    final l = context.l10n;
+    final p = map.cells[i];
+    final gt = map.groundTruth;
+    final what = truth && gt != null
+        ? className(context, classes[gt[i]])
+        : p.abstained
+        ? l.uncertainShort
+        : className(context, classes[p.topIndex]);
+    return l.mapCellSemantics(i ~/ map.grid + 1, i % map.grid + 1, what);
+  }
+
   void _showCell(TissueMap map, int i) {
     final l = context.l10n;
     final p = map.cells[i];
@@ -241,7 +301,14 @@ class _TissueMapViewState extends State<_TissueMapView> {
               children: [
                 Row(
                   children: [
-                    TileImage(tile: map.tiles[i], size: 80),
+                    CamTile(
+                      tile: map.tiles[i],
+                      cam: p.cam,
+                      classIndex: p.topIndex,
+                      showMap: false,
+                      size: 80,
+                      radius: 12,
+                    ),
                     const SizedBox(width: 16),
                     Expanded(
                       child: Column(
@@ -277,6 +344,25 @@ class _TissueMapViewState extends State<_TissueMapView> {
                 ),
                 const SizedBox(height: 12),
                 ProbabilityBars(prediction: p, classes: classes, limit: 3),
+                if (p.cam != null) ...[
+                  const SizedBox(height: 12),
+                  Text(l.explainTitle, style: tt.titleSmall),
+                  const SizedBox(height: 8),
+                  Center(
+                    child: CamTile(
+                      tile: map.tiles[i],
+                      cam: p.cam,
+                      classIndex: p.topIndex,
+                      showMap: true,
+                      size: 200,
+                      semanticLabel: l.explainSemantics(
+                        className(context, classes[p.topIndex]),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  HeatLegend(weak: l.heatWeak, strong: l.heatStrong),
+                ],
               ],
             ),
           ),
@@ -315,30 +401,60 @@ class _Legend extends StatelessWidget {
     required this.classes,
     required this.counts,
     required this.uncertain,
+    required this.total,
+    this.highlight,
+    this.onTap,
   });
   final List<String> classes;
   final Map<int, int> counts;
   final int uncertain;
+  final int total;
+  final int? highlight;
+  final void Function(int classIndex)? onTap;
 
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
     final cs = Theme.of(context).colorScheme;
-    Widget item(Widget swatch, String label, int n) => Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(
-        border: Border.all(color: cs.outlineVariant),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          swatch,
-          const SizedBox(width: 6),
-          Text('$label · $n', style: tt.labelMedium),
-        ],
-      ),
+    final pct = NumberFormat.percentPattern(
+      Localizations.localeOf(context).toLanguageTag(),
     );
+    Widget item(Widget swatch, String label, int n, {int? c}) {
+      final on = c != null && highlight == c;
+      final chip = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        decoration: BoxDecoration(
+          color: on ? cs.secondaryContainer : null,
+          border: Border.all(color: on ? cs.secondary : cs.outlineVariant),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            swatch,
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(
+                '$label · $n (${pct.format(total == 0 ? 0 : n / total)})',
+                style: tt.labelMedium,
+              ),
+            ),
+          ],
+        ),
+      );
+      if (c == null || onTap == null) return chip;
+      return Semantics(
+        selected: on,
+        button: true,
+        child: InkWell(
+          key: Key('legend-$c'),
+          borderRadius: BorderRadius.circular(20),
+          onTap: () => onTap!(c),
+          child: chip,
+        ),
+      );
+    }
+
     return Wrap(
       key: const Key('map-legend'),
       spacing: 6,
@@ -357,6 +473,7 @@ class _Legend extends StatelessWidget {
               ),
               className(context, classes[c]),
               counts[c]!,
+              c: c,
             ),
         if (uncertain > 0)
           item(
@@ -372,167 +489,6 @@ class _Legend extends StatelessWidget {
       ],
     );
   }
-}
-
-class _Cell {
-  const _Cell(this.color, this.uncertain);
-  final Color color;
-  final bool uncertain;
-}
-
-/// The photo region with the map painted over it. Always laid out left to
-/// right: it is an image, not text.
-class _MapCanvas extends StatelessWidget {
-  const _MapCanvas({
-    required this.image,
-    required this.region,
-    required this.grid,
-    required this.cells,
-    required this.active,
-    required this.opacity,
-    required this.onTap,
-  });
-
-  final SourceImage image;
-  final CropRegion region;
-  final int grid;
-  final List<_Cell?> cells;
-  final int? active;
-  final double opacity;
-  final void Function(int index)? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Directionality(
-      textDirection: TextDirection.ltr,
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final side = c.maxWidth;
-          final w = side / region.width, h = side / region.height;
-          return ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: GestureDetector(
-              key: const Key('map-canvas'),
-              onTapUp: onTap == null
-                  ? null
-                  : (d) {
-                      final col = (d.localPosition.dx / side * grid)
-                          .floor()
-                          .clamp(0, grid - 1);
-                      final row = (d.localPosition.dy / side * grid)
-                          .floor()
-                          .clamp(0, grid - 1);
-                      onTap!(row * grid + col);
-                    },
-              child: SizedBox.square(
-                dimension: side,
-                child: Stack(
-                  children: [
-                    Positioned(
-                      left: -region.left * w,
-                      top: -region.top * h,
-                      width: w,
-                      height: h,
-                      child: Image.memory(
-                        image.bytes,
-                        fit: BoxFit.fill,
-                        gaplessPlayback: true,
-                        // Small images (the demo mosaic) stay crisp.
-                        filterQuality: FilterQuality.medium,
-                      ),
-                    ),
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _MapPainter(
-                          grid: grid,
-                          cells: cells,
-                          active: active,
-                          opacity: opacity,
-                          activeColor: cs.primary,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _MapPainter extends CustomPainter {
-  _MapPainter({
-    required this.grid,
-    required this.cells,
-    required this.active,
-    required this.opacity,
-    required this.activeColor,
-  });
-
-  final int grid;
-  final List<_Cell?> cells;
-  final int? active;
-  final double opacity;
-  final Color activeColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final cw = size.width / grid, ch = size.height / grid;
-    final fill = Paint();
-    final hatch = Paint()
-      ..color = Colors.white.withValues(alpha: (opacity + 0.1).clamp(0, 1))
-      ..strokeWidth = 1.5;
-    for (var i = 0; i < cells.length; i++) {
-      final cell = cells[i];
-      if (cell == null) continue;
-      final r = Rect.fromLTWH((i % grid) * cw, (i ~/ grid) * ch, cw, ch);
-      if (cell.uncertain) {
-        // Uncertain: darkened and hatched, so it never looks like a class.
-        canvas.drawRect(
-          r,
-          fill..color = Colors.black.withValues(alpha: opacity * 0.6),
-        );
-        canvas.save();
-        canvas.clipRect(r);
-        final step = cw / 5;
-        for (var d = -ch; d < cw; d += step) {
-          canvas.drawLine(
-            Offset(r.left + d, r.bottom),
-            Offset(r.left + d + ch, r.top),
-            hatch,
-          );
-        }
-        canvas.restore();
-      } else {
-        canvas.drawRect(r, fill..color = cell.color.withValues(alpha: opacity));
-      }
-    }
-    final lines = Paint()
-      ..color = Colors.white.withValues(alpha: 0.35)
-      ..strokeWidth = 1;
-    for (var k = 1; k < grid; k++) {
-      canvas.drawLine(Offset(k * cw, 0), Offset(k * cw, size.height), lines);
-      canvas.drawLine(Offset(0, k * ch), Offset(size.width, k * ch), lines);
-    }
-    final a = active;
-    if (a != null && a < grid * grid) {
-      final r = Rect.fromLTWH((a % grid) * cw, (a ~/ grid) * ch, cw, ch);
-      canvas.drawRect(
-        r.deflate(1.5),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 3
-          ..color = activeColor,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(_MapPainter o) => true;
 }
 
 class _HatchSwatch extends CustomPainter {
@@ -558,4 +514,41 @@ class _HatchSwatch extends CustomPainter {
 
   @override
   bool shouldRepaint(_HatchSwatch o) => o.color != color;
+}
+
+enum _View { model, truth, compare }
+
+/// The chosen square of the photo, scaled to fill its box.
+class _RegionImage extends StatelessWidget {
+  const _RegionImage({required this.image, required this.region});
+  final SourceImage image;
+  final CropRegion region;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        final side = c.maxWidth;
+        final w = side / region.width, h = side / region.height;
+        return ClipRect(
+          child: Stack(
+            children: [
+              Positioned(
+                left: -region.left * w,
+                top: -region.top * h,
+                width: w,
+                height: h,
+                child: Image.memory(
+                  image.bytes,
+                  fit: BoxFit.fill,
+                  gaplessPlayback: true,
+                  filterQuality: FilterQuality.medium,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

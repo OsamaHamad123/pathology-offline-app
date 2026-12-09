@@ -877,6 +877,288 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The temperature and threshold were chosen on validation tiles. On tiles from other sources, or under blur, JPEG or stain changes, the error rate among answers is higher; it is never zero.'**
   String get aboutThresholdNote;
+
+  /// No description provided for @explainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the evidence came from'**
+  String get explainTitle;
+
+  /// No description provided for @explainBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm areas pushed the model toward “{name}”. This is a class activation map: it shows where the model looked, not where a lesion is.'**
+  String explainBody(String name);
+
+  /// No description provided for @explainSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Tile with the map of evidence for {name}'**
+  String explainSemantics(String name);
+
+  /// No description provided for @explainUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Results from before this version have no saved map.'**
+  String get explainUnavailable;
+
+  /// No description provided for @heatWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'weak'**
+  String get heatWeak;
+
+  /// No description provided for @heatStrong.
+  ///
+  /// In en, this message translates to:
+  /// **'strong'**
+  String get heatStrong;
+
+  /// No description provided for @whyTorn.
+  ///
+  /// In en, this message translates to:
+  /// **'Torn between {a} ({pa}) and {b} ({pb}).'**
+  String whyTorn(String a, String pa, String b, String pb);
+
+  /// No description provided for @whyWeak.
+  ///
+  /// In en, this message translates to:
+  /// **'No class is convincing; the highest is {a} ({pa}).'**
+  String whyWeak(String a, String pa);
+
+  /// No description provided for @compareInAtlas.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare with examples'**
+  String get compareInAtlas;
+
+  /// No description provided for @openAtlas.
+  ///
+  /// In en, this message translates to:
+  /// **'What is {name}?'**
+  String openAtlas(String name);
+
+  /// No description provided for @navAtlas.
+  ///
+  /// In en, this message translates to:
+  /// **'Atlas'**
+  String get navAtlas;
+
+  /// No description provided for @atlasTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tissue atlas'**
+  String get atlasTitle;
+
+  /// No description provided for @atlasCompareTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare classes'**
+  String get atlasCompareTitle;
+
+  /// No description provided for @atlasIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The nine tissue types the model knows, with real 64×64 tiles from the validation set. The numbers are measured on the 7,180 test tiles.'**
+  String get atlasIntro;
+
+  /// No description provided for @atlasCompareIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'The classes the model hesitated between, with real examples of each.'**
+  String get atlasCompareIntro;
+
+  /// No description provided for @atlasExample.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}, example {n}'**
+  String atlasExample(String name, int n);
+
+  /// No description provided for @atlasRecall.
+  ///
+  /// In en, this message translates to:
+  /// **'Model on test tiles: {recall} correct of {n}'**
+  String atlasRecall(String recall, int n);
+
+  /// No description provided for @atlasConfused.
+  ///
+  /// In en, this message translates to:
+  /// **'Most often mistaken for {name} ({rate})'**
+  String atlasConfused(String name, String rate);
+
+  /// No description provided for @infoAdipose.
+  ///
+  /// In en, this message translates to:
+  /// **'Fat tissue. The fat dissolves during slide preparation, so cells look like large empty bubbles with thin pink walls.'**
+  String get infoAdipose;
+
+  /// No description provided for @infoBackground.
+  ///
+  /// In en, this message translates to:
+  /// **'No tissue: bare glass or empty areas of the slide.'**
+  String get infoBackground;
+
+  /// No description provided for @infoDebris.
+  ///
+  /// In en, this message translates to:
+  /// **'Dead cells and fragments (necrosis), often mixed with remnants of inflammation.'**
+  String get infoDebris;
+
+  /// No description provided for @infoLymphocytes.
+  ///
+  /// In en, this message translates to:
+  /// **'Immune cells: dense sheets of small, round, dark-purple nuclei.'**
+  String get infoLymphocytes;
+
+  /// No description provided for @infoMucus.
+  ///
+  /// In en, this message translates to:
+  /// **'Mucus: pale, wispy, bluish or pink material with few cells.'**
+  String get infoMucus;
+
+  /// No description provided for @infoSmoothMuscle.
+  ///
+  /// In en, this message translates to:
+  /// **'Bundles of long pink cells with cigar-shaped nuclei, from the wall of the bowel.'**
+  String get infoSmoothMuscle;
+
+  /// No description provided for @infoNormalMucosa.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy lining of the colon: regular glands (crypts) with mucus-filled goblet cells.'**
+  String get infoNormalMucosa;
+
+  /// No description provided for @infoStroma.
+  ///
+  /// In en, this message translates to:
+  /// **'Connective tissue around a tumour: pink fibres with scattered spindle-shaped cells.'**
+  String get infoStroma;
+
+  /// No description provided for @infoTumour.
+  ///
+  /// In en, this message translates to:
+  /// **'Colorectal cancer cells: crowded, irregular glands with large, dark nuclei.'**
+  String get infoTumour;
+
+  /// No description provided for @mapViewCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare'**
+  String get mapViewCompare;
+
+  /// No description provided for @mapCompareSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Model | True labels'**
+  String get mapCompareSplit;
+
+  /// No description provided for @mapShowCodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show class codes on the map'**
+  String get mapShowCodes;
+
+  /// No description provided for @mapCellSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Row {row}, column {col}: {what}'**
+  String mapCellSemantics(int row, int col, String what);
+
+  /// No description provided for @mapLegendHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a class below to highlight its tiles.'**
+  String get mapLegendHint;
+
+  /// No description provided for @reportShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share report'**
+  String get reportShare;
+
+  /// No description provided for @reportShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Research demo result from Pathology Offline. Not a diagnosis.'**
+  String get reportShareText;
+
+  /// No description provided for @reportPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'The report is made on this phone. It leaves the phone only if you send it.'**
+  String get reportPrivacy;
+
+  /// No description provided for @reportRule.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers only when confidence ≥ {threshold}. Model {model}.'**
+  String reportRule(String threshold, String model);
+
+  /// No description provided for @historySearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by class'**
+  String get historySearch;
+
+  /// No description provided for @historyNoMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No results match.'**
+  String get historyNoMatch;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get filterAll;
+
+  /// No description provided for @filterConfident.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered'**
+  String get filterConfident;
+
+  /// No description provided for @statsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get statsTitle;
+
+  /// No description provided for @statsTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'results'**
+  String get statsTotal;
+
+  /// No description provided for @statsAnswered.
+  ///
+  /// In en, this message translates to:
+  /// **'answered'**
+  String get statsAnswered;
+
+  /// No description provided for @statsMeanConfidence.
+  ///
+  /// In en, this message translates to:
+  /// **'mean confidence'**
+  String get statsMeanConfidence;
+
+  /// No description provided for @statsByClass.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers by class'**
+  String get statsByClass;
+
+  /// No description provided for @statsUncertain.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sure: {n}'**
+  String statsUncertain(int n);
+
+  /// No description provided for @statsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'These are counts of what you classified, not a measure of accuracy: your photos have no true labels.'**
+  String get statsNote;
 }
 
 class _AppLocalizationsDelegate

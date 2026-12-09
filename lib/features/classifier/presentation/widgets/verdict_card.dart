@@ -11,10 +11,14 @@ class VerdictCard extends StatelessWidget {
     super.key,
     required this.prediction,
     required this.classes,
+    this.onCompare,
   });
 
   final Prediction prediction;
   final List<String> classes;
+
+  /// Opens the atlas on the given classes (the top two when abstaining).
+  final void Function(List<String> classes)? onCompare;
 
   @override
   Widget build(BuildContext context) {
@@ -97,13 +101,46 @@ class VerdictCard extends StatelessWidget {
             if (abstained) ...[
               const SizedBox(height: 6),
               Text(
-                l.bestGuess(top, conf),
-                style: tt.bodySmall?.copyWith(color: fg.withValues(alpha: 0.8)),
+                _why(context),
+                key: const Key('why-uncertain'),
+                style: tt.bodyMedium?.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+            if (onCompare != null) ...[
+              const SizedBox(height: 4),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const Key('compare-atlas'),
+                  style: TextButton.styleFrom(
+                    foregroundColor: fg,
+                    padding: EdgeInsets.zero,
+                  ),
+                  onPressed: () => onCompare!([
+                    for (final i in prediction.ranking.take(abstained ? 2 : 1))
+                      classes[i],
+                  ]),
+                  icon: const Icon(Icons.menu_book_outlined, size: 18),
+                  label: Text(abstained ? l.compareInAtlas : l.openAtlas(top)),
+                ),
               ),
             ],
           ],
         ),
       ),
     );
+  }
+
+  String _why(BuildContext context) {
+    final l = context.l10n;
+    final r = prediction.ranking;
+    String name(int i) => className(context, classes[i]);
+    String pct(int i) => formatPercent(context, prediction.probabilities[i]);
+    return prediction.isCloseCall
+        ? l.whyTorn(name(r[0]), pct(r[0]), name(r[1]), pct(r[1]))
+        : l.whyWeak(name(r[0]), pct(r[0]));
   }
 }

@@ -3,8 +3,8 @@
   "test_tiles": 7180,
   "parameters": 288617,
   "size_bytes": {
-    "fp32": 1156872,
-    "int8": 313427
+    "fp32": 1161744,
+    "int8": 315975
   },
   "max_abs_logit_diff_vs_pytorch": {
     "onnx_fp32": 9.5367431640625e-06,
@@ -33,12 +33,12 @@
   },
   "desktop_latency_ms_batch1_1thread": {
     "fp32": {
-      "median": 3.274,
-      "p90": 4.045
+      "median": 3.317,
+      "p90": 3.733
     },
     "int8": {
-      "median": 1.208,
-      "p90": 1.383
+      "median": 1.246,
+      "p90": 1.469
     }
   },
   "machine": {

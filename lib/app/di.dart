@@ -6,9 +6,11 @@ import '../features/classifier/data/datasources/history_local_source.dart';
 import '../features/classifier/data/datasources/inference_engine.dart';
 import '../features/classifier/data/datasources/model_meta_source.dart';
 import '../features/classifier/data/preprocessing/scale_shift_preprocessor.dart';
+import '../features/classifier/data/repositories/atlas_repository_impl.dart';
 import '../features/classifier/data/repositories/classifier_repository_impl.dart';
 import '../features/classifier/data/repositories/history_repository_impl.dart';
 import '../features/classifier/data/repositories/image_repository_impl.dart';
+import '../features/classifier/domain/repositories/atlas_repository.dart';
 import '../features/classifier/domain/repositories/classifier_repository.dart';
 import '../features/classifier/domain/repositories/history_repository.dart';
 import '../features/classifier/domain/repositories/image_repository.dart';
@@ -51,6 +53,7 @@ void configureDependencies({
         ),
   );
 
+  sl.registerLazySingleton<AtlasRepository>(() => AtlasRepositoryImpl(assets));
   sl.registerLazySingleton<SettingsRepository>(
     () => settings ?? SettingsRepositoryImpl(getApplicationSupportDirectory),
   );
@@ -70,6 +73,7 @@ void configureDependencies({
   sl.registerFactory(() => LoadSampleTile(sl()));
   sl.registerFactory(() => LoadDemoMosaic(sl()));
   sl.registerFactory(() => MapTissue(sl(), sl()));
+  sl.registerFactory(() => LoadAtlas(sl()));
   sl.registerFactory(() => GetHistory(sl()));
   sl.registerFactory(() => SaveToHistory(sl()));
   sl.registerFactory(() => DeleteHistoryEntry(sl()));

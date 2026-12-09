@@ -162,6 +162,8 @@ void main() {
         t.widget<ProbabilityBars>(find.byType(ProbabilityBars)).limit ??
         classes.length;
     expect(rows(), 3);
+    await t.ensureVisible(find.byKey(const Key('toggle-all-classes')));
+    await t.pumpAndSettle();
     await t.tap(find.byKey(const Key('toggle-all-classes')));
     await t.pumpAndSettle();
     expect(rows(), 9);

@@ -37,7 +37,7 @@ from onnxruntime.quantization.shape_inference import quant_pre_process
 from PIL import Image
 
 APP = Path(__file__).resolve().parents[1]
-INPUT_NAME, OUTPUT_NAME = "tile", "logits"
+INPUT_NAME, OUTPUT_NAME, CAM_NAME = "tile", "logits", "cam"
 TILE = 64
 N_SAMPLES = 12          # tiles bundled with the app (also the parity fixtures)
 N_PREPROC_FIXTURES = 3  # full input tensors written for the Dart preprocessing test
@@ -65,6 +65,28 @@ def softmax(z: np.ndarray, t: float = 1.0) -> np.ndarray:
     z = z - z.max(axis=1, keepdims=True)
     e = np.exp(z)
     return e / e.sum(axis=1, keepdims=True)
+
+
+class WithCam(torch.nn.Module):
+    """SmallCNN plus its class activation maps (Zhou et al., 2016).
+
+    The head is global average pooling then one linear layer, so applying
+    that linear layer at every 8x8 position gives, per class, a map whose
+    mean is exactly the logit. For this architecture it equals Grad-CAM.
+    """
+
+    def __init__(self, net):
+        super().__init__()
+        self.net = net
+        lin = net.head[-1]
+        self.cam = torch.nn.Conv2d(lin.in_features, lin.out_features, 1)
+        with torch.no_grad():
+            self.cam.weight.copy_(lin.weight[:, :, None, None])
+            self.cam.bias.copy_(lin.bias)
+
+    def forward(self, x):
+        f = self.net.features(x)
+        return self.net.head(f), self.cam(f)
 
 
 class TileReader(CalibrationDataReader):
@@ -152,9 +174,16 @@ def main():
     # 1) fp32 ONNX. Fixed batch of 1 keeps the graph simple for mobile; the
     #    desktop checks below use a dynamic-batch copy in memory.
     dummy = torch.zeros(1, 3, TILE, TILE)
-    torch.onnx.export(net, dummy, fp32, input_names=[INPUT_NAME], output_names=[OUTPUT_NAME],
+    wrapped = WithCam(net).eval()
+    with torch.no_grad():
+        lg, cm = wrapped(torch.randn(4, 3, TILE, TILE) * 0.2)
+    assert torch.allclose(cm.mean((2, 3)), lg, atol=1e-4), "CAM mean must equal the logits"
+    cam_hw = int(cm.shape[-1])
+    torch.onnx.export(wrapped, dummy, fp32, input_names=[INPUT_NAME],
+                      output_names=[OUTPUT_NAME, CAM_NAME],
                       opset_version=17, do_constant_folding=True, dynamo=False,
-                      dynamic_axes={INPUT_NAME: {0: "n"}, OUTPUT_NAME: {0: "n"}})
+                      dynamic_axes={INPUT_NAME: {0: "n"}, OUTPUT_NAME: {0: "n"},
+                                    CAM_NAME: {0: "n"}})
     onnx.checker.check_model(onnx.load(fp32))
 
     # 2) int8: static QDQ (weights per-channel, activations per-tensor), calibrated
@@ -236,6 +265,9 @@ def main():
         "input": {"name": INPUT_NAME, "layout": "NCHW", "shape": [1, 3, TILE, TILE],
                   "dtype": "float32", "channel_order": "RGB"},
         "output": {"name": OUTPUT_NAME, "kind": "logits", "shape": [1, len(m.CLASSES)]},
+        "cam_output": {"name": CAM_NAME, "kind": "class_activation_map",
+                       "shape": [1, len(m.CLASSES), cam_hw, cam_hw],
+                       "note": "mean over the map equals the logit"},
         "preprocessing": {"scale": 1 / 255, "offset": -0.5, "formula": "x = rgb / 255 - 0.5",
                           "stain_normalisation": "none"},
         "classes": m.CLASSES,

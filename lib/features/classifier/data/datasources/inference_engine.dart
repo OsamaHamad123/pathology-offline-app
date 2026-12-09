@@ -12,11 +12,13 @@ abstract interface class InferenceEngine {
   /// `model_meta.json`; engines that copy the model to disk use it to tell a
   /// new model from an old copy with the same file name.
   Future<void> open(String assetKey, {required String sha256});
-  Future<List<double>> run(
+
+  /// Runs the model and returns the requested outputs, flattened.
+  Future<Map<String, List<double>>> run(
     Float32List input,
     List<int> shape, {
     required String inputName,
-    required String outputName,
+    required List<String> outputNames,
   });
   Future<void> close();
 }
@@ -65,11 +67,11 @@ class OrtInferenceEngine implements InferenceEngine {
   }
 
   @override
-  Future<List<double>> run(
+  Future<Map<String, List<double>>> run(
     Float32List input,
     List<int> shape, {
     required String inputName,
-    required String outputName,
+    required List<String> outputNames,
   }) async {
     final session = _session;
     if (session == null) throw StateError('model not loaded');
@@ -77,11 +79,15 @@ class OrtInferenceEngine implements InferenceEngine {
     Map<String, OrtValue>? outputs;
     try {
       outputs = await session.run({inputName: tensor});
-      final out = outputs[outputName];
-      if (out == null) throw StateError('missing output "$outputName"');
-      return [
-        for (final v in await out.asFlattenedList()) (v as num).toDouble(),
-      ];
+      final result = <String, List<double>>{};
+      for (final name in outputNames) {
+        final out = outputs[name];
+        if (out == null) throw StateError('missing output "$name"');
+        result[name] = [
+          for (final v in await out.asFlattenedList()) (v as num).toDouble(),
+        ];
+      }
+      return result;
     } finally {
       await tensor.dispose();
       for (final v in outputs?.values ?? const <OrtValue>[]) {

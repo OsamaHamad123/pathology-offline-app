@@ -33,6 +33,15 @@ class ModelMeta {
 
   String get inputName => _input['name'] as String;
   String get outputName => _output['name'] as String;
+
+  Map<String, dynamic>? get _cam =>
+      _json['cam_output'] as Map<String, dynamic>?;
+
+  /// Name of the class-activation-map output, if the model has one.
+  String? get camName => _cam?['name'] as String?;
+
+  /// Side of each class activation map (shape [1, classes, S, S]).
+  int? get camSize => (_cam?['shape'] as List?)?.cast<int>().last;
   List<int> get inputShape => (_input['shape'] as List).cast<int>();
   List<String> get classes => (_json['classes'] as List).cast<String>();
 

@@ -6,6 +6,7 @@ import '../cubit/classify_cubit.dart';
 import '../cubit/history_cubit.dart';
 import '../widgets/formatters.dart';
 import 'about_page.dart';
+import 'atlas_page.dart';
 import 'classify_page.dart';
 import 'history_page.dart';
 
@@ -34,6 +35,7 @@ class _HomeShellState extends State<HomeShell> {
           children: [
             ClassifyPage(samples: widget.samples, demo: widget.demo),
             const HistoryPage(),
+            const AtlasPage(),
             const AboutPage(),
           ],
         ),
@@ -50,6 +52,11 @@ class _HomeShellState extends State<HomeShell> {
               icon: const Icon(Icons.history_outlined),
               selectedIcon: const Icon(Icons.history),
               label: l.navHistory,
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.menu_book_outlined),
+              selectedIcon: const Icon(Icons.menu_book),
+              label: l.navAtlas,
             ),
             NavigationDestination(
               icon: const Icon(Icons.info_outline),

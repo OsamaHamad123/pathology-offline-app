@@ -259,5 +259,159 @@
         "type": "String"
       }
     }
-  }
+  },
+  "explainTitle": "Where the evidence came from",
+  "explainBody": "Warm areas pushed the model toward “{name}”. This is a class activation map: it shows where the model looked, not where a lesion is.",
+  "@explainBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "explainSemantics": "Tile with the map of evidence for {name}",
+  "@explainSemantics": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "explainUnavailable": "Results from before this version have no saved map.",
+  "heatWeak": "weak",
+  "heatStrong": "strong",
+  "whyTorn": "Torn between {a} ({pa}) and {b} ({pb}).",
+  "@whyTorn": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "pa": {
+        "type": "String"
+      },
+      "b": {
+        "type": "String"
+      },
+      "pb": {
+        "type": "String"
+      }
+    }
+  },
+  "whyWeak": "No class is convincing; the highest is {a} ({pa}).",
+  "@whyWeak": {
+    "placeholders": {
+      "a": {
+        "type": "String"
+      },
+      "pa": {
+        "type": "String"
+      }
+    }
+  },
+  "compareInAtlas": "Compare with examples",
+  "openAtlas": "What is {name}?",
+  "@openAtlas": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "navAtlas": "Atlas",
+  "atlasTitle": "Tissue atlas",
+  "atlasCompareTitle": "Compare classes",
+  "atlasIntro": "The nine tissue types the model knows, with real 64×64 tiles from the validation set. The numbers are measured on the 7,180 test tiles.",
+  "atlasCompareIntro": "The classes the model hesitated between, with real examples of each.",
+  "atlasExample": "{name}, example {n}",
+  "@atlasExample": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "atlasRecall": "Model on test tiles: {recall} correct of {n}",
+  "@atlasRecall": {
+    "placeholders": {
+      "recall": {
+        "type": "String"
+      },
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "atlasConfused": "Most often mistaken for {name} ({rate})",
+  "@atlasConfused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "infoAdipose": "Fat tissue. The fat dissolves during slide preparation, so cells look like large empty bubbles with thin pink walls.",
+  "infoBackground": "No tissue: bare glass or empty areas of the slide.",
+  "infoDebris": "Dead cells and fragments (necrosis), often mixed with remnants of inflammation.",
+  "infoLymphocytes": "Immune cells: dense sheets of small, round, dark-purple nuclei.",
+  "infoMucus": "Mucus: pale, wispy, bluish or pink material with few cells.",
+  "infoSmoothMuscle": "Bundles of long pink cells with cigar-shaped nuclei, from the wall of the bowel.",
+  "infoNormalMucosa": "Healthy lining of the colon: regular glands (crypts) with mucus-filled goblet cells.",
+  "infoStroma": "Connective tissue around a tumour: pink fibres with scattered spindle-shaped cells.",
+  "infoTumour": "Colorectal cancer cells: crowded, irregular glands with large, dark nuclei.",
+  "mapViewCompare": "Compare",
+  "mapCompareSplit": "Model | True labels",
+  "mapShowCodes": "Show class codes on the map",
+  "mapCellSemantics": "Row {row}, column {col}: {what}",
+  "@mapCellSemantics": {
+    "placeholders": {
+      "row": {
+        "type": "int"
+      },
+      "col": {
+        "type": "int"
+      },
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "mapLegendHint": "Tap a class below to highlight its tiles.",
+  "reportShare": "Share report",
+  "reportShareText": "Research demo result from Pathology Offline. Not a diagnosis.",
+  "reportPrivacy": "The report is made on this phone. It leaves the phone only if you send it.",
+  "reportRule": "Answers only when confidence ≥ {threshold}. Model {model}.",
+  "@reportRule": {
+    "placeholders": {
+      "threshold": {
+        "type": "String"
+      },
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "historySearch": "Search by class",
+  "historyNoMatch": "No results match.",
+  "filterAll": "All",
+  "filterConfident": "Answered",
+  "statsTitle": "Statistics",
+  "statsTotal": "results",
+  "statsAnswered": "answered",
+  "statsMeanConfidence": "mean confidence",
+  "statsByClass": "Answers by class",
+  "statsUncertain": "Not sure: {n}",
+  "@statsUncertain": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "statsNote": "These are counts of what you classified, not a measure of accuracy: your photos have no true labels."
 }

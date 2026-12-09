@@ -450,4 +450,181 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get aboutThresholdNote =>
       'اختيرت درجة الحرارة والعتبة على مربعات التحقق. على مربعات من مصادر أخرى، أو مع التمويه أو ضغط JPEG أو تغيّر الصبغة، تكون نسبة الخطأ بين الإجابات أعلى، ولا تصل إلى الصفر أبدًا.';
+
+  @override
+  String get explainTitle => 'من أين جاء الدليل';
+
+  @override
+  String explainBody(String name) {
+    return 'المناطق الدافئة دفعت النموذج نحو «$name». هذه خريطة تنشيط للصنف: تُظهر أين نظر النموذج، وليست تحديدًا لآفة.';
+  }
+
+  @override
+  String explainSemantics(String name) {
+    return 'المربع مع خريطة الدليل لصنف $name';
+  }
+
+  @override
+  String get explainUnavailable =>
+      'النتائج المحفوظة قبل هذا الإصدار ليس لها خريطة.';
+
+  @override
+  String get heatWeak => 'ضعيف';
+
+  @override
+  String get heatStrong => 'قوي';
+
+  @override
+  String whyTorn(String a, String pa, String b, String pb) {
+    return 'متردد بين $a ($pa) و$b ($pb).';
+  }
+
+  @override
+  String whyWeak(String a, String pa) {
+    return 'لا يوجد صنف مقنع؛ الأعلى هو $a ($pa).';
+  }
+
+  @override
+  String get compareInAtlas => 'قارن مع أمثلة';
+
+  @override
+  String openAtlas(String name) {
+    return 'ما هو $name؟';
+  }
+
+  @override
+  String get navAtlas => 'الأطلس';
+
+  @override
+  String get atlasTitle => 'أطلس الأنسجة';
+
+  @override
+  String get atlasCompareTitle => 'قارن الأصناف';
+
+  @override
+  String get atlasIntro =>
+      'أنواع الأنسجة التسعة التي يعرفها النموذج، مع مربعات حقيقية بحجم 64×64 من مجموعة التحقق. الأرقام مقاسة على 7,180 مربع اختبار.';
+
+  @override
+  String get atlasCompareIntro =>
+      'الأصناف التي تردد النموذج بينها، مع أمثلة حقيقية لكل منها.';
+
+  @override
+  String atlasExample(String name, int n) {
+    return '$name، مثال $n';
+  }
+
+  @override
+  String atlasRecall(String recall, int n) {
+    return 'النموذج على مربعات الاختبار: $recall صحيح من $n';
+  }
+
+  @override
+  String atlasConfused(String name, String rate) {
+    return 'أكثر ما يُخلط مع $name ($rate)';
+  }
+
+  @override
+  String get infoAdipose =>
+      'نسيج دهني. يذوب الدهن أثناء تحضير الشريحة، فتبدو الخلايا كفقاعات كبيرة فارغة بجدران وردية رقيقة.';
+
+  @override
+  String get infoBackground => 'لا نسيج: زجاج فارغ أو مناطق خالية من الشريحة.';
+
+  @override
+  String get infoDebris =>
+      'خلايا ميتة وبقايا (نخر)، وغالبًا ممزوجة ببقايا التهاب.';
+
+  @override
+  String get infoLymphocytes =>
+      'خلايا مناعية: صفائح كثيفة من أنوية صغيرة مستديرة بنفسجية داكنة.';
+
+  @override
+  String get infoMucus =>
+      'مخاط: مادة باهتة رقيقة مائلة للأزرق أو الوردي، فيها خلايا قليلة.';
+
+  @override
+  String get infoSmoothMuscle =>
+      'حزم من خلايا وردية طويلة بأنوية على شكل سيجار، من جدار الأمعاء.';
+
+  @override
+  String get infoNormalMucosa =>
+      'البطانة السليمة للقولون: غدد منتظمة (خبايا) مع خلايا كأسية مليئة بالمخاط.';
+
+  @override
+  String get infoStroma =>
+      'نسيج ضام حول الورم: ألياف وردية مع خلايا مغزلية متفرقة.';
+
+  @override
+  String get infoTumour =>
+      'خلايا سرطان القولون والمستقيم: غدد مزدحمة وغير منتظمة بأنوية كبيرة داكنة.';
+
+  @override
+  String get mapViewCompare => 'مقارنة';
+
+  @override
+  String get mapCompareSplit => 'النموذج | التسميات الصحيحة';
+
+  @override
+  String get mapShowCodes => 'أظهر رموز الأصناف على الخريطة';
+
+  @override
+  String mapCellSemantics(int row, int col, String what) {
+    return 'الصف $row، العمود $col: $what';
+  }
+
+  @override
+  String get mapLegendHint => 'اضغط على صنف بالأسفل لإبراز مربعاته.';
+
+  @override
+  String get reportShare => 'شارك التقرير';
+
+  @override
+  String get reportShareText =>
+      'نتيجة عرض بحثي من تطبيق علم الأمراض دون اتصال. ليست تشخيصًا.';
+
+  @override
+  String get reportPrivacy =>
+      'يُنشأ التقرير على هذا الهاتف، ولا يغادره إلا إذا أرسلته أنت.';
+
+  @override
+  String reportRule(String threshold, String model) {
+    return 'يجيب فقط عندما تكون الثقة ≥ $threshold. النموذج $model.';
+  }
+
+  @override
+  String get historySearch => 'ابحث حسب الصنف';
+
+  @override
+  String get historyNoMatch => 'لا توجد نتائج مطابقة.';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterConfident => 'أجاب';
+
+  @override
+  String get statsTitle => 'إحصاءات';
+
+  @override
+  String get statsTotal => 'نتيجة';
+
+  @override
+  String get statsAnswered => 'أجاب';
+
+  @override
+  String get statsMeanConfidence => 'متوسط الثقة';
+
+  @override
+  String get statsByClass => 'الإجابات حسب الصنف';
+
+  @override
+  String statsUncertain(int n) {
+    return 'غير متأكد: $n';
+  }
+
+  @override
+  String get statsNote =>
+      'هذه أعداد لما صنّفته، وليست مقياسًا للدقة: صورك ليس لها تسميات صحيحة.';
 }

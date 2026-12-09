@@ -10,6 +10,7 @@ import 'package:pathology_offline/features/classifier/data/datasources/model_met
 import 'package:pathology_offline/features/classifier/data/repositories/classifier_repository_impl.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/model_variant.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/model_info.dart';
+import 'package:pathology_offline/features/classifier/domain/repositories/classifier_repository.dart';
 
 class FakeEngine implements InferenceEngine {
   String? opened;
@@ -25,18 +26,24 @@ class FakeEngine implements InferenceEngine {
     openedSha = sha256;
   }
 
+  List<String> requested = const [];
+
   @override
-  Future<List<double>> run(
+  Future<Map<String, List<double>>> run(
     Float32List input,
     List<int> shape, {
     required String inputName,
-    required String outputName,
+    required List<String> outputNames,
   }) async {
     expect(input.length, shape.reduce((a, b) => a * b));
     expect(inputName, 'tile');
-    expect(outputName, 'logits');
+    expect(outputNames.first, 'logits');
+    requested = outputNames;
     runs++;
-    return logits;
+    return {
+      for (final n in outputNames)
+        n: n == 'cam' ? List<double>.filled(9 * 8 * 8, 0.5) : logits,
+    };
   }
 
   @override
@@ -86,6 +93,16 @@ void main() {
     expect(a, '${'a' * 16}_pathology_cnn_int8.onnx');
     expect(a, isNot(b));
     expect(() => cachedModelName(key, 'not-a-hash'), throwsArgumentError);
+  });
+
+  test('infer also returns the class activation maps', () async {
+    await repo.load();
+    engine.logits = List.filled(9, 0.5);
+    final r = await repo.infer(Float32List(12288));
+    expect(engine.requested, ['logits', 'cam']);
+    final cam = (r as Ok<InferenceOutput>).value.cam!;
+    expect(cam.size, 8);
+    expect(cam.mean(0), closeTo(0.5, 1e-12));
   });
 
   test('infer before load is an error, not a crash', () async {

@@ -6,10 +6,21 @@ import '../cubit/history_cubit.dart';
 import '../cubit/model_cubit.dart';
 import '../widgets/formatters.dart';
 import '../widgets/tile_image.dart';
+import 'history_stats_page.dart';
 import 'result_page.dart';
 
-class HistoryPage extends StatelessWidget {
+enum _Filter { all, confident, uncertain }
+
+class HistoryPage extends StatefulWidget {
   const HistoryPage({super.key});
+
+  @override
+  State<HistoryPage> createState() => _HistoryPageState();
+}
+
+class _HistoryPageState extends State<HistoryPage> {
+  _Filter _filter = _Filter.all;
+  String _query = '';
 
   @override
   Widget build(BuildContext context) {
@@ -19,6 +30,20 @@ class HistoryPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(l.historyTitle),
         actions: [
+          BlocBuilder<HistoryCubit, HistoryState>(
+            builder: (context, s) => IconButton(
+              key: const Key('history-stats'),
+              tooltip: l.statsTitle,
+              icon: const Icon(Icons.insights_rounded),
+              onPressed: s.entries.isEmpty
+                  ? null
+                  : () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const HistoryStatsPage(),
+                      ),
+                    ),
+            ),
+          ),
           BlocBuilder<HistoryCubit, HistoryState>(
             builder: (context, s) => IconButton(
               tooltip: l.historyClear,
@@ -59,12 +84,76 @@ class HistoryPage extends StatelessWidget {
               ? model.info.classes
               : const <String>[];
           final locale = Localizations.localeOf(context).toLanguageTag();
+          final q = _query.trim().toLowerCase();
+          final shown = [
+            for (final e in s.entries)
+              if (_keep(
+                context,
+                e.prediction.abstained,
+                e.prediction.topIndex,
+                classes,
+                q,
+              ))
+                e,
+          ];
+          final header = Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                TextField(
+                  key: const Key('history-search'),
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search_rounded),
+                    hintText: l.historySearch,
+                    isDense: true,
+                    border: const OutlineInputBorder(
+                      borderRadius: BorderRadius.all(Radius.circular(28)),
+                    ),
+                  ),
+                  onChanged: (v) => setState(() => _query = v),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    for (final f in _Filter.values)
+                      ChoiceChip(
+                        key: Key('history-filter-${f.name}'),
+                        label: Text(switch (f) {
+                          _Filter.all => l.filterAll,
+                          _Filter.confident => l.filterConfident,
+                          _Filter.uncertain => l.uncertainShort,
+                        }),
+                        selected: _filter == f,
+                        onSelected: (_) => setState(() => _filter = f),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          );
           return ListView.separated(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            itemCount: s.entries.length,
-            separatorBuilder: (_, _) => const Divider(height: 1, indent: 88),
+            itemCount: shown.length + 1,
+            separatorBuilder: (_, i) => i == 0
+                ? const SizedBox.shrink()
+                : const Divider(height: 1, indent: 88),
             itemBuilder: (context, i) {
-              final e = s.entries[i];
+              if (i == 0) {
+                return shown.isEmpty
+                    ? Column(
+                        children: [
+                          header,
+                          Padding(
+                            padding: const EdgeInsets.all(32),
+                            child: Text(l.historyNoMatch),
+                          ),
+                        ],
+                      )
+                    : header;
+              }
+              final e = shown[i - 1];
               final p = e.prediction;
               final known = p.topIndex < classes.length;
               final title = p.abstained
@@ -135,6 +224,23 @@ class HistoryPage extends StatelessWidget {
         },
       ),
     );
+  }
+
+  bool _keep(
+    BuildContext context,
+    bool abstained,
+    int top,
+    List<String> classes,
+    String q,
+  ) {
+    if (_filter == _Filter.confident && abstained) return false;
+    if (_filter == _Filter.uncertain && !abstained) return false;
+    if (q.isEmpty) return true;
+    if (top >= classes.length) return false;
+    final name = classes[top];
+    return className(context, name).toLowerCase().contains(q) ||
+        name.contains(q) ||
+        (abstained && context.l10n.uncertainShort.toLowerCase().contains(q));
   }
 
   Future<void> _confirmClear(BuildContext context) async {

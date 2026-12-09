@@ -42,19 +42,24 @@ class ConfidenceGauge extends StatelessWidget {
               track: cs.onSurface.withValues(alpha: 0.12),
               tick: cs.onSurface,
             ),
-            child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    formatPercent(context, v),
-                    style: tt.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+            child: Padding(
+              padding: EdgeInsets.all(size * 0.16),
+              // Large text sizes shrink to fit inside the ring.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      formatPercent(context, v),
+                      style: tt.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
                     ),
-                  ),
-                  Text(context.l10n.gaugeLabel, style: tt.labelSmall),
-                ],
+                    Text(context.l10n.gaugeLabel, style: tt.labelSmall),
+                  ],
+                ),
               ),
             ),
           ),

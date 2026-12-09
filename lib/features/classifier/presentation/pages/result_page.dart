@@ -3,6 +3,9 @@ import 'package:intl/intl.dart';
 
 import '../../domain/entities/history_entry.dart';
 import '../widgets/disclaimer_banner.dart';
+import '../widgets/explain_card.dart';
+import '../widgets/report_sheet.dart';
+import 'atlas_page.dart';
 import '../widgets/formatters.dart';
 import '../widgets/probability_bars.dart';
 import '../widgets/tile_image.dart';
@@ -31,12 +34,33 @@ class _ResultPageState extends State<ResultPage> {
     final p = entry.prediction;
     final locale = Localizations.localeOf(context).toLanguageTag();
     return Scaffold(
-      appBar: AppBar(title: Text(l.resultTitle)),
+      appBar: AppBar(
+        title: Text(l.resultTitle),
+        actions: [
+          IconButton(
+            key: const Key('open-report'),
+            tooltip: l.reportShare,
+            icon: const Icon(Icons.ios_share_rounded),
+            onPressed: () => showReportSheet(context, entry, widget.classes),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
-            VerdictCard(prediction: p, classes: widget.classes),
+            VerdictCard(
+              prediction: p,
+              classes: widget.classes,
+              onCompare: (c) => AtlasPage.open(context, c),
+            ),
+            const SizedBox(height: 12),
+            ExplainCard(
+              tile: entry.tile,
+              prediction: p,
+              classes: widget.classes,
+              heroTag: 'tile-${entry.id}',
+            ),
             const SizedBox(height: 12),
             Card(
               child: Padding(
@@ -44,20 +68,29 @@ class _ResultPageState extends State<ResultPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
-                        Expanded(
-                          child: Text(l.probabilities, style: tt.titleMedium),
-                        ),
-                        Container(
-                          width: 2,
-                          height: 14,
-                          color: cs.onSurface.withValues(alpha: 0.55),
-                        ),
-                        const SizedBox(width: 6),
-                        Text(
-                          '${l.thresholdMarker} ${formatPercent(context, p.threshold)}',
-                          style: tt.bodySmall,
+                        Text(l.probabilities, style: tt.titleMedium),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Container(
+                              width: 2,
+                              height: 14,
+                              color: cs.onSurface.withValues(alpha: 0.55),
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                '${l.thresholdMarker} '
+                                '${formatPercent(context, p.threshold)}',
+                                style: tt.bodySmall,
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -103,10 +136,7 @@ class _ResultPageState extends State<ResultPage> {
                   children: [
                     Row(
                       children: [
-                        Hero(
-                          tag: 'tile-${entry.id}',
-                          child: TileImage(tile: entry.tile, size: 88),
-                        ),
+                        TileImage(tile: entry.tile, size: 72),
                         const SizedBox(width: 16),
                         Expanded(
                           child: Column(

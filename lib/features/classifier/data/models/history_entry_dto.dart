@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../../domain/entities/class_activation_map.dart';
 import '../../domain/entities/history_entry.dart';
 import '../../domain/entities/model_variant.dart';
 import '../../domain/entities/prediction.dart';
@@ -19,6 +20,13 @@ abstract final class HistoryEntryDto {
     'total_us': e.prediction.totalTime.inMicroseconds,
     'variant': e.prediction.variant.name,
     'model_version': e.prediction.modelVersion,
+    if (e.prediction.cam case final c?)
+      'cam': {
+        'classes': c.classes,
+        'size': c.size,
+        // 4 significant decimals are plenty for a picture.
+        'values': [for (final v in c.values) (v * 1e4).round() / 1e4],
+      },
   };
 
   static HistoryEntry fromJson(Map<String, dynamic> j) {
@@ -38,8 +46,22 @@ abstract final class HistoryEntryDto {
         totalTime: Duration(microseconds: j['total_us'] as int),
         variant: ModelVariant.parse(j['variant'] as String),
         modelVersion: j['model_version'] as String,
+        cam: _cam(j['cam']),
       ),
     );
+  }
+
+  static ClassActivationMap? _cam(Object? j) {
+    if (j is! Map<String, dynamic>) return null;
+    try {
+      return ClassActivationMap(
+        classes: j['classes'] as int,
+        size: j['size'] as int,
+        values: [for (final v in j['values'] as List) (v as num).toDouble()],
+      );
+    } on Object {
+      return null; // an old or damaged entry still loads, without the map
+    }
   }
 
   /// Width from the PNG IHDR chunk (bytes 16..19), so tiles of any size load.

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../../core/result.dart';
+import '../../domain/entities/class_activation_map.dart';
 import '../../domain/entities/model_info.dart';
 import '../../domain/entities/model_variant.dart';
 import '../../domain/repositories/classifier_repository.dart';
@@ -34,7 +35,7 @@ class ClassifierRepositoryImpl implements ClassifierRepository {
         Float32List(n),
         meta.inputShape,
         inputName: meta.inputName,
-        outputName: meta.outputName,
+        outputNames: [meta.outputName],
       );
       return Ok(info);
     } catch (e, st) {
@@ -51,19 +52,29 @@ class ClassifierRepositoryImpl implements ClassifierRepository {
     }
     try {
       final sw = Stopwatch()..start();
-      final logits = await _engine.run(
+      final camName = meta.camName;
+      final outs = await _engine.run(
         input,
         meta.inputShape,
         inputName: meta.inputName,
-        outputName: meta.outputName,
+        outputNames: [meta.outputName, ?camName],
       );
       sw.stop();
+      final logits = outs[meta.outputName]!;
       if (logits.length != meta.classes.length) {
         throw StateError(
           'expected ${meta.classes.length} logits, got ${logits.length}',
         );
       }
-      return Ok(InferenceOutput(logits, sw.elapsed));
+      final camValues = camName == null ? null : outs[camName];
+      final cam = camValues == null
+          ? null
+          : ClassActivationMap(
+              classes: meta.classes.length,
+              size: meta.camSize!,
+              values: camValues,
+            );
+      return Ok(InferenceOutput(logits, sw.elapsed, cam: cam));
     } catch (e) {
       return Err(Failure(FailureKind.inference, e));
     }

@@ -20,12 +20,17 @@ class _Engine implements InferenceEngine {
   @override
   Future<void> open(String assetKey, {required String sha256}) async {}
   @override
-  Future<List<double>> run(
+  Future<Map<String, List<double>>> run(
     Float32List input,
     List<int> shape, {
     required String inputName,
-    required String outputName,
-  }) async => [0, 0, 0, 0, 0, 0, 6, 0, 0];
+    required List<String> outputNames,
+  }) async => {
+    for (final n in outputNames)
+      n: n == 'cam'
+          ? List<double>.filled(9 * 8 * 8, 0)
+          : [0, 0, 0, 0, 0, 0, 6, 0, 0],
+  };
   @override
   Future<void> close() async {}
 }

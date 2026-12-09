@@ -451,4 +451,182 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aboutThresholdNote =>
       'The temperature and threshold were chosen on validation tiles. On tiles from other sources, or under blur, JPEG or stain changes, the error rate among answers is higher; it is never zero.';
+
+  @override
+  String get explainTitle => 'Where the evidence came from';
+
+  @override
+  String explainBody(String name) {
+    return 'Warm areas pushed the model toward “$name”. This is a class activation map: it shows where the model looked, not where a lesion is.';
+  }
+
+  @override
+  String explainSemantics(String name) {
+    return 'Tile with the map of evidence for $name';
+  }
+
+  @override
+  String get explainUnavailable =>
+      'Results from before this version have no saved map.';
+
+  @override
+  String get heatWeak => 'weak';
+
+  @override
+  String get heatStrong => 'strong';
+
+  @override
+  String whyTorn(String a, String pa, String b, String pb) {
+    return 'Torn between $a ($pa) and $b ($pb).';
+  }
+
+  @override
+  String whyWeak(String a, String pa) {
+    return 'No class is convincing; the highest is $a ($pa).';
+  }
+
+  @override
+  String get compareInAtlas => 'Compare with examples';
+
+  @override
+  String openAtlas(String name) {
+    return 'What is $name?';
+  }
+
+  @override
+  String get navAtlas => 'Atlas';
+
+  @override
+  String get atlasTitle => 'Tissue atlas';
+
+  @override
+  String get atlasCompareTitle => 'Compare classes';
+
+  @override
+  String get atlasIntro =>
+      'The nine tissue types the model knows, with real 64×64 tiles from the validation set. The numbers are measured on the 7,180 test tiles.';
+
+  @override
+  String get atlasCompareIntro =>
+      'The classes the model hesitated between, with real examples of each.';
+
+  @override
+  String atlasExample(String name, int n) {
+    return '$name, example $n';
+  }
+
+  @override
+  String atlasRecall(String recall, int n) {
+    return 'Model on test tiles: $recall correct of $n';
+  }
+
+  @override
+  String atlasConfused(String name, String rate) {
+    return 'Most often mistaken for $name ($rate)';
+  }
+
+  @override
+  String get infoAdipose =>
+      'Fat tissue. The fat dissolves during slide preparation, so cells look like large empty bubbles with thin pink walls.';
+
+  @override
+  String get infoBackground =>
+      'No tissue: bare glass or empty areas of the slide.';
+
+  @override
+  String get infoDebris =>
+      'Dead cells and fragments (necrosis), often mixed with remnants of inflammation.';
+
+  @override
+  String get infoLymphocytes =>
+      'Immune cells: dense sheets of small, round, dark-purple nuclei.';
+
+  @override
+  String get infoMucus =>
+      'Mucus: pale, wispy, bluish or pink material with few cells.';
+
+  @override
+  String get infoSmoothMuscle =>
+      'Bundles of long pink cells with cigar-shaped nuclei, from the wall of the bowel.';
+
+  @override
+  String get infoNormalMucosa =>
+      'Healthy lining of the colon: regular glands (crypts) with mucus-filled goblet cells.';
+
+  @override
+  String get infoStroma =>
+      'Connective tissue around a tumour: pink fibres with scattered spindle-shaped cells.';
+
+  @override
+  String get infoTumour =>
+      'Colorectal cancer cells: crowded, irregular glands with large, dark nuclei.';
+
+  @override
+  String get mapViewCompare => 'Compare';
+
+  @override
+  String get mapCompareSplit => 'Model | True labels';
+
+  @override
+  String get mapShowCodes => 'Show class codes on the map';
+
+  @override
+  String mapCellSemantics(int row, int col, String what) {
+    return 'Row $row, column $col: $what';
+  }
+
+  @override
+  String get mapLegendHint => 'Tap a class below to highlight its tiles.';
+
+  @override
+  String get reportShare => 'Share report';
+
+  @override
+  String get reportShareText =>
+      'Research demo result from Pathology Offline. Not a diagnosis.';
+
+  @override
+  String get reportPrivacy =>
+      'The report is made on this phone. It leaves the phone only if you send it.';
+
+  @override
+  String reportRule(String threshold, String model) {
+    return 'Answers only when confidence ≥ $threshold. Model $model.';
+  }
+
+  @override
+  String get historySearch => 'Search by class';
+
+  @override
+  String get historyNoMatch => 'No results match.';
+
+  @override
+  String get filterAll => 'All';
+
+  @override
+  String get filterConfident => 'Answered';
+
+  @override
+  String get statsTitle => 'Statistics';
+
+  @override
+  String get statsTotal => 'results';
+
+  @override
+  String get statsAnswered => 'answered';
+
+  @override
+  String get statsMeanConfidence => 'mean confidence';
+
+  @override
+  String get statsByClass => 'Answers by class';
+
+  @override
+  String statsUncertain(int n) {
+    return 'Not sure: $n';
+  }
+
+  @override
+  String get statsNote =>
+      'These are counts of what you classified, not a measure of accuracy: your photos have no true labels.';
 }

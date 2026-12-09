@@ -44,6 +44,7 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  share_plus: ^13.3.1
 
 dev_dependencies:
   flutter_test:
@@ -70,7 +71,22 @@ flutter:
     - assets/model/
     - assets/samples/
     - assets/demo/
+    - assets/atlas/
     - assets/brand/
+    - assets/fonts/OFL.txt
+
+  # IBM Plex Sans Arabic (SIL Open Font License 1.1, assets/fonts/OFL.txt):
+  # one family for Arabic and Latin, so mixed text has one look.
+  fonts:
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in

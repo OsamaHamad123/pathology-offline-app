@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "PathMNIST SmallCNN",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "source_checkpoint": "cnn_robust_s0.pt",
   "trained": true,
   "parameters": 288617,
@@ -9,13 +9,13 @@
   "variants": {
     "fp32": {
       "file": "assets/model/pathology_cnn_fp32.onnx",
-      "bytes": 1156872,
-      "sha256": "c2872d02441a8fc6b16156e8bd6dd6ed3f0bb1694e369009c203225ab8f150fb"
+      "bytes": 1161744,
+      "sha256": "dfcb1ea134a4c3612b09633d2c09dfa390fd62a81d677d9b693437482afeddb8"
     },
     "int8": {
       "file": "assets/model/pathology_cnn_int8.onnx",
-      "bytes": 313427,
-      "sha256": "0eb09ed2a3553b73959ef00d3c1d17c8adc4a16c9eafa0935d6d172a9630e6a9"
+      "bytes": 315975,
+      "sha256": "40863a0faec6c9e171d97c199fc72aeb8f1a3276992a5abde3f0c182185b9e1a"
     }
   },
   "input": {
@@ -37,6 +37,17 @@
       1,
       9
     ]
+  },
+  "cam_output": {
+    "name": "cam",
+    "kind": "class_activation_map",
+    "shape": [
+      1,
+      9,
+      8,
+      8
+    ],
+    "note": "mean over the map equals the logit"
   },
   "preprocessing": {
     "scale": 0.00392156862745098,
@@ -69,5 +80,5 @@
     "licence": "CC BY 4.0",
     "source": "NCT-CRC-HE-100K / CRC-VAL-HE-7K (Kather et al. 2019)"
   },
-  "exported_at": "2026-12-09T03:11:18+00:00"
+  "exported_at": "2026-12-09T03:30:55+00:00"
 }

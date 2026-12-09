@@ -1,0 +1,124 @@
+{
+  "checkpoint": "cnn_robust_s0.pt",
+  "examples_from": "validation split (seed 7)",
+  "confusions_from": "test split, argmax without abstention",
+  "classes": [
+    {
+      "name": "adipose",
+      "examples": [
+        "assets/atlas/adipose_0.png",
+        "assets/atlas/adipose_1.png",
+        "assets/atlas/adipose_2.png",
+        "assets/atlas/adipose_3.png"
+      ],
+      "test_tiles": 1338,
+      "test_recall": 0.9903,
+      "most_confused_with": "mucus",
+      "most_confused_rate": 0.0037
+    },
+    {
+      "name": "background",
+      "examples": [
+        "assets/atlas/background_0.png",
+        "assets/atlas/background_1.png",
+        "assets/atlas/background_2.png",
+        "assets/atlas/background_3.png"
+      ],
+      "test_tiles": 847,
+      "test_recall": 1.0,
+      "most_confused_with": "adipose",
+      "most_confused_rate": 0.0
+    },
+    {
+      "name": "debris",
+      "examples": [
+        "assets/atlas/debris_0.png",
+        "assets/atlas/debris_1.png",
+        "assets/atlas/debris_2.png",
+        "assets/atlas/debris_3.png"
+      ],
+      "test_tiles": 339,
+      "test_recall": 1.0,
+      "most_confused_with": "adipose",
+      "most_confused_rate": 0.0
+    },
+    {
+      "name": "lymphocytes",
+      "examples": [
+        "assets/atlas/lymphocytes_0.png",
+        "assets/atlas/lymphocytes_1.png",
+        "assets/atlas/lymphocytes_2.png",
+        "assets/atlas/lymphocytes_3.png"
+      ],
+      "test_tiles": 634,
+      "test_recall": 0.9905,
+      "most_confused_with": "debris",
+      "most_confused_rate": 0.0079
+    },
+    {
+      "name": "mucus",
+      "examples": [
+        "assets/atlas/mucus_0.png",
+        "assets/atlas/mucus_1.png",
+        "assets/atlas/mucus_2.png",
+        "assets/atlas/mucus_3.png"
+      ],
+      "test_tiles": 1035,
+      "test_recall": 0.9623,
+      "most_confused_with": "background",
+      "most_confused_rate": 0.0145
+    },
+    {
+      "name": "smooth muscle",
+      "examples": [
+        "assets/atlas/smooth_muscle_0.png",
+        "assets/atlas/smooth_muscle_1.png",
+        "assets/atlas/smooth_muscle_2.png",
+        "assets/atlas/smooth_muscle_3.png"
+      ],
+      "test_tiles": 592,
+      "test_recall": 0.8632,
+      "most_confused_with": "stroma",
+      "most_confused_rate": 0.1233
+    },
+    {
+      "name": "normal mucosa",
+      "examples": [
+        "assets/atlas/normal_mucosa_0.png",
+        "assets/atlas/normal_mucosa_1.png",
+        "assets/atlas/normal_mucosa_2.png",
+        "assets/atlas/normal_mucosa_3.png"
+      ],
+      "test_tiles": 741,
+      "test_recall": 0.9757,
+      "most_confused_with": "tumour epithelium",
+      "most_confused_rate": 0.0175
+    },
+    {
+      "name": "stroma",
+      "examples": [
+        "assets/atlas/stroma_0.png",
+        "assets/atlas/stroma_1.png",
+        "assets/atlas/stroma_2.png",
+        "assets/atlas/stroma_3.png"
+      ],
+      "test_tiles": 421,
+      "test_recall": 0.715,
+      "most_confused_with": "smooth muscle",
+      "most_confused_rate": 0.1853
+    },
+    {
+      "name": "tumour epithelium",
+      "examples": [
+        "assets/atlas/tumour_epithelium_0.png",
+        "assets/atlas/tumour_epithelium_1.png",
+        "assets/atlas/tumour_epithelium_2.png",
+        "assets/atlas/tumour_epithelium_3.png"
+      ],
+      "test_tiles": 1233,
+      "test_recall": 0.9692,
+      "most_confused_with": "normal mucosa",
+      "most_confused_rate": 0.0219
+    }
+  ]
+}

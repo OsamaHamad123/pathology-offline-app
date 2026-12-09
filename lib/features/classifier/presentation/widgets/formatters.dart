@@ -38,6 +38,23 @@ String className(BuildContext context, String name) {
   };
 }
 
+/// One-sentence plain-language description of a tissue class.
+String classInfo(BuildContext context, String name) {
+  final l = context.l10n;
+  return switch (name) {
+    'adipose' => l.infoAdipose,
+    'background' => l.infoBackground,
+    'debris' => l.infoDebris,
+    'lymphocytes' => l.infoLymphocytes,
+    'mucus' => l.infoMucus,
+    'smooth muscle' => l.infoSmoothMuscle,
+    'normal mucosa' => l.infoNormalMucosa,
+    'stroma' => l.infoStroma,
+    'tumour epithelium' => l.infoTumour,
+    _ => '',
+  };
+}
+
 String sourceName(BuildContext context, String source) {
   final l = context.l10n;
   if (source == 'camera') return l.sourceCamera;
