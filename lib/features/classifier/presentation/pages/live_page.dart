@@ -35,6 +35,7 @@ class _LivePageState extends State<LivePage> with WidgetsBindingObserver {
     extract: sl(),
     classifyTile: sl(),
     model: widget.model,
+    gate: sl(),
     clockMicros: _camera.clockMicros,
   );
 
@@ -386,8 +387,13 @@ class _BottomPanel extends StatelessWidget {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final has = state.hasPrediction;
     final name = has ? classes[state.topIndex] : null;
+    final gate = state.gate;
     final label = !has
         ? l.liveAim
+        : gate.isRejected
+        ? l.gateRejectTitle
+        : !gate.isAccepted
+        ? l.gateWarnTitle
         : state.uncertain
         ? l.verdictUncertain
         : className(context, name!);
@@ -427,7 +433,17 @@ class _BottomPanel extends StatelessWidget {
                   Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: has
+                      child: has && !gate.isAccepted
+                          ? StatusPill(
+                              key: const Key('live-gate'),
+                              label: gate.isRejected
+                                  ? l.pillRejected
+                                  : l.pillCheckPhoto,
+                              tone: gate.isRejected
+                                  ? PillTone.rejected
+                                  : PillTone.warning,
+                            )
+                          : has
                           ? StatusPill(
                               label: state.uncertain
                                   ? l.uncertainShort
@@ -443,7 +459,7 @@ class _BottomPanel extends StatelessWidget {
                             ),
                     ),
                   ),
-                  if (has) ...[
+                  if (state.showsClass) ...[
                     const SizedBox(width: AppSpace.x2),
                     ConfidenceReadout(
                       value: state.confidence,

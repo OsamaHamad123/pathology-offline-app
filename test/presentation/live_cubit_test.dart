@@ -2,7 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pathology_offline/core/result.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/prediction.dart';
+import 'package:pathology_offline/features/classifier/domain/entities/rgb_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/live_frame_source.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
 import 'package:pathology_offline/features/classifier/domain/services/tile_quality.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/classify_tile.dart';
 import 'package:pathology_offline/features/classifier/presentation/cubit/live_cubit.dart';
@@ -11,6 +13,20 @@ import '../helpers.dart';
 import '../live_fakes.dart';
 
 class _Classify extends Mock implements ClassifyTile {}
+
+/// Returns queued verdicts, one per frame (the last one repeats).
+class _QueuedGate implements InputGate {
+  _QueuedGate(this.verdicts);
+  final List<GateDecision> verdicts;
+  int _i = 0;
+
+  @override
+  GateDecision check(RgbTile tile, {List<double>? logits}) =>
+      verdicts[_i < verdicts.length ? _i++ : verdicts.length - 1];
+
+  @override
+  dynamic noSuchMethod(Invocation i) => super.noSuchMethod(i);
+}
 
 /// Lets queued microtasks (fake async work) finish.
 Future<void> settle() => Future<void>.delayed(Duration.zero);
@@ -27,11 +43,15 @@ void main() {
   late _Classify classify;
   late List<Prediction> answers;
 
-  LiveCubit build({double threshold = 0.7}) => LiveCubit(
+  LiveCubit build({
+    double threshold = 0.7,
+    InputGate gate = const InputGate.disabled(),
+  }) => LiveCubit(
     source: source,
     extract: extract,
     classifyTile: classify,
     model: modelInfo(threshold: threshold),
+    gate: gate,
     clockMicros: () => clock.now,
   );
 
@@ -295,5 +315,65 @@ void main() {
     cb(frame);
     await settle();
     expect(extract.calls, 0);
+  });
+
+  group('input gate', () {
+    const warn = GateDecision(GateLevel.warn, [GateReason.blurred]);
+    const reject = GateDecision(GateLevel.reject, [GateReason.notHeColours]);
+
+    test('a grey frame is refused: no class, however sure the model', () async {
+      extract.tile = solidTile(128, 128, 128);
+      final c = build(gate: const InputGate());
+      await c.start();
+      source.push();
+      await settle();
+      expect(c.state.confidence, closeTo(0.95, 1e-9));
+      expect(c.state.gate.isRejected, isTrue);
+      expect(c.state.showsClass, isFalse);
+      await c.close();
+    });
+
+    test('the strictest verdict of recent frames is shown', () async {
+      final c = build(
+        gate: _QueuedGate([
+          GateDecision.accepted,
+          reject,
+          warn,
+          for (var i = 0; i < 5; i++) GateDecision.accepted,
+        ]),
+      );
+      await c.start();
+      Future<GateDecision> frame() async {
+        source.push();
+        await settle();
+        return c.state.gate;
+      }
+
+      expect(await frame(), GateDecision.accepted);
+      expect(c.state.showsClass, isTrue);
+      expect(await frame(), reject);
+      expect(await frame(), reject); // the warn frame does not lift it
+      for (var i = 0; i < 3; i++) {
+        expect((await frame()).isRejected, isTrue, reason: 'frame $i');
+      }
+      expect(await frame(), warn); // the reject has left the window
+      expect(await frame(), GateDecision.accepted);
+      expect(c.state.showsClass, isTrue);
+      await c.close();
+    });
+
+    test('resuming after a freeze forgets old verdicts', () async {
+      final c = build(gate: _QueuedGate([reject, GateDecision.accepted]));
+      await c.start();
+      source.push();
+      await settle();
+      expect(c.state.gate.isRejected, isTrue);
+      await c.freeze();
+      await c.unfreeze();
+      source.push();
+      await settle();
+      expect(c.state.gate.isAccepted, isTrue);
+      await c.close();
+    });
   });
 }

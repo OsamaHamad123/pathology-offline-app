@@ -8,6 +8,7 @@ import 'package:pathology_offline/core/result.dart';
 import 'package:pathology_offline/features/classifier/domain/entities/prediction.dart';
 import 'package:pathology_offline/features/classifier/domain/repositories/live_frame_source.dart';
 import 'package:pathology_offline/features/classifier/domain/services/frame_tile_extractor.dart';
+import 'package:pathology_offline/features/classifier/domain/services/input_gate.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/classify_tile.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/history_usecases.dart';
 import 'package:pathology_offline/features/classifier/domain/usecases/image_usecases.dart';
@@ -70,6 +71,8 @@ void main() {
     when(() => save(any())).thenAnswer((_) async => const Ok(null));
     sl.registerSingleton<FrameTileExtractor>(extract);
     sl.registerSingleton<ClassifyTile>(classify);
+    // The gate has its own tests below; the rest test the panel itself.
+    sl.registerSingleton<InputGate>(const InputGate.disabled());
   });
 
   Widget app({
@@ -135,6 +138,25 @@ void main() {
     expect(t.widget<FilledButton>(capture).onPressed, isNotNull);
     // A grey-pink tile with no texture: the blur warning shows.
     expect(find.text('Blurry'), findsOneWidget);
+  });
+
+  testWidgets('a non-tissue view says so, with no class or confidence', (
+    t,
+  ) async {
+    await sl.unregister<InputGate>();
+    sl.registerSingleton<InputGate>(const InputGate());
+    extract.tile = solidTile(128, 128, 128); // grey, like a keyboard
+    await t.pumpWidget(app());
+    await t.pump();
+    await frames(t, 2);
+    expect(find.byKey(const Key('live-gate')), findsOneWidget);
+    expect(find.text('Not tissue'), findsOneWidget);
+    expect(
+      find.text("This doesn't look like an H&E tissue image"),
+      findsOneWidget,
+    );
+    expect(find.text('Normal mucosa'), findsNothing);
+    expect(find.byType(ConfidenceReadout), findsNothing);
   });
 
   testWidgets('below the threshold it says uncertain, not a class', (t) async {

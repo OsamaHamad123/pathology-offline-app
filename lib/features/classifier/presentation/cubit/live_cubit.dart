@@ -9,6 +9,7 @@ import '../../domain/entities/model_info.dart';
 import '../../domain/entities/rgb_tile.dart';
 import '../../domain/repositories/live_frame_source.dart';
 import '../../domain/services/frame_tile_extractor.dart';
+import '../../domain/services/input_gate.dart';
 import '../../domain/services/prediction_smoother.dart';
 import '../../domain/services/tile_quality.dart';
 import '../../domain/usecases/classify_tile.dart';
@@ -39,6 +40,7 @@ class LiveState extends Equatable {
     this.torchAvailable = true,
     this.frames = 0,
     this.frozenTile,
+    this.gate = GateDecision.accepted,
   });
 
   final LiveStatus status;
@@ -62,6 +64,13 @@ class LiveState extends Equatable {
 
   /// The tile shown while frozen; it is what a capture classifies.
   final RgbTile? frozenTile;
+
+  /// The input gate's verdict over the last few frames (the strictest one),
+  /// so a single good frame of a keyboard never shows a class.
+  final GateDecision gate;
+
+  /// A class may be shown: something was seen and the gate accepted it.
+  bool get showsClass => hasPrediction && gate.isAccepted;
 
   bool get hasPrediction => probabilities != null;
 
@@ -91,6 +100,7 @@ class LiveState extends Equatable {
     int? frames,
     RgbTile? frozenTile,
     bool clearFrozen = false,
+    GateDecision? gate,
   }) => LiveState(
     status: status ?? this.status,
     probabilities: probabilities ?? this.probabilities,
@@ -102,6 +112,7 @@ class LiveState extends Equatable {
     torchAvailable: torchAvailable ?? this.torchAvailable,
     frames: frames ?? this.frames,
     frozenTile: clearFrozen ? null : (frozenTile ?? this.frozenTile),
+    gate: gate ?? this.gate,
   );
 
   @override
@@ -116,6 +127,7 @@ class LiveState extends Equatable {
     torchAvailable,
     frames,
     frozenTile,
+    gate,
   ];
 }
 
@@ -129,10 +141,12 @@ class LiveCubit extends Cubit<LiveState> {
     required this._extract,
     required ClassifyTile classifyTile,
     required ModelInfo model,
+    this._gate = const InputGate(),
     int smoothingWindow = 5,
     int Function()? clockMicros,
   }) : _classify = classifyTile,
        _model = model,
+       _gateWindow = smoothingWindow,
        _smoother = PredictionSmoother(window: smoothingWindow),
        _fpsAlpha = 2 / (smoothingWindow + 1),
        _now = clockMicros ?? _stopwatchClock(),
@@ -142,6 +156,9 @@ class LiveCubit extends Cubit<LiveState> {
   final FrameTileExtractor _extract;
   final ClassifyTile _classify;
   final ModelInfo _model;
+  final InputGate _gate;
+  final int _gateWindow;
+  final List<GateDecision> _recent = [];
   final PredictionSmoother _smoother;
   final double _fpsAlpha;
   final int Function() _now;
@@ -169,6 +186,7 @@ class LiveCubit extends Cubit<LiveState> {
   Future<void> start() async {
     _generation++;
     _smoother.reset();
+    _recent.clear();
     _lastTile = null;
     _lastDoneMicros = null;
     _failures = 0;
@@ -240,17 +258,31 @@ class LiveCubit extends Cubit<LiveState> {
             fps: fps,
             frames: state.frames + 1,
           );
+          _recent.add(_gate.check(t, logits: value.logits));
+          if (_recent.length > _gateWindow) _recent.removeAt(0);
           final top = next.topIndex;
           final background =
               top < _model.classes.length &&
               _model.classes[top] == 'background';
           _emit(
-            next.copyWith(issues: TileQuality.check(t, background: background)),
+            next.copyWith(
+              issues: TileQuality.check(t, background: background),
+              gate: _strictest(_recent),
+            ),
           );
       }
     } catch (_) {
       if (gen == _generation && !isClosed) _failed();
     }
+  }
+
+  /// Reject beats warn beats accept; among equals the latest frame wins.
+  static GateDecision _strictest(List<GateDecision> ds) {
+    var worst = GateDecision.accepted;
+    for (final d in ds) {
+      if (d.level.index >= worst.level.index) worst = d;
+    }
+    return worst;
   }
 
   void _failed() {
@@ -280,6 +312,7 @@ class LiveCubit extends Cubit<LiveState> {
     if (state.status != LiveStatus.frozen) return;
     _generation++;
     _lastDoneMicros = null;
+    _recent.clear();
     await _source.unfreeze();
     _emit(state.copyWith(status: LiveStatus.running, clearFrozen: true));
   }
