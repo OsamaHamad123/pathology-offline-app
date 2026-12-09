@@ -155,6 +155,38 @@ void main() {
     expect(find.textContaining('not a medical device'), findsOneWidget);
   });
 
+  testWidgets('area bar segments have height', (t) async {
+    await t.pumpWidget(
+      wrap(
+        const SizedBox(
+          width: 300,
+          child: AreaBar(
+            classes: classes,
+            counts: {0: 3, 8: 1},
+            uncertain: 2,
+            total: 6,
+          ),
+        ),
+      ),
+    );
+    final boxes = t.widgetList<ColoredBox>(
+      find.descendant(
+        of: find.byKey(const Key('map-area-bar')),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(boxes, hasLength(3));
+    for (final b
+        in find
+            .descendant(
+              of: find.byKey(const Key('map-area-bar')),
+              matching: find.byType(ColoredBox),
+            )
+            .evaluate()) {
+      expect(t.getSize(find.byWidget(b.widget)).height, 14);
+    }
+  });
+
   testWidgets('map cells have screen-reader labels', (t) async {
     final handle = t.ensureSemantics();
     await t.pumpWidget(

@@ -887,7 +887,7 @@ abstract class AppLocalizations {
   /// No description provided for @explainBody.
   ///
   /// In en, this message translates to:
-  /// **'Warm areas pushed the model toward “{name}”. This is a class activation map: it shows where the model looked, not where a lesion is.'**
+  /// **'Yellow and green areas pushed the model toward “{name}”; clear areas did little. This is a class activation map: it shows where the model looked, not where a lesion is.'**
   String explainBody(String name);
 
   /// No description provided for @explainSemantics.
@@ -995,7 +995,7 @@ abstract class AppLocalizations {
   /// No description provided for @infoBackground.
   ///
   /// In en, this message translates to:
-  /// **'No tissue: bare glass or empty areas of the slide.'**
+  /// **'No usable tissue: slide background and empty areas. In this dataset these tiles are often a flat purple or grey, not white.'**
   String get infoBackground;
 
   /// No description provided for @infoDebris.
@@ -1079,7 +1079,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportShareText.
   ///
   /// In en, this message translates to:
-  /// **'Research demo result from Pathology Offline. Not a diagnosis.'**
+  /// **'Research demo result from Pathology Tiles (offline). Not a diagnosis.'**
   String get reportShareText;
 
   /// No description provided for @reportPrivacy.

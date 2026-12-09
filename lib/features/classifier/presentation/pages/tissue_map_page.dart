@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 
 import '../../../../app/di.dart';
 import '../../domain/entities/crop_region.dart';
@@ -142,11 +142,32 @@ class _TissueMapViewState extends State<_TissueMapView> {
                       : (i) => _cellLabel(context, map, i, showTruth),
                 ),
                 if (compare)
-                  Slider(
-                    key: const Key('map-compare-split'),
-                    value: _split,
-                    label: l.mapCompareSplit,
-                    onChanged: (v) => setState(() => _split = v),
+                  // The map is laid out left to right, so its slider is too:
+                  // the thumb sits on the dividing line.
+                  Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Column(
+                      children: [
+                        Slider(
+                          key: const Key('map-compare-split'),
+                          value: _split,
+                          semanticFormatterCallback: (_) => l.mapCompareSplit,
+                          onChanged: (v) => setState(() => _split = v),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.arrow_left_rounded),
+                              Text(l.mapViewModel, style: tt.labelLarge),
+                              const Spacer(),
+                              Text(l.mapViewTruth, style: tt.labelLarge),
+                              const Icon(Icons.arrow_right_rounded),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 const SizedBox(height: 12),
                 if (state is TissueMapRunning)

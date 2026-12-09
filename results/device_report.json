@@ -4,9 +4,13 @@
   "cases": 12,
   "model": {
     "source_checkpoint": "cnn_robust_s0.pt (stain-shift-pathology f874abe)",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "temperature": 0.85,
-    "threshold": 0.8978574003766989
+    "threshold": 0.8978574003766989,
+    "outputs": [
+      "logits",
+      "cam (class activation maps, 9x8x8)"
+    ]
   },
   "fp32": {
     "max_abs_logit_diff_vs_pytorch": 5.35644531218793e-06,
@@ -27,42 +31,73 @@
   },
   "build": "flutter profile (AOT), onnxruntime-android 1.28.0 via flutter_onnxruntime 1.10.0, 1 intra-op thread, CPU EP",
   "measured_at": "2026-12-09",
-  "latency_note": "Each launch: 1 warm-up, then 100 single-tile runs per variant; time covers tensor creation + ORT run + reading output through the platform channel. Screen on and unlocked, USB power, battery 100%, 24.3 C. Runs taken with the screen off were 3-4x slower and are not reported. Spread between launches comes from CPU frequency scaling.",
+  "latency_note": "Each launch: 1 warm-up, then 100 single-tile runs per variant; time covers tensor creation + ORT run + reading output through the platform channel. Screen on and unlocked, USB power, battery 100%, 24.3 C. Runs taken with the screen off were 3-4x slower and are not reported. Spread between launches comes from CPU frequency scaling. Since v1.1.0 each run also reads the class activation map output.",
   "latency_runs": [
     {
-      "run": 1,
-      "fp32_med": 16.963,
-      "fp32_p90": 22.569,
-      "int8_med": 7.247,
-      "int8_p90": 7.863
+      "launch": 1,
+      "fp32": {
+        "latency_ms_median": 19.219,
+        "latency_ms_p90": 24.363,
+        "runs": 100
+      },
+      "int8": {
+        "latency_ms_median": 8.936,
+        "latency_ms_p90": 15.093,
+        "runs": 100
+      }
     },
     {
-      "run": 2,
-      "fp32_med": 17.604,
-      "fp32_p90": 20.842,
-      "int8_med": 15.777,
-      "int8_p90": 18.53
+      "launch": 2,
+      "fp32": {
+        "latency_ms_median": 18.168,
+        "latency_ms_p90": 26.98,
+        "runs": 100
+      },
+      "int8": {
+        "latency_ms_median": 8.399,
+        "latency_ms_p90": 9.329,
+        "runs": 100
+      }
     },
     {
-      "run": 3,
-      "fp32_med": 17.451,
-      "fp32_p90": 20.643,
-      "int8_med": 9.305,
-      "int8_p90": 12.107
+      "launch": 3,
+      "fp32": {
+        "latency_ms_median": 18.369,
+        "latency_ms_p90": 25.06,
+        "runs": 100
+      },
+      "int8": {
+        "latency_ms_median": 8.452,
+        "latency_ms_p90": 10.553,
+        "runs": 100
+      }
     },
     {
-      "run": 4,
-      "fp32_med": 17.454,
-      "fp32_p90": 20.504,
-      "int8_med": 11.169,
-      "int8_p90": 12.581
+      "launch": 4,
+      "fp32": {
+        "latency_ms_median": 19.299,
+        "latency_ms_p90": 26.09,
+        "runs": 100
+      },
+      "int8": {
+        "latency_ms_median": 18.38,
+        "latency_ms_p90": 21.721,
+        "runs": 100
+      }
     },
     {
-      "run": 5,
-      "fp32_med": 16.836,
-      "fp32_p90": 22.267,
-      "int8_med": 7.424,
-      "int8_p90": 7.929
+      "launch": 5,
+      "fp32": {
+        "latency_ms_median": 18.566,
+        "latency_ms_p90": 26.122,
+        "runs": 100
+      },
+      "int8": {
+        "latency_ms_median": 10.185,
+        "latency_ms_p90": 20.619,
+        "runs": 100
+      }
     }
-  ]
+  ],
+  "screen": "on, unlocked (mWakefulness=Awake, keyguard not showing), USB power"
 }

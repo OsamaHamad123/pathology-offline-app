@@ -385,6 +385,8 @@ class AreaBar extends StatelessWidget {
       child: SizedBox(
         height: 14,
         child: Row(
+          // Childless boxes take the height only when stretched.
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             for (var c = 0; c < classes.length; c++)
               if ((counts[c] ?? 0) > 0)

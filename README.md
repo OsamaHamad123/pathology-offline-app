@@ -23,7 +23,12 @@ This is the third part of my study of reliable image classification under stain 
 | ![Introduction, Arabic](docs/screenshots/onboarding_ar.png) | ![Tissue map, Arabic](docs/screenshots/map_ar.png) | ![About: model and threshold](docs/screenshots/about_model.png) |
 | **Introduction** (shown once): it cannot be finished without acknowledging that the app is not for diagnosis | **Arabic**, full right-to-left layout | **About**: temperature, threshold, the measured test-set numbers and what they do not promise |
 
-*Screenshots: Xiaomi 23117RA68G (MediaTek MT6789, Android 16), profile build, trained model `cnn_robust_s0` (int8). The intro and region-picker screens are from the previous build; neither depends on the model.*
+| ![Evidence map](docs/screenshots/evidence_map_ar.png) | ![Uncertain map tile with its evidence](docs/screenshots/uncertain_cell_ar.png) | ![Model and truth side by side](docs/screenshots/map_compare_ar.png) |
+| **Where the evidence came from**: yellow and green areas pushed the model toward the class; clear areas did little | **A map tile it would not call**: stroma 88.9% against the 89.8% threshold (true label: stroma), with the map of its evidence | **Compare**: model on the left of the line, true labels on the right, class codes on every tile |
+| ![Tissue atlas](docs/screenshots/atlas_ar.png) | ![Shareable report](docs/screenshots/report_ar.png) | ![Saved map](docs/screenshots/saved_map_ar.png) |
+| **Atlas**: four validation tiles per class, and how the model does on that class in the test set | **Report**: one page, made on the phone, shared as a PNG only if the user sends it | **Saved map** from the history, drawn over the tiles the model saw |
+
+*Screenshots: Xiaomi 23117RA68G (MediaTek MT6789, Android 16), trained model `cnn_robust_s0` (int8). The first three rows are from earlier builds (profile); the last two rows are from the release build with model v1.1.0.*
 
 ---
 
@@ -34,7 +39,7 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 - **The model.** `cnn_robust_s0.pt` from the companion study [stain-shift-pathology](../stain-shift-pathology) (commit `f874abe`): the same SmallCNN, trained with stain-colour, blur and JPEG augmentation, which was the best arm in 12 of 13 test conditions there. In this export it gets **95.6%** of the 7,180 PathMNIST test tiles right, in fp32 and in int8.
 - **Same numbers as PyTorch, on the phone.** On the device, the fp32 ONNX model reproduces the PyTorch logits of the 12 bundled test tiles to within **5.4e-6** (tolerance 1e-4) and takes the same answer-or-abstain decision on all 12. On the desktop, over all **7,180** test tiles, the gap is **9.5e-6**.
 - **The app's preprocessing equals the training code's.** The Dart decode + preprocessing produces the exact float32 tensor of PyTorch's `to_input` (max difference ≤ 1e-6, checked on real test tiles in a unit test).
-- **int8 is 3.7× smaller and 1.1–2.3× faster on the phone**, and almost always predicts the same class:
+- **int8 is 3.7× smaller and 1.05–2.2× faster on the phone**, and almost always predicts the same class:
 
   | | fp32 | int8 (static QDQ) |
   |---|---|---|
@@ -42,11 +47,11 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
   | Test accuracy, 7,180 tiles (desktop) | 95.6% | 95.6% |
   | Max \|logit − PyTorch\|, 7,180 test tiles (desktop) | 9.5e-6 | 5.7 (worst tile) |
   | Top-1 agreement with fp32, 7,180 test tiles | — | 99.86% (10 tiles differ) |
-  | Phone latency, median per tile (5 app launches × 100 runs) | **16.8–17.6 ms** | **7.2–15.8 ms** |
+  | Phone latency, median per tile (5 app launches × 100 runs) | **18.2–19.3 ms** | **8.4–18.4 ms** |
   | Phone, 12 tiles: top-1 / abstain decision same as PyTorch | 12/12 / 12/12 | 12/12 / 12/12 (max logit gap 0.23) |
 
-  Phone latency is the time of the full native call (tensor creation, ONNX Runtime CPU on 1 thread, reading the output through the platform channel), after one warm-up run. The spread between launches comes from CPU frequency scaling; the phone was on USB power, screen on.
-- **Tissue map.** Frame a square and the app splits it into 4×4, 6×6 or 8×8 tiles, classifies each one with exactly the single-tile pipeline, and paints the result over the photo as it goes. On the phone, a 6×6 map took **430–519 ms** in five runs (**12.0–14.4 ms per tile**, including decoding, cropping and the platform channel). The bundled demo is a mosaic of 36 real test tiles with known labels, so the map can be compared with the truth; the app says it is a mosaic, not a slide.
+  Phone latency is the time of the full native call (tensor creation, ONNX Runtime CPU on 1 thread, reading the output through the platform channel), after one warm-up run. Since v1.1.0 each run also reads the evidence-map output; before it, the same phone measured 16.8–17.6 ms (fp32) and 7.2–15.8 ms (int8). The spread between launches comes from CPU frequency scaling; the phone was on USB power, screen on.
+- **Tissue map.** Frame a square and the app splits it into 4×4, 6×6 or 8×8 tiles, classifies each one with exactly the single-tile pipeline, and paints the result over the photo as it goes. On the phone (release build, int8), a 6×6 map took **410.5–495.8 ms** in five runs (**11.4–13.8 ms per tile**, including decoding, cropping and the platform channel). The bundled demo is a mosaic of 36 real test tiles with known labels, so the map can be compared with the truth; the app says it is a mosaic, not a slide.
 - **Selective prediction is built in, not bolted on.** The app shows p = softmax(logits / T) with **T = 0.85**, and answers only when the top p is at least **0.898**; otherwise it says *"Uncertain — refer to a pathologist"*. Both numbers were chosen on validation tiles in part 3 of the study (target: 0.5% error on validation) and live in `model_meta.json`, not in code. Honest numbers, because validation is not the real world:
 
   | Where | Answered | Wrong among answered |
@@ -73,7 +78,7 @@ All numbers come from runs, saved in [`results/export_report.json`](results/expo
 - **Share and history.** A one-page report (tile, evidence map, verdict, top 3, threshold, model version, disclaimer) is shared as a PNG through the system share sheet; it is made on the phone and leaves it only if the user sends it. The history can be searched by class, filtered to answered or uncertain results, and summarised (counts only: user photos have no true labels).
 - **Offline by construction.** The release build removes the `INTERNET` permission; `aapt2 dump permissions` on the release APK lists none, and the release workflow fails if one appears.
 - **Measured, then not adopted.** Averaging 8 flipped/rotated views (test-time augmentation) raised test accuracy by 0.2 points (95.6% → 95.8%) and changed it by −0.02 to +1.6 points under the 12 shifts, for 8× the compute; at the app's threshold, at most one answered tile per condition had fewer than 8 of 8 views agree, so it added little beyond the threshold ([`results/tta_report.json`](results/tta_report.json)). Batching tiles for the map: on the desktop CPU (1 thread), a batch of 8 took 9.4× one tile, so no gain; not measured on the phone.
-- **Clean architecture, tested.** 95 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
+- **Clean architecture, tested.** 96 host tests (domain, data, Bloc, widgets, two end-to-end widget flows) plus an on-device integration test. `flutter analyze` is clean, and CI runs format, analyze and test on every push.
 
 ---
 
@@ -121,7 +126,7 @@ flowchart LR
 ```bash
 flutter pub get
 flutter run --profile                    # Android device or emulator
-flutter test                             # 95 host tests
+flutter test                             # 96 host tests
 flutter test integration_test/parity_test.dart -d <device>   # on-device parity + latency
 ```
 

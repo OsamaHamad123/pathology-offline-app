@@ -457,7 +457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String explainBody(String name) {
-    return 'Warm areas pushed the model toward “$name”. This is a class activation map: it shows where the model looked, not where a lesion is.';
+    return 'Yellow and green areas pushed the model toward “$name”; clear areas did little. This is a class activation map: it shows where the model looked, not where a lesion is.';
   }
 
   @override
@@ -531,7 +531,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get infoBackground =>
-      'No tissue: bare glass or empty areas of the slide.';
+      'No usable tissue: slide background and empty areas. In this dataset these tiles are often a flat purple or grey, not white.';
 
   @override
   String get infoDebris =>
@@ -583,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportShareText =>
-      'Research demo result from Pathology Offline. Not a diagnosis.';
+      'Research demo result from Pathology Tiles (offline). Not a diagnosis.';
 
   @override
   String get reportPrivacy =>

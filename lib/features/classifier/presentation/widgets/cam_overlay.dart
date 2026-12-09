@@ -90,9 +90,15 @@ class CamPainter extends CustomPainter {
     for (var i = 0; i < steps; i++) {
       for (var j = 0; j < steps; j++) {
         final v = _at((i + 0.5) / _sub, (j + 0.5) / _sub);
-        if (v < 0.08) continue;
-        paint.color = heatColor(v).withValues(alpha: 0.15 + 0.55 * v);
-        canvas.drawRect(Rect.fromLTWH(j * w, i * h, w + 0.5, h + 0.5), paint);
+        // Weak areas fade out, so the strongest evidence stands out.
+        if (v < 0.15) continue;
+        paint.color = heatColor(v).withValues(alpha: heatAlpha(v));
+        // Exact shared edges: overlapping translucent squares would draw
+        // darker seams.
+        canvas.drawRect(
+          Rect.fromLTRB(j * w, i * h, (j + 1) * w, (i + 1) * h),
+          paint,
+        );
       }
     }
   }
@@ -101,19 +107,22 @@ class CamPainter extends CustomPainter {
   bool shouldRepaint(CamPainter old) => old.values != values || old.n != n;
 }
 
-/// Dark violet -> magenta -> orange -> pale yellow (inferno-like).
+/// Blue -> teal -> green -> yellow (viridis-like). None of these colours
+/// occur in H&E (pink and purple), so the map stays readable on tissue.
 Color heatColor(double v) {
   const stops = [
-    Color(0xFF2C105C),
-    Color(0xFF8C2981),
-    Color(0xFFDE4968),
-    Color(0xFFFE9F6D),
-    Color(0xFFFCFDBF),
+    Color(0xFF3B528B),
+    Color(0xFF21918C),
+    Color(0xFF5EC962),
+    Color(0xFFFDE725),
   ];
   final t = v.clamp(0.0, 1.0) * (stops.length - 1);
   final i = t.floor().clamp(0, stops.length - 2);
   return Color.lerp(stops[i], stops[i + 1], t - i)!;
 }
+
+/// Weak evidence is see-through, strong evidence nearly opaque.
+double heatAlpha(double v) => v < 0.15 ? 0 : 0.2 + 0.6 * v;
 
 /// A small legend: weak -> strong.
 class HeatLegend extends StatelessWidget {
@@ -132,8 +141,14 @@ class HeatLegend extends StatelessWidget {
             height: 8,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(4),
+              // Follows the reading direction, like the labels around it.
               gradient: LinearGradient(
-                colors: [for (var i = 0; i <= 4; i++) heatColor(i / 4)],
+                begin: AlignmentDirectional.centerStart,
+                end: AlignmentDirectional.centerEnd,
+                colors: [
+                  for (var i = 0; i <= 4; i++)
+                    heatColor(i / 4).withValues(alpha: heatAlpha(i / 4)),
+                ],
               ),
             ),
           ),

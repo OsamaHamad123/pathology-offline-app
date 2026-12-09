@@ -456,7 +456,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String explainBody(String name) {
-    return 'المناطق الدافئة دفعت النموذج نحو «$name». هذه خريطة تنشيط للصنف: تُظهر أين نظر النموذج، وليست تحديدًا لآفة.';
+    return 'المناطق الصفراء والخضراء دفعت النموذج نحو «$name»، والمناطق الشفافة أثّرت قليلًا. هذه خريطة تنشيط للصنف: تُظهر أين نظر النموذج، وليست تحديدًا لآفة.';
   }
 
   @override
@@ -529,7 +529,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'نسيج دهني. يذوب الدهن أثناء تحضير الشريحة، فتبدو الخلايا كفقاعات كبيرة فارغة بجدران وردية رقيقة.';
 
   @override
-  String get infoBackground => 'لا نسيج: زجاج فارغ أو مناطق خالية من الشريحة.';
+  String get infoBackground =>
+      'لا نسيج صالح: خلفية الشريحة والمناطق الفارغة. في هذه البيانات تبدو هذه المربعات غالبًا بنفسجية أو رمادية متجانسة، وليست بيضاء.';
 
   @override
   String get infoDebris =>
@@ -581,7 +582,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reportShareText =>
-      'نتيجة عرض بحثي من تطبيق علم الأمراض دون اتصال. ليست تشخيصًا.';
+      'نتيجة عرض بحثي من تطبيق شرائح الأنسجة (دون اتصال). ليست تشخيصًا.';
 
   @override
   String get reportPrivacy =>

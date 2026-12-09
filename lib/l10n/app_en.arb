@@ -261,7 +261,7 @@
     }
   },
   "explainTitle": "Where the evidence came from",
-  "explainBody": "Warm areas pushed the model toward “{name}”. This is a class activation map: it shows where the model looked, not where a lesion is.",
+  "explainBody": "Yellow and green areas pushed the model toward “{name}”; clear areas did little. This is a class activation map: it shows where the model looked, not where a lesion is.",
   "@explainBody": {
     "placeholders": {
       "name": {
@@ -356,7 +356,7 @@
     }
   },
   "infoAdipose": "Fat tissue. The fat dissolves during slide preparation, so cells look like large empty bubbles with thin pink walls.",
-  "infoBackground": "No tissue: bare glass or empty areas of the slide.",
+  "infoBackground": "No usable tissue: slide background and empty areas. In this dataset these tiles are often a flat purple or grey, not white.",
   "infoDebris": "Dead cells and fragments (necrosis), often mixed with remnants of inflammation.",
   "infoLymphocytes": "Immune cells: dense sheets of small, round, dark-purple nuclei.",
   "infoMucus": "Mucus: pale, wispy, bluish or pink material with few cells.",
@@ -383,7 +383,7 @@
   },
   "mapLegendHint": "Tap a class below to highlight its tiles.",
   "reportShare": "Share report",
-  "reportShareText": "Research demo result from Pathology Offline. Not a diagnosis.",
+  "reportShareText": "Research demo result from Pathology Tiles (offline). Not a diagnosis.",
   "reportPrivacy": "The report is made on this phone. It leaves the phone only if you send it.",
   "reportRule": "Answers only when confidence ≥ {threshold}. Model {model}.",
   "@reportRule": {
